@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { scoreIsi } from "../src/features/assessments/clinical-scales/isi";
+import { scoreEss } from "../src/features/assessments/clinical-scales/ess";
+import { scoreStopBang } from "../src/features/assessments/clinical-scales/stop-bang";
+import { scorePhq4 } from "../src/features/assessments/clinical-scales/phq4";
+import { scoreRmeq } from "../src/features/assessments/clinical-scales/rmeq";
+import { scoreKss } from "../src/features/assessments/clinical-scales/kss";
+import { scoreDbas16 } from "../src/features/assessments/clinical-scales/dbas16";
+import { scoreIrlssg } from "../src/features/assessments/clinical-scales/irlssg";
+import { evaluateSleepScheduleEducation } from "../src/features/cbti/sleep-restriction-engine";
+
+test("ISI scores moderate clinical insomnia (15-21) correctly", () => {
+  const res = scoreIsi({ isi1: 3, isi2: 2, isi3: 2, isi4: 3, isi5: 2, isi6: 3, isi7: 2 });
+  assert.equal(res.isComplete, true);
+  assert.equal(res.totalScore, 17);
+  assert.equal(res.clinicalRiskLevel, "high");
+});
+
+test("ESS detects excessive daytime sleepiness (>10) and traffic safety alert", () => {
+  const res = scoreEss({ ess1: 2, ess2: 2, ess3: 2, ess4: 1, ess5: 2, ess6: 0, ess7: 2, ess8: 2 });
+  assert.equal(res.isComplete, true);
+  assert.equal(res.totalScore, 13);
+  assert.equal(res.clinicalRiskLevel, "high");
+  assert.equal(res.trafficSafetyAlert, true);
+});
+
+test("STOP-Bang 2-step rule classifies STOP>=2 + Male as High Risk even with total=3", () => {
+  const res = scoreStopBang({ S: true, T: true, O: false, P: false, B: false, A: false, N: false, G: true });
+  assert.equal(res.isComplete, true);
+  assert.equal(res.totalScore, 3);
+  assert.equal(res.riskTier, "high");
+  assert.equal(res.twoStepHighRiskTriggered, true);
+});
+
+test("PHQ-4 separates GAD-2 and PHQ-2 positive screens (>=3)", () => {
+  const res = scorePhq4({ phq4_1: 2, phq4_2: 2, phq4_3: 1, phq4_4: 0 });
+  assert.equal(res.totalScore, 5);
+  assert.equal(res.gad2Score, 4);
+  assert.equal(res.phq2Score, 1);
+  assert.equal(res.anxietyPositiveScreen, true);
+  assert.equal(res.depressionPositiveScreen, false);
+});
+
+test("rMEQ computes non-uniform chronotype weights (4-25)", () => {
+  const evening = scoreRmeq({ rmeq1: 1, rmeq2: 1, rmeq3: 1, rmeq4: 1, rmeq5: 0 });
+  assert.equal(evening.totalScore, 4);
+  const morning = scoreRmeq({ rmeq1: 5, rmeq2: 4, rmeq3: 5, rmeq4: 5, rmeq5: 6 });
+  assert.equal(morning.totalScore, 25);
+});
+
+test("KSS flags physiological high sleepiness at >=7", () => {
+  assert.equal(scoreKss(3).clinicalRiskLevel, "low");
+  assert.equal(scoreKss(7).clinicalRiskLevel, "high");
+  assert.equal(scoreKss(9).clinicalRiskLevel, "severe");
+});
+
+test("DBAS-16 computes exact 4 Morin et al. (2007) subscale means and elevated threshold (>3.8)", () => {
+  const res = scoreDbas16({
+    dbas1: 8, dbas2: 6, // expectations = 7.0
+    dbas3: 6, dbas4: 6, dbas8: 6, dbas10: 6, dbas11: 6, dbas14: 6, // worry = 6.0
+    dbas5: 5, dbas7: 5, dbas9: 5, dbas12: 5, dbas16: 5, // consequences = 5.0
+    dbas6: 2, dbas13: 2, dbas15: 2, // medication = 2.0
+  });
+  assert.equal(res.isComplete, true);
+  assert.equal(res.meanScore, 5.06);
+  assert.equal(res.clinicalRiskLevel, "moderate");
+  const map = Object.fromEntries(res.subscales.map((s) => [s.id, s.meanScore]));
+  assert.deepEqual(map, { consequences: 5, worry_helplessness: 6, expectations: 7, medication: 2 });
+});
+
+test("IRLSSG flags clinical safety gatekeeper when 4/4 core criteria are met", () => {
+  const high = scoreIrlssg({ c1_urge: true, c2_rest: true, c3_relief: true, c4_circadian: true, c5_mimic_absent: true });
+  assert.equal(high.allFiveMet, true);
+  assert.equal(high.referralFlag, true);
+  assert.equal(high.clinicalRiskLevel, "high");
+
+  const low = scoreIrlssg({ c1_urge: false, c2_rest: false, c3_relief: false, c4_circadian: false, c5_mimic_absent: true });
+  assert.equal(low.referralFlag, false);
+  assert.equal(low.clinicalRiskLevel, "low");
+});
+
+test("Sleep Schedule Education enforces safety lock (autoPrescriptionDisabled = true)", () => {
+  const res = evaluateSleepScheduleEducation([]);
+  assert.equal(res.autoPrescriptionDisabled, true);
+  assert.equal(res.clinicianReviewedProtocolRequired, true);
+  assert.equal(res.titrationCategory, "insufficient_data");
+});

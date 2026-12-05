@@ -1,0 +1,31 @@
+{
+  "name": "biwave-sleep-toolkit",
+  "version": "3.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/sleep-calculations.test.ts tests/social-jetlag.test.ts tests/bmsep-scoring.test.ts tests/cronbach-alpha.test.ts tests/bmsep-reliability.test.ts tests/sci8-scoring.test.ts tests/sci8-reliability.test.ts tests/item-analysis.test.ts tests/psqi-scoring.test.ts tests/clinical-scales.test.ts"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.4.0",
+    "lucide-react": "^0.556.0",
+    "next": "^16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

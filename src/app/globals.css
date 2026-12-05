@@ -265,3 +265,34 @@
   .phase-axis-labels{padding:0}
   .phase-row{grid-template-columns:80px 1fr 56px}
 }
+
+
+/* === BiWave V3.2.0: Human-Friendly Vietnamese Typography, 3D Mind Garden & Sound Studio === */
+body{font-family:var(--font-body),"Be Vietnam Pro",system-ui,-apple-system,sans-serif!important;-webkit-font-smoothing:antialiased;color:#223346}
+h1,h2,h3,h4,.brand-lockup strong{font-family:var(--font-display),"Plus Jakarta Sans","Be Vietnam Pro",sans-serif!important;letter-spacing:-0.015em}
+.page-heading p,.card p,.side-description,.bmsep-heading p,.bmsep-notice span,.bmsep-item-copy>small,.psqi-desc,.synthesis-domain-card small{font-size:13px!important;line-height:1.65!important;color:#5a6e82}
+.bmsep-item-copy>strong,.psqi-q-label,.scale-tab b,.layer-tab b,.synthesis-domain-head b{font-size:13.5px!important;line-height:1.55!important}
+.bmsep-response b,.sci8-option span{font-size:12.5px!important}
+.bmsep-response small,.sci8-option small,.scale-tab small,.layer-tab small{font-size:11px!important}
+.eyebrow{font-size:11px!important;letter-spacing:0.08em}
+
+.garden-embed-card{padding:18px}
+.garden-iframe-wrap{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid #dce6f0;background:#d9c6aa;height:74vh;min-height:540px}
+.garden-iframe-wrap iframe{width:100%;height:100%;border:0;display:block}
+
+.sound-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.sound-metrics-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;padding:12px;border-radius:12px;background:#f3f8fd;border:1px solid #d9e7f5}
+.sound-metrics-strip div{display:flex;flex-direction:column;gap:2px}
+.sound-metrics-strip small{font-size:11px;color:#627890}
+.sound-metrics-strip strong{font-size:14px;color:#223f5e}
+.sound-sliders{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.sound-sliders input[type="range"]{width:100%;accent-color:#3b6ea5}
+.youtube-embed-wrap{position:relative;width:100%;padding-top:46%;border-radius:14px;overflow:hidden;border:1px solid #dce6f0;background:#0f172a}
+.youtube-embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+@media (max-width:780px){
+  .sound-choice-grid{grid-template-columns:1fr}
+  .sound-metrics-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .garden-iframe-wrap{height:65vh;min-height:420px}
+  .youtube-embed-wrap{padding-top:56.25%}
+}

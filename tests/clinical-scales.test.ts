@@ -9,6 +9,7 @@ import { scoreKss } from "../src/features/assessments/clinical-scales/kss";
 import { scoreDbas16 } from "../src/features/assessments/clinical-scales/dbas16";
 import { scoreIrlssg } from "../src/features/assessments/clinical-scales/irlssg";
 import { evaluateSleepScheduleEducation } from "../src/features/cbti/sleep-restriction-engine";
+import { buildSoundPrescription, frequencyToMusicalNote } from "../src/features/sound/sound-engine";
 
 test("ISI scores moderate clinical insomnia (15-21) correctly", () => {
   const res = scoreIsi({ isi1: 3, isi2: 2, isi3: 2, isi4: 3, isi5: 2, isi6: 3, isi7: 2 });
@@ -85,4 +86,20 @@ test("Sleep Schedule Education enforces safety lock (autoPrescriptionDisabled = 
   assert.equal(res.autoPrescriptionDisabled, true);
   assert.equal(res.clinicianReviewedProtocolRequired, true);
   assert.equal(res.titrationCategory, "insufficient_data");
+});
+
+test("Sound Engine maps 440Hz to A4 and computes valid left/right binaural carrier frequencies", () => {
+  assert.equal(frequencyToMusicalNote(440), "A4 (0 cents)");
+  const rx = buildSoundPrescription({
+    age: 22,
+    gender: "male",
+    heightCm: 172,
+    weightKg: 64,
+    goal: "sleep_onset",
+    preference: "rain",
+    sensitivityToHighPitch: false,
+  });
+  assert.equal(rx.targetBand, "Theta");
+  assert.equal(rx.recommendedBeatHz, 5);
+  assert.equal(Number((rx.rightEarHz - rx.leftEarHz).toFixed(2)), 5);
 });

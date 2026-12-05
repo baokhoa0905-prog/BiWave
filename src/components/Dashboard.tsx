@@ -96,7 +96,7 @@ export function Dashboard() {
             <Link href="/assessments"><span className="quick-icon violet"><Activity size={18} /></span><span><b>Đánh giá PSQI · ISI · ESS</b><small>9 thang đo chuẩn y khoa có giải thích</small></span><ArrowRight size={16} /></Link>
             <Link href="/diary"><span className="quick-icon blue"><CalendarDays size={18} /></span><span><b>Ghi nhật ký đêm qua</b><small>Tính TST, SOL, WASO, SE% qua nửa đêm</small></span><ArrowRight size={16} /></Link>
             <Link href="/cbti"><span className="quick-icon mint"><BookOpen size={18} /></span><span><b>Học về CBT-I</b><small>Kiến thức và bài tập giáo dục</small></span><ArrowRight size={16} /></Link>
-            <Link href="/virtual"><span className="quick-icon amber"><Compass size={18} /></span><span><b>Vào không gian 3D</b><small>3 phòng trị liệu tương tác WebGL</small></span><ArrowRight size={16} /></Link>
+            <Link href="/virtual"><span className="quick-icon amber"><Compass size={18} /></span><span><b>Khu Vườn Tâm Trí 3D</b><small>9 trạm thư giãn mở &amp; 3 phòng CBT-I</small></span><ArrowRight size={16} /></Link><Link href="/sound"><span className="quick-icon blue"><Activity size={18} /></span><span><b>Customize Your Sound</b><small>Âm thanh 3D, Binaural Beat &amp; tải WAV</small></span><ArrowRight size={16} /></Link>
           </div>
         </Card>
       </div>

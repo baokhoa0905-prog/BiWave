@@ -1,0 +1,4207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KHU VƯỜN TÂM TRÍ 3D — Không Gian Thư Giãn Mở</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #223029;
+      --ink-soft: #4a5950;
+      --muted: #6e7a70;
+      --cream: #f4e8d2;
+      --card-bg: #fffdf6;
+      --card-border: #e2dccb;
+      --callout-bg: #f2ecdc;
+      --callout-border: #dcd3be;
+      --input-bg: #fffdf8;
+      --input-border: #d2d4c4;
+      --glass: rgba(248, 244, 232, 0.88);
+      --pill-bg: rgba(246, 240, 226, 0.84);
+      --btn-sec-bg: #e6e4d5;
+      --btn-sec-border: #d1cebc;
+      --btn-sec-text: #28382e;
+      --nav-active-bg: #2d4739;
+      --nav-active-text: #fff9ec;
+      --sage: #a8bba2;
+      --forest: #2d4739;
+      --gold: #e4c58b;
+      --line: rgba(65, 75, 65, 0.15);
+    }
+    body.dark-ui {
+      --ink: #e6f0eb;
+      --ink-soft: #b5c7bd;
+      --muted: #8ca196;
+      --cream: #182420;
+      --card-bg: rgba(22, 33, 29, 0.92);
+      --card-border: rgba(125, 160, 140, 0.22);
+      --callout-bg: rgba(28, 43, 37, 0.88);
+      --callout-border: rgba(125, 160, 140, 0.28);
+      --input-bg: rgba(15, 23, 20, 0.95);
+      --input-border: rgba(120, 150, 132, 0.30);
+      --glass: rgba(16, 24, 21, 0.86);
+      --pill-bg: rgba(18, 27, 24, 0.84);
+      --btn-sec-bg: rgba(34, 49, 43, 0.92);
+      --btn-sec-border: rgba(120, 150, 132, 0.28);
+      --btn-sec-text: #dfece5;
+      --nav-active-bg: #46735a;
+      --nav-active-text: #ffffff;
+      --line: rgba(180, 210, 190, 0.14);
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea, [contenteditable] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #c9b89c;
+      font-family: 'Be Vietnam Pro', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+    .font-display {
+      font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 35%, #efe2c8 0%, #d9c6aa 58%, #bda78a 100%);
+    }
+    /* Subtle organic film grain overlay from reference prototype */
+    #grain-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+    }
+    #center-crosshair {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 4px rgba(40, 58, 43, 0.12);
+      pointer-events: none;
+      z-index: 15;
+    }
+    /* Warm Cream Frosted Glass Panels & Pills (Reference Prototype Theme) */
+    .glass-panel {
+      background: var(--glass) !important;
+      backdrop-filter: blur(18px) saturate(120%);
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+      box-shadow: 0 20px 60px rgba(41, 56, 42, 0.18) !important;
+      color: var(--ink) !important;
+    }
+    .glass-pill {
+      background: var(--pill-bg) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65) !important;
+      box-shadow: 0 6px 24px rgba(36, 48, 39, 0.10) !important;
+      color: #2b3830 !important;
+    }
+    /* Harmonize all text, cards, and inputs inside Right Panel & Modals to Warm Cream & Forest Ink */
+    #station-panel .bg-slate-900\/60 {
+      background: rgba(238, 232, 215, 0.75) !important;
+      border-color: rgba(65, 75, 65, 0.14) !important;
+    }
+    #station-panel [class*="bg-slate-800"],
+    #station-panel [class*="bg-slate-900"],
+    #station-panel [class*="bg-emerald-950"],
+    #station-panel [class*="bg-teal-950"],
+    #station-panel [class*="bg-cyan-950"],
+    #station-panel [class*="bg-violet-950"],
+    #station-panel [class*="bg-indigo-950"],
+    #station-panel [class*="bg-amber-950"],
+    #station-panel [class*="bg-rose-950"],
+    #station-panel [class*="bg-sky-950"],
+    #guide-modal [class*="bg-slate-800"],
+    #guide-modal [class*="bg-slate-900"],
+    #safe-zone-modal [class*="bg-slate-900"] {
+      background: var(--card-bg) !important;
+      border-color: var(--card-border) !important;
+      color: var(--ink) !important;
+      box-shadow: 0 2px 10px rgba(41, 56, 42, 0.04);
+    }
+    #station-panel .bg-slate-900\/60 {
+      background: var(--callout-bg) !important;
+      border-color: var(--line) !important;
+    }
+    /* Intro banner callout cards inside each station: compact & clean */
+    #station-panel section > div:first-child {
+      background: var(--callout-bg) !important;
+      border: 1px solid var(--callout-border) !important;
+      color: var(--ink) !important;
+      padding: 8px 11px !important;
+      font-size: 11.5px !important;
+      line-height: 1.45 !important;
+    }
+    /* Typography colors adapting to Light / Dark UI Mode */
+    #station-panel h2,
+    #guide-modal h2,
+    #safe-zone-modal h2,
+    header h1 {
+      color: var(--ink) !important;
+    }
+    #station-panel p,
+    #station-panel span,
+    #station-panel label,
+    #station-panel div,
+    #guide-modal p,
+    #guide-modal div,
+    #safe-zone-modal p,
+    #safe-zone-modal div,
+    header span,
+    header div,
+    #hover-tooltip span {
+      color: var(--ink) !important;
+    }
+    #station-panel .text-slate-400,
+    #station-panel .text-slate-300,
+    #guide-modal .text-slate-300 {
+      color: var(--ink-soft) !important;
+    }
+    #station-panel b,
+    #station-panel .font-bold,
+    #station-panel .font-semibold {
+      color: var(--ink) !important;
+    }
+    /* Inputs, Textareas, Selects inside panel & header */
+    #station-panel input[type="text"],
+    #station-panel textarea,
+    #station-panel select,
+    header select {
+      background: var(--input-bg) !important;
+      border: 1px solid var(--input-border) !important;
+      color: var(--ink) !important;
+      border-radius: 10px;
+    }
+    #station-panel input[type="text"]::placeholder,
+    #station-panel textarea::placeholder {
+      color: var(--muted) !important;
+    }
+    #station-panel input[type="text"]:focus,
+    #station-panel textarea:focus,
+    #station-panel select:focus,
+    header select:focus {
+      outline: 2px solid #8ab095 !important;
+      border-color: #8ab095 !important;
+    }
+    /* Primary & Secondary Action Buttons inside panel */
+    #station-panel button:not(.color-swatch) {
+      background: var(--btn-sec-bg) !important;
+      color: var(--btn-sec-text) !important;
+      border: 1px solid var(--btn-sec-border) !important;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    #station-panel button:not(.color-swatch):hover {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+    /* Highlight primary CTA buttons in Deep Forest Green (#2d4739) with Warm Cream text */
+    #btn-add-note,
+    #btn-plant-seed,
+    #btn-water-tree-elixir,
+    #btn-hang-gratitude,
+    #btn-synthesize-card,
+    #btn-complete-rescript,
+    #btn-smash-burden,
+    #btn-smelt-furnace,
+    #btn-breath-sync,
+    #btn-corridor-safe-exit,
+    #btn-safe-to-breath {
+      background: #2d4739 !important;
+      color: #fff9ec !important;
+      border-color: #3d5e4c !important;
+    }
+    #btn-add-note *,
+    #btn-plant-seed *,
+    #btn-water-tree-elixir *,
+    #btn-hang-gratitude *,
+    #btn-synthesize-card *,
+    #btn-complete-rescript *,
+    #btn-smash-burden *,
+    #btn-smelt-furnace *,
+    #btn-breath-sync *,
+    #btn-corridor-safe-exit *,
+    #btn-safe-to-breath * {
+      color: #fff9ec !important;
+    }
+    /* Sleek Horizontal Bottom Tab Bar */
+    .station-btn {
+      background: transparent !important;
+      color: var(--ink-soft) !important;
+      border: 1px solid transparent !important;
+      transition: all 0.2s ease;
+    }
+    .station-btn span {
+      color: inherit !important;
+    }
+    .station-btn:hover {
+      transform: translateY(-2px);
+      background: var(--btn-sec-bg) !important;
+      color: var(--ink) !important;
+    }
+    .station-btn.active {
+      background: var(--nav-active-bg) !important;
+      color: var(--nav-active-text) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      box-shadow: 0 4px 14px rgba(25, 45, 34, 0.22) !important;
+      font-weight: 700;
+    }
+    .station-btn.active span {
+      color: var(--nav-active-text) !important;
+    }
+    /* Hide verbose left floating hint banner to keep viewport uncluttered */
+    #nav-hint-banner {
+      display: none !important;
+    }
+    /* Crisis Safe Zone Button in Deep Forest Sanctuary Green */
+    #btn-safe-zone {
+      background: #29443b !important;
+      color: #fff7e8 !important;
+      border: 1px solid #3d5e52 !important;
+    }
+    #btn-safe-zone span {
+      color: #fff7e8 !important;
+    }
+    .safe-zone-pulse {
+      animation: safePulse 3s infinite ease-in-out;
+    }
+    @keyframes safePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(41, 68, 59, 0.45), 0 6px 20px rgba(41, 68, 59, 0.25); }
+      50% { box-shadow: 0 0 0 7px rgba(41, 68, 59, 0), 0 8px 26px rgba(41, 68, 59, 0.40); }
+    }
+    /* Custom scrollbar for warm cream drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(218, 212, 195, 0.35);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(110, 122, 108, 0.38);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(51, 77, 64, 0.65);
+    }
+    .tooltip-3d {
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+  </style>
+</head>
+<body class="relative select-none overflow-hidden">
+
+  <!-- 3D Viewport Container -->
+  <div id="canvas-container" aria-label="Không gian trị liệu 3D Liminal Space"></div>
+  <div id="grain-overlay" aria-hidden="true"></div>
+  <div id="center-crosshair" aria-hidden="true"></div>
+
+  <!-- 3D Hover Label Tooltip -->
+  <div id="hover-tooltip" class="tooltip-3d fixed z-20 hidden px-3.5 py-2 rounded-xl glass-pill text-xs font-medium text-teal-200 shadow-lg border border-teal-400/40">
+    <span id="hover-tooltip-text">Nhấp để tương tác</span>
+  </div>
+
+  <!-- TOP HUD: Crisis Safe Zone, Stats, Atmosphere, Audio & Guide -->
+  <header class="fixed top-0 left-0 right-0 z-30 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Relaxation Meter -->
+    <div class="flex items-center gap-3 pointer-events-auto glass-pill px-3.5 py-2 rounded-2xl">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-white">KHU VƯỜN TÂM TRÍ 3D</h1>
+          <span id="current-zone-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 font-medium">Toàn Cảnh Không Gian</span>
+        </div>
+        <div class="flex items-center gap-3 mt-1">
+          <div class="flex items-center gap-1.5 text-xs text-slate-300" title="Mức độ thư giãn và bình yên">
+            <span class="text-emerald-400 font-semibold">Thư giãn:</span>
+            <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="recovery-progress-bar" class="h-full bg-gradient-to-r from-teal-400 via-emerald-400 to-amber-300 transition-all duration-500" style="width: 42%;"></div>
+            </div>
+            <span id="recovery-score-text" class="font-mono text-xs text-teal-300 font-semibold">42%</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <div class="text-xs text-amber-300 font-medium flex items-center gap-1" title="Nguồn sáng dùng để tưới Cây Tự Thân">
+            <span>Ánh sáng:</span>
+            <span id="elixir-count-hud" class="font-mono font-bold">2</span>
+          </div>
+          <div class="hidden md:flex items-center gap-1 text-xs text-violet-300 font-medium" title="Số góc nhìn tích cực đã lưu">
+            <span>Góc nhìn:</span>
+            <span id="card-count-hud" class="font-mono font-bold">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Controls: Lighting/Weather, Audio, Overview & SAFE ZONE -->
+    <div class="flex items-center gap-2 pointer-events-auto flex-wrap">
+      <!-- Atmosphere / Time Selector -->
+      <div class="glass-pill px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs">
+        <span class="text-slate-400 hidden sm:inline">Bầu trời:</span>
+        <select id="atmosphere-select" aria-label="Chọn bầu trời không gian" class="bg-slate-800/90 text-teal-200 rounded-lg px-2 py-1 border border-slate-600/60 focus:outline-none focus:border-teal-400 text-xs font-medium cursor-pointer">
+          <option value="golden">Hoàng Hôn Ấm Áp</option>
+          <option value="daylight">Ban Ngày Dịu Mát</option>
+          <option value="night">Đêm Đầy Sao</option>
+          <option value="dawn">Bình Minh Trong Lành</option>
+        </select>
+      </div>
+
+      <!-- Light / Dark UI Theme Toggle -->
+      <button id="btn-theme-toggle" type="button" class="glass-pill px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5" title="Đổi giao diện Sáng / Tối">
+        <span id="theme-icon" class="hidden"></span>
+        <span id="theme-label">Giao diện: Sáng</span>
+      </button>
+
+      <!-- Ambient Sound Toggle -->
+      <button id="btn-audio-toggle" type="button" class="glass-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-teal-300 hover:border-teal-400/50 transition flex items-center gap-1.5" title="Bật hoặc tắt âm thanh thư giãn">
+        <span id="audio-icon" class="hidden"></span>
+        <span id="audio-label">Âm thanh: Tắt</span>
+      </button>
+
+      <!-- Camera Reset / Room Overview -->
+      <button id="btn-reset-view" type="button" class="glass-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-amber-300 hover:border-amber-400/50 transition flex items-center gap-1.5" title="Góc nhìn toàn cảnh không gian mở">
+        <span>Toàn cảnh</span>
+      </button>
+
+      <!-- Guide Modal Button -->
+      <button id="btn-open-guide" type="button" class="glass-pill px-3 py-2 rounded-xl text-xs font-medium text-violet-200 hover:border-violet-400/60 transition flex items-center gap-1.5">
+        <span>Hướng dẫn</span>
+      </button>
+
+      <!-- INSTANT SAFE ZONE BUTTON -->
+      <button id="btn-safe-zone" type="button" class="safe-zone-pulse px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition transform active:scale-95">
+        <span>Nghỉ Ngơi Nhanh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SUBTLE NAVIGATION HINT BAR -->
+  <div id="nav-hint-banner" class="fixed top-20 left-4 z-20 pointer-events-none hidden lg:flex flex-col gap-1 glass-pill px-3 py-2 rounded-xl text-[11px] text-slate-300 max-w-xs">
+    <div class="font-semibold text-teal-300">Cách di chuyển dễ dàng:</div>
+    <div>Nhấp trực tiếp vào vật thể 3D hoặc chọn khu vực ở thanh bên dưới.</div>
+    <div>Kéo chuột để xoay góc nhìn, phím mũi tên/WASD để đi dạo, cuộn chuột để thu phóng.</div>
+  </div>
+
+  <!-- RIGHT / SIDE INTERACTIVE STATION DRAWER (ZERO LEADING ICONS, SHORT FRIENDLY TEXT) -->
+  <aside id="station-panel-wrapper" class="fixed top-20 right-3 sm:right-4 bottom-24 z-30 w-[92vw] sm:w-[345px] md:w-[360px] max-w-full flex flex-col pointer-events-none transition-all duration-300">
+    <div id="station-panel" class="glass-panel rounded-2xl flex-1 flex flex-col overflow-hidden pointer-events-auto border border-slate-700/80">
+      <!-- Panel Header -->
+      <div class="px-4 py-3 border-b border-slate-700/70 flex items-center justify-between bg-slate-900/60">
+        <div class="flex items-center">
+          <span id="panel-station-icon" class="hidden"></span>
+          <div>
+            <h2 id="panel-station-title" class="font-display font-bold text-sm sm:text-base text-white leading-tight">Cây Tự Thân</h2>
+            <p id="panel-station-subtitle" class="text-[11px] text-teal-300/90 font-medium">Ghi nhận từng bước tiến nhỏ mỗi ngày</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-minimize-panel" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 text-xs" title="Thu gọn hoặc mở rộng bảng">
+            <span id="minimize-icon">−</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Panel Body -->
+      <div id="panel-body-container" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs sm:text-sm">
+
+        <!-- PANEL 0: OPEN MEADOW -->
+        <section id="view-station-0" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 text-xs">
+            Đồng cỏ xanh rộng mở giúp bạn thả lỏng và hít thở tự nhiên.
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700">
+              <label for="grass-wind-slider" class="block text-xs text-slate-300 font-medium mb-1">Gió đồng nội</label>
+              <input id="grass-wind-slider" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full accent-teal-400 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>Êm dịu</span>
+                <span id="grass-wind-val" class="text-teal-300 font-mono">1.0x</span>
+                <span>Gió mát</span>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700">
+              <label for="grass-height-slider" class="block text-xs text-slate-300 font-medium mb-1">Độ cao cỏ</label>
+              <input id="grass-height-slider" type="range" min="0.5" max="1.6" step="0.1" value="0.9" class="w-full accent-emerald-400 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>Ngắn</span>
+                <span id="grass-height-val" class="text-emerald-300 font-mono">0.9x</span>
+                <span>Mềm dài</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-walk-barefoot" type="button" class="px-3 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-emerald-200 font-medium text-xs transition">
+              Dạo bước trên cỏ
+            </button>
+            <button id="btn-spawn-fireflies" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 font-medium text-xs transition">
+              Thả đom đóm
+            </button>
+          </div>
+
+          <div id="barefoot-feedback" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs text-slate-300">
+            Cảm nhận lớp cỏ mềm dưới chân và tận hưởng không gian thoáng đãng quanh bạn.
+          </div>
+        </section>
+
+        <!-- PANEL 1: SENSORY STONES -->
+        <section id="view-station-1" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-100 text-xs">
+            Chạm vào từng khối đá trong vườn để lắng nghe giác quan và thư giãn.
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">Đang chọn:</span>
+              <span id="selected-poly-name" class="text-xs font-bold text-teal-300">Đá Ánh Sáng (Nhìn)</span>
+            </div>
+            <p id="selected-poly-prompt" class="text-xs text-amber-200/90 bg-slate-900/70 p-2 rounded-lg border border-amber-400/20">
+              Nhìn quanh và tìm 5 chi tiết màu sắc hoặc ánh sáng làm bạn dễ chịu.
+            </p>
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              <button id="btn-poly-lift" type="button" class="px-2 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/40 text-teal-200 text-xs font-medium transition">
+                Nhấc lên
+              </button>
+              <button id="btn-poly-stack" type="button" class="px-2 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 text-xs font-medium transition">
+                Xếp tháp
+              </button>
+              <button id="btn-poly-glow" type="button" class="px-2 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-medium transition">
+                Phát sáng
+              </button>
+              <button id="btn-poly-spin" type="button" class="px-2 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-medium transition">
+                Xoay nhẹ
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5" id="poly-list-container">
+            <button type="button" data-poly-idx="0" class="poly-select-btn w-full text-left p-2 rounded-xl bg-slate-800/90 border border-teal-400/50 flex items-center justify-between hover:bg-slate-800 transition">
+              <div>
+                <div class="font-semibold text-xs text-teal-300">Đá Ánh Sáng (Nhìn)</div>
+                <div class="text-[11px] text-slate-400">Tìm 5 chi tiết dịu mắt quanh bạn</div>
+              </div>
+              <span id="poly-status-0" class="text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300">Đang chọn</span>
+            </button>
+            <button type="button" data-poly-idx="1" class="poly-select-btn w-full text-left p-2 rounded-xl bg-slate-800/50 border border-slate-700 flex items-center justify-between hover:bg-slate-800 transition">
+              <div>
+                <div class="font-semibold text-xs text-cyan-300">Đá Xúc Cảm (Chạm)</div>
+                <div class="text-[11px] text-slate-400">Cảm nhận 4 bề mặt gần gũi</div>
+              </div>
+              <span id="poly-status-1" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Chọn</span>
+            </button>
+            <button type="button" data-poly-idx="2" class="poly-select-btn w-full text-left p-2 rounded-xl bg-slate-800/50 border border-slate-700 flex items-center justify-between hover:bg-slate-800 transition">
+              <div>
+                <div class="font-semibold text-xs text-violet-300">Đá Thanh Âm (Nghe)</div>
+                <div class="text-[11px] text-slate-400">Lắng nghe 3 âm thanh êm dịu</div>
+              </div>
+              <span id="poly-status-2" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Chọn</span>
+            </button>
+            <button type="button" data-poly-idx="3" class="poly-select-btn w-full text-left p-2 rounded-xl bg-slate-800/50 border border-slate-700 flex items-center justify-between hover:bg-slate-800 transition">
+              <div>
+                <div class="font-semibold text-xs text-amber-300">Đá Hương Gió (Hít thở)</div>
+                <div class="text-[11px] text-slate-400">Hít sâu 2 hơi thật thong thả</div>
+              </div>
+              <span id="poly-status-3" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Chọn</span>
+            </button>
+            <button type="button" data-poly-idx="4" class="poly-select-btn w-full text-left p-2 rounded-xl bg-slate-800/50 border border-slate-700 flex items-center justify-between hover:bg-slate-800 transition">
+              <div>
+                <div class="font-semibold text-xs text-rose-300">Đá Bình Yên (Lời nhắn)</div>
+                <div class="text-[11px] text-slate-400">Dành 1 câu dịu dàng cho chính mình</div>
+              </div>
+              <span id="poly-status-4" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Chọn</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PANEL 2: STANDING MIRROR & WATER POOL -->
+        <section id="view-station-2" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-100 text-xs">
+            Ngắm chiếc gương lớn bên hồ, chạm mặt nước tạo sóng và đưa thuyền đón hoa đăng.
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden border border-cyan-400/40 bg-slate-950 shadow-inner">
+            <canvas id="water-sim-canvas" width="380" height="200" class="w-full h-44 cursor-crosshair block"></canvas>
+            <div class="absolute top-2 left-2.5 pointer-events-none flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900/80 text-[11px] text-cyan-300 border border-cyan-500/30">
+                Hoa đăng: <b id="lotus-score">0</b>
+              </span>
+            </div>
+            <div class="absolute bottom-2 right-2.5 pointer-events-none text-[11px] text-cyan-200/80 bg-slate-900/75 px-2 py-0.5 rounded">
+              Chạm để tạo sóng và lái thuyền
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-water-splash" type="button" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 text-xs font-medium transition">
+              Soi Gương & Tạo Sóng
+            </button>
+            <button id="btn-water-lotus" type="button" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-medium transition">
+              Thả Hoa Đăng
+            </button>
+          </div>
+
+          <div id="water-reflection-quote" class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700 text-xs text-cyan-200">
+            Mặt gương và mặt hồ phản chiếu bầu trời rộng mở; mọi suy nghĩ nặng nề rồi cũng nhẹ nhàng trôi qua.
+          </div>
+        </section>
+
+        <!-- PANEL 3: EASEL & FLOATING NOTES -->
+        <section id="view-station-3" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-violet-950/40 border border-violet-500/30 text-violet-100 text-xs">
+            Vẽ tự do lên giá vẽ hoặc ghim lời nhắn nhỏ vào không gian.
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-700/80">
+            <button id="tab-btn-doodle" type="button" class="py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition">
+              Khung Vẽ
+            </button>
+            <button id="tab-btn-notes" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+              Ghi Chú (<span id="notes-count-badge">3</span>)
+            </button>
+          </div>
+
+          <!-- Sub-view A: Doodling Canvas -->
+          <div id="subview-doodle" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-1 flex-wrap bg-slate-800/80 p-2 rounded-xl border border-slate-700" id="doodle-palette">
+              <button type="button" data-color="#f43f5e" class="color-swatch w-6 h-6 rounded-full border-2 border-white scale-110" style="background:#f43f5e" title="Đỏ"></button>
+              <button type="button" data-color="#fb923c" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#fb923c" title="Cam"></button>
+              <button type="button" data-color="#facc15" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#facc15" title="Vàng"></button>
+              <button type="button" data-color="#4ade80" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#4ade80" title="Xanh lá"></button>
+              <button type="button" data-color="#2dd4bf" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#2dd4bf" title="Ngọc"></button>
+              <button type="button" data-color="#38bdf8" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#38bdf8" title="Xanh dương"></button>
+              <button type="button" data-color="#818cf8" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#818cf8" title="Chàm"></button>
+              <button type="button" data-color="#c084fc" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#c084fc" title="Tím"></button>
+              <button type="button" data-color="#f472b6" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#f472b6" title="Hồng"></button>
+              <button type="button" data-color="#f8fafc" class="color-swatch w-6 h-6 rounded-full border border-slate-500" style="background:#f8fafc" title="Trắng"></button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label for="brush-size-slider" class="text-slate-300">Nét cọ:</label>
+              <input id="brush-size-slider" type="range" min="2" max="24" value="6" class="w-24 accent-violet-400 cursor-pointer" />
+              <button id="btn-doodle-mandala" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-600">
+                Hoa văn
+              </button>
+              <button id="btn-doodle-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-600">
+                Xóa
+              </button>
+            </div>
+
+            <div class="rounded-xl overflow-hidden border-2 border-violet-400/40 bg-slate-900 shadow-inner">
+              <canvas id="doodle-canvas" width="360" height="210" class="w-full h-44 cursor-crosshair block"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center">Nét vẽ sẽ hiện trực tiếp trên Giá Vẽ 3D ngoài không gian.</p>
+          </div>
+
+          <!-- Sub-view B: Floating Notes -->
+          <div id="subview-notes" class="hidden space-y-2.5">
+            <div class="space-y-2 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700">
+              <label for="note-input-text" class="block text-xs font-semibold text-slate-200">Viết lời nhắn của bạn:</label>
+              <textarea id="note-input-text" rows="2" placeholder="Hôm nay mình đã cố gắng rất nhiều..." class="w-full rounded-lg bg-slate-900/90 border border-slate-600 p-2 text-xs text-white focus:outline-none focus:border-violet-400"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <select id="note-target-select" aria-label="Chọn vị trí dán ghi chú" class="bg-slate-900 text-xs text-slate-200 rounded-lg px-2 py-1.5 border border-slate-600">
+                  <option value="floating">Thả lơ lửng cạnh giá vẽ</option>
+                  <option value="wall">Ghim lên bảng gỗ</option>
+                  <option value="tree">Treo lên Cây Tự Thân</option>
+                </select>
+                <button id="btn-add-note" type="button" class="px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition">
+                  Lưu Ghi Chú
+                </button>
+              </div>
+            </div>
+
+            <div id="notes-list-ui" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: TREE OF SELF -->
+        <section id="view-station-4" class="station-view space-y-3">
+          <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-100 text-xs">
+            Mỗi việc nhỏ bạn làm được hôm nay đều giúp cái cây lớn lên và kết trái.
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-slate-800/80 border border-emerald-500/30">
+              <div class="text-[11px] text-slate-400">Mầm Rễ</div>
+              <div id="tree-roots-count" class="font-display font-bold text-base text-emerald-300">3</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-800/80 border border-amber-500/30">
+              <div class="text-[11px] text-slate-400">Cấp Độ</div>
+              <div id="tree-level-text" class="font-display font-bold text-base text-amber-300">Cấp 2</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-800/80 border border-rose-500/30">
+              <div class="text-[11px] text-slate-400">Quả & Thẻ</div>
+              <div id="tree-fruits-count" class="font-display font-bold text-base text-rose-300">4</div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/75 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-xs text-emerald-300">Việc nhỏ bạn làm được hôm nay</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-seed="Dậy đúng giờ hôm nay" class="seed-preset-btn px-2 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950 text-emerald-200 border border-emerald-500/30 text-[11px] transition">Dậy đúng giờ</button>
+              <button type="button" data-seed="Giữ bình tĩnh khi căng thẳng" class="seed-preset-btn px-2 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950 text-emerald-200 border border-emerald-500/30 text-[11px] transition">Giữ bình tĩnh</button>
+              <button type="button" data-seed="Uống nước và nghỉ ngơi hợp lý" class="seed-preset-btn px-2 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950 text-emerald-200 border border-emerald-500/30 text-[11px] transition">Chăm sóc cơ thể</button>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <input id="seed-custom-input" type="text" placeholder="Viết thêm một việc nhỏ bạn đã làm..." class="flex-1 rounded-lg bg-slate-900 border border-slate-600 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+              <button id="btn-plant-seed" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs whitespace-nowrap transition">Gieo Mầm</button>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/75 border border-slate-700 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-xs text-amber-300">Chăm sóc cây mỗi ngày</div>
+              <div class="text-[11px] text-slate-300">Thời gian thư giãn: <b id="mindful-timer-text" class="text-teal-300">14 ngày</b></div>
+            </div>
+            <button id="btn-water-tree-elixir" type="button" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-teal-400 hover:from-amber-300 hover:to-teal-300 text-slate-950 font-bold text-xs shadow transition whitespace-nowrap">
+              Tưới Ánh Sáng (<span id="elixir-btn-count">2</span>)
+            </button>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/75 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-xs text-rose-300">Lời cảm ơn & Quả ngọt</span>
+              <button id="btn-harvest-fruit" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/40 text-rose-200 text-[11px] font-semibold transition">
+                Hái Quả Ngọt
+              </button>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="gratitude-card-input" type="text" placeholder="Viết một điều bạn thấy biết ơn..." class="flex-1 rounded-lg bg-slate-900 border border-slate-600 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rose-400" />
+              <button id="btn-hang-gratitude" type="button" class="px-3 py-1.5 rounded-lg bg-rose-400 hover:bg-rose-300 text-slate-950 font-bold text-xs whitespace-nowrap transition">Treo Thẻ</button>
+            </div>
+            <div id="tree-log-list" class="space-y-1 max-h-24 overflow-y-auto text-[11px] text-slate-300 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 5: THOUGHT BALANCE SCALE -->
+        <section id="view-station-5" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-400/30 text-indigo-100 text-xs">
+            Đặt nỗi lo lên bàn cân cùng những sự thật thực tế để lòng nhẹ nhàng hơn.
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] text-slate-400">Ví dụ:</span>
+            <button type="button" data-case="nobody" class="beck-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-indigo-950 text-indigo-200 border border-indigo-500/30 text-[11px]">Sợ bị ngó lơ</button>
+            <button type="button" data-case="failure" class="beck-preset-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-indigo-950 text-indigo-200 border border-indigo-500/30 text-[11px]">Sợ làm sai</button>
+          </div>
+
+          <div class="space-y-2 bg-slate-800/75 p-2.5 rounded-xl border border-slate-700">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="beck-col1" class="block text-[11px] font-semibold text-slate-300">Chuyện vừa xảy ra:</label>
+                <input id="beck-col1" type="text" value="Nhắn tin trong nhóm nhưng chưa ai trả lời" class="mt-0.5 w-full rounded-lg bg-slate-900 border border-slate-600 px-2 py-1 text-xs text-white" />
+              </div>
+              <div>
+                <label for="beck-col2-slider" class="block text-[11px] font-semibold text-rose-300">Mức độ bận tâm (<span id="beck-col2-val">80</span>%):</label>
+                <input id="beck-col2-slider" type="range" min="10" max="100" value="80" class="mt-2 w-full accent-rose-400 cursor-pointer" />
+              </div>
+            </div>
+
+            <div>
+              <label for="beck-col3" class="block text-[11px] font-semibold text-amber-300">Điều làm bạn lo lắng:</label>
+              <input id="beck-col3" type="text" value="Mọi người không quý mình nên mới im lặng." class="mt-0.5 w-full rounded-lg bg-slate-900 border border-amber-500/40 px-2.5 py-1.5 text-xs text-white font-medium" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="p-2 rounded-xl bg-teal-950/50 border border-teal-500/40 space-y-1.5">
+                <div class="text-[11px] font-bold text-teal-300 flex items-center justify-between">
+                  <span>Đĩa Trái: Thực tế</span>
+                  <span id="left-pan-weight" class="font-mono">3</span>
+                </div>
+                <div id="left-pan-items" class="space-y-1 text-[11px] text-teal-100 max-h-20 overflow-y-auto"></div>
+                <div class="flex gap-1 pt-1">
+                  <input id="left-evidence-input" type="text" placeholder="Thêm điều thực tế..." class="w-full rounded bg-slate-900 border border-teal-600/50 px-1.5 py-1 text-[11px] text-white" />
+                  <button id="btn-add-left-evidence" type="button" class="px-2 py-1 rounded bg-teal-500 text-slate-950 font-bold text-[11px]">Thêm</button>
+                </div>
+              </div>
+
+              <div class="p-2 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-1.5">
+                <div class="text-[11px] font-bold text-rose-300 flex items-center justify-between">
+                  <span>Đĩa Phải: Nỗi lo</span>
+                  <span id="right-pan-weight" class="font-mono">1</span>
+                </div>
+                <div id="right-pan-items" class="space-y-1 text-[11px] text-rose-100 max-h-20 overflow-y-auto"></div>
+                <div class="flex gap-1 pt-1">
+                  <input id="right-evidence-input" type="text" placeholder="Thêm nỗi lo..." class="w-full rounded bg-slate-900 border border-rose-600/50 px-1.5 py-1 text-[11px] text-white" />
+                  <button id="btn-add-right-evidence" type="button" class="px-2 py-1 rounded bg-rose-400 text-slate-950 font-bold text-[11px]">Thêm</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="beck-col6" class="block text-[11px] font-semibold text-teal-300">Góc nhìn mới nhẹ nhàng hơn:</label>
+              <textarea id="beck-col6" rows="2" class="mt-0.5 w-full rounded-lg bg-slate-900 border border-teal-500/40 p-2 text-xs text-white">Mọi người đang bận làm việc. Hôm trước bạn bè vẫn vui vẻ trò chuyện cùng mình.</textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] text-slate-300">
+                Mức bận tâm giảm còn: <b id="beck-col7-val" class="text-emerald-300">30%</b>
+              </div>
+              <button id="btn-synthesize-card" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-400 to-indigo-400 hover:from-teal-300 hover:to-indigo-300 text-slate-950 font-bold text-xs shadow transition">
+                Lưu Góc Nhìn Mới
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-indigo-200">Các góc nhìn đã lưu:</div>
+            <div id="cbt-cards-deck" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 6: MEMORY PORTAL -->
+        <section id="view-station-6" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/50 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-emerald-200">
+              Bạn đang đứng sau lớp kính an toàn và có thể làm dịu khung cảnh bất cứ lúc nào.
+            </div>
+            <button id="btn-corridor-safe-exit" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] whitespace-nowrap">
+              Về nơi nghỉ
+            </button>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="suds-door-slider" class="font-semibold text-amber-300">Khung cửa thử thách (1 - 10):</label>
+              <span id="suds-level-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Mức 3 / 10</span>
+            </div>
+            <input id="suds-door-slider" type="range" min="1" max="10" value="3" class="w-full accent-amber-400 cursor-pointer" />
+            <p id="suds-memory-desc" class="text-[11px] text-slate-300 bg-slate-900/80 p-2 rounded-lg">
+              Khung cảnh: Cảm giác bối rối khi bị hiểu lầm hoặc lạc lõng giữa đám đông.
+            </p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-violet-500/30 space-y-2.5">
+            <div class="text-xs font-bold text-violet-300">Làm dịu khung cảnh 3D:</div>
+
+            <div>
+              <div class="flex justify-between text-xs text-slate-300 mb-1">
+                <label for="rescript-scale-slider">Thu nhỏ khối áp lực:</label>
+                <span id="rescript-scale-val" class="text-teal-300 font-mono">100%</span>
+              </div>
+              <input id="rescript-scale-slider" type="range" min="15" max="100" value="100" class="w-full accent-teal-400 cursor-pointer" />
+            </div>
+
+            <div>
+              <span class="block text-xs text-slate-300 mb-1">Đổi ánh sáng ấm áp:</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-recolor="warm" class="recolor-btn py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 text-[11px] font-medium">Vàng Ấm</button>
+                <button type="button" data-recolor="emerald" class="recolor-btn py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 text-[11px] font-medium">Xanh Dịu</button>
+                <button type="button" data-recolor="pastel" class="recolor-btn py-1.5 px-2 rounded-lg bg-pink-500/20 hover:bg-pink-500/40 border border-pink-400/40 text-pink-200 text-[11px] font-medium">Hồng Nhẹ</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button id="btn-summon-protector" type="button" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500/30 to-teal-500/30 hover:from-cyan-500/50 hover:to-teal-500/50 border border-cyan-400/50 text-cyan-200 font-semibold text-xs transition">
+                Gọi Người Đồng Hành
+              </button>
+              <button id="btn-complete-rescript" type="button" class="py-2 px-3 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition">
+                Lưu Cảnh Mới
+              </button>
+            </div>
+          </div>
+
+          <div id="rescript-status-box" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-teal-200">
+            Kéo thanh trượt để thu nhỏ khối nặng nề và đổi màu ánh sáng dễ chịu hơn.
+          </div>
+        </section>
+
+        <!-- PANEL 7: RELEASE FORGE -->
+        <section id="view-station-7" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-100 text-xs">
+            Đập tan khối căng thẳng và chuyển thành nguồn sáng nuôi Cây Tự Thân.
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold text-slate-300">Chọn khối nặng nề cần giải tỏa:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-burden="stone" class="burden-select-btn p-2 rounded-xl bg-slate-800 border border-amber-400/60 text-center text-xs text-amber-200 font-medium">
+                Tảng Đá Nặng<br><span class="text-[10px] text-slate-400">Bực bội</span>
+              </button>
+              <button type="button" data-burden="wire" class="burden-select-btn p-2 rounded-xl bg-slate-800/60 border border-slate-700 text-center text-xs text-slate-300 font-medium">
+                Cuộn Dây Rối<br><span class="text-[10px] text-slate-400">Lo lắng</span>
+              </button>
+              <button type="button" data-burden="iron" class="burden-select-btn p-2 rounded-xl bg-slate-800/60 border border-slate-700 text-center text-xs text-slate-300 font-medium">
+                Khối Sắt Đầy<br><span class="text-[10px] text-slate-400">Áp lực</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Độ cứng còn lại:</span>
+              <span id="burden-hp-text" class="font-mono font-bold text-rose-300">100%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+              <div id="burden-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-smash-burden" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-extrabold text-xs shadow-lg transition transform active:scale-95">
+                Đập Nhẹ Giải Tỏa
+              </button>
+              <button id="btn-smelt-furnace" type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 font-extrabold text-xs shadow-lg transition transform active:scale-95">
+                Hóa Thành Ánh Sáng
+              </button>
+            </div>
+          </div>
+
+          <div id="somatic-feedback" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-amber-200">
+            Nhấn nút Đập Nhẹ hoặc chạm trực tiếp vào khối đá 3D để giải phóng căng thẳng.
+          </div>
+        </section>
+
+        <!-- PANEL 8: BREATHING LIGHTHOUSE -->
+        <section id="view-station-8" class="station-view hidden space-y-3">
+          <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30 text-sky-100 text-xs">
+            Hít thở theo nhịp sáng của ngọn hải đăng để thư giãn và thắp sáng chòm sao.
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-mode-box" type="button" class="p-2 rounded-xl bg-sky-500/25 border border-sky-400 text-sky-200 text-xs font-bold">
+              Thở 4 Nhịp Đều<br><span class="text-[10px] font-normal text-slate-300">Hít 4s - Giữ 4s - Thở 4s</span>
+            </button>
+            <button id="btn-mode-coherence" type="button" class="p-2 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-300 text-xs font-bold">
+              Thở Sâu Nhịp Nhàng<br><span class="text-[10px] font-normal text-slate-400">Hít sâu 5s - Thở chậm 5s</span>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-sky-500/30 flex flex-col items-center justify-center text-center space-y-2.5">
+            <div class="relative w-24 h-24 flex items-center justify-center">
+              <div id="breath-visual-circle" class="w-18 h-18 rounded-full bg-gradient-to-tr from-teal-400/40 via-sky-400/50 to-amber-300/50 border-2 border-sky-300 flex items-center justify-center transition-all duration-700 shadow-lg shadow-sky-500/30" style="width: 72px; height: 72px;">
+                <span id="breath-timer-sec" class="font-display font-bold text-lg text-white">4s</span>
+              </div>
+            </div>
+            <div>
+              <div id="breath-phase-label" class="font-display font-bold text-sm text-sky-300">HÍT VÀO SÂU...</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Thả lỏng vai và thở theo vòng sáng</div>
+            </div>
+
+            <button id="btn-breath-sync" type="button" class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-sky-400 via-teal-400 to-amber-300 text-slate-950 font-bold text-xs shadow-lg transition transform active:scale-95">
+              Đồng Bộ Nhịp Thở
+            </button>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/75 border border-slate-700 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Ánh sáng bình minh:</span>
+              <span id="dawn-progress-text" class="text-amber-300 font-mono font-bold">25%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+              <div id="dawn-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-amber-300 transition-all duration-500" style="width: 25%;"></div>
+            </div>
+            <div id="constellations-list" class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">Chòm Sao Hải Đăng (Đã mở)</span>
+              <span id="constellation-2" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Chòm Sao Thiên Nga (50%)</span>
+              <span id="constellation-3" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Chòm Sao Bình Minh (100%)</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM DOCK: CLEAN TEXT NAVIGATION ACROSS EXPANDED 3D PARK -->
+  <nav aria-label="Thanh điều hướng các khu vực" class="fixed bottom-0 left-0 right-0 z-30 p-2.5 sm:p-3 pointer-events-none flex justify-center">
+    <div class="glass-panel px-2.5 py-2 rounded-2xl pointer-events-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full shadow-2xl">
+      <button type="button" data-station="0" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Đồi Cỏ</span>
+      </button>
+      <button type="button" data-station="1" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Vườn Đá</span>
+      </button>
+      <button type="button" data-station="2" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Gương Soi & Hồ Nước</span>
+      </button>
+      <button type="button" data-station="3" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Góc Vẽ & Ghi Chú</span>
+      </button>
+      <button type="button" data-station="4" class="station-btn active px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Cây Tự Thân</span>
+      </button>
+      <button type="button" data-station="5" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Bàn Cân Suy Nghĩ</span>
+      </button>
+      <button type="button" data-station="6" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Khung Cửa Ký Ức</span>
+      </button>
+      <button type="button" data-station="7" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Đài Giải Tỏa</span>
+      </button>
+      <button type="button" data-station="8" class="station-btn px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium whitespace-nowrap">
+        <span>Hải Đăng Nhịp Thở</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SAFE ZONE OVERLAY MODAL -->
+  <div id="safe-zone-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 border-2 border-emerald-400/60 shadow-2xl space-y-4 text-center">
+      <h2 class="font-display font-bold text-lg sm:text-xl text-emerald-300">GÓC NGHỈ NGƠI AN TOÀN</h2>
+      <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+        Hãy thả lỏng hai vai, đặt nhẹ bàn tay lên ngực và cảm nhận nhịp thở đều đặn của bạn ngay lúc này.
+      </p>
+      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/30 text-left space-y-1.5 text-xs text-emerald-100">
+        <div><b>Nhìn:</b> Ngắm nhìn đồng cỏ rộng mở và ánh sáng dịu quanh bạn.</div>
+        <div><b>Chạm:</b> Cảm nhận hai bàn chân đang đặt vững vàng trên mặt đất.</div>
+        <div><b>Thở:</b> Hít vào nhẹ nhàng 4 nhịp và thở ra thật chậm 6 nhịp.</div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button id="btn-safe-to-breath" type="button" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition">
+          Đến Hải Đăng Nhịp Thở
+        </button>
+        <button id="btn-safe-to-grass" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 font-semibold text-xs transition">
+          Ra Đồi Cỏ Rộng Mở
+        </button>
+        <button id="btn-close-safe-modal" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRIENDLY USER GUIDE MODAL -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel max-w-xl w-full max-h-[85vh] rounded-3xl p-6 border border-violet-400/40 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-white">Hướng Dẫn Khám Phá Khu Vườn 3D</h2>
+          <p class="text-xs text-violet-300">Không gian mở với các khu vực trải đều trên cánh đồng</p>
+        </div>
+        <button id="btn-close-guide" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Đóng</button>
+      </div>
+      <div class="overflow-y-auto py-4 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed pr-1">
+        <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+          <b>Không gian mở tự do:</b> Các khu vực tương tác được bố trí thoáng đãng khắp cánh đồng cỏ và kết nối bằng lối đá. Bạn có thể kéo chuột xoay góc nhìn, cuộn chuột thu phóng hoặc dùng phím mũi tên / WASD để đi dạo.
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+            <b>Vườn Đá & Gương Soi:</b> Chạm vào 5 khối đá giác quan hoặc soi mình trước chiếc Gương Lớn bên hồ nước và thả hoa đăng.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+            <b>Cây Tự Thân & Góc Vẽ:</b> Ghi lại những việc nhỏ bạn làm được mỗi ngày để nuôi cây lớn lên, hoặc vẽ tranh và ghim lời nhắn.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+            <b>Bàn Cân Suy Nghĩ:</b> Đặt nỗi lo lên bàn cân cùng những sự thật thực tế để tìm ra góc nhìn mới nhẹ nhàng hơn.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+            <b>Đài Giải Tỏa & Hải Đăng:</b> Đập tan khối áp lực để hóa thành nguồn sáng và hít thở đều theo ánh đèn hải đăng.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-notification" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-2 rounded-2xl glass-panel border border-teal-400/50 text-xs sm:text-sm font-medium text-teal-200 shadow-xl">
+    Đã cập nhật không gian 3D
+  </div>
+
+  <!-- MAIN APPLICATION SCRIPT -->
+  <script>
+    (function() {
+      'use strict';
+
+      // =========================================================================
+      // 1. APPLICATION STATE (USER-FRIENDLY, NO CLINICAL JARGON OR LEADING ICONS)
+      // =========================================================================
+      const state = {
+        activeStation: 4,
+        recoveryScore: 42,
+        elixirCount: 2,
+        mindfulMinutes: 5,
+        atmosphere: 'golden',
+        audioEnabled: false,
+        panelMinimized: false,
+
+        // Station 0: Open Meadow
+        grassWindSpeed: 1.0,
+        grassBladeHeight: 0.9,
+
+        // Station 1: Sensory Stones (Distributed in Southwest Garden)
+        selectedPolyIndex: 0,
+        polyStates: [
+          { name: 'Đá Ánh Sáng (Nhìn)', prompt: 'Nhìn quanh và tìm 5 chi tiết màu sắc hoặc ánh sáng làm bạn dễ chịu.', lifted: false, stacked: false, glowBoost: false, completed: true },
+          { name: 'Đá Xúc Cảm (Chạm)', prompt: 'Cảm nhận 4 điểm chạm nhẹ: lớp cỏ mềm, bàn tay ấm, nhịp thở và mặt đất.', lifted: false, stacked: false, glowBoost: false, completed: false },
+          { name: 'Đá Thanh Âm (Nghe)', prompt: 'Lắng nghe 3 âm thanh êm dịu quanh bạn và hơi thở đều đặn.', lifted: false, stacked: false, glowBoost: false, completed: false },
+          { name: 'Đá Hương Gió (Hít thở)', prompt: 'Hít sâu 2 hơi thật chậm, cảm nhận làn gió mát ngoài cánh đồng.', lifted: false, stacked: false, glowBoost: false, completed: false },
+          { name: 'Đá Bình Yên (Lời nhắn)', prompt: 'Nhủ thầm một câu dịu dàng: Ngay lúc này, mình đang an toàn và thư thái.', lifted: false, stacked: false, glowBoost: false, completed: false }
+        ],
+
+        // Station 2: Standing Mirror & Water Pool (West Lagoon)
+        lotusCollected: 0,
+        mirrorRipples: 0,
+        boatTargetX: 0.5,
+        boatTargetY: 0.5,
+        boatX: 0.5,
+        boatY: 0.5,
+        lotuses: [
+          { x: 0.25, y: 0.35, active: true },
+          { x: 0.75, y: 0.65, active: true },
+          { x: 0.68, y: 0.28, active: true }
+        ],
+
+        // Station 3: Doodling & Floating Notes (Northwest Studio)
+        doodleColor: '#f43f5e',
+        doodleBrushSize: 6,
+        floatingNotes: [
+          { id: 1, text: 'Mình đã đi qua ngày hôm qua. Hôm nay cứ bước từng bước nhỏ.', target: 'floating', color: '#fef08a' },
+          { id: 2, text: 'Mọi cảm xúc rồi sẽ dịu lại như làn gió đi qua cánh đồng.', target: 'wall', color: '#a7f3d0' },
+          { id: 3, text: 'Cảm ơn bản thân vì vẫn luôn cố gắng.', target: 'tree', color: '#fbcfe8' }
+        ],
+
+        // Station 4: Tree of Self (Central Plaza)
+        treeSeeds: [
+          'Dậy đúng giờ hôm nay',
+          'Giữ bình tĩnh khi gặp chuyện căng thẳng',
+          'Dành thời gian nghỉ ngơi và chăm sóc tâm trí'
+        ],
+        treeLevel: 2,
+        treeFruits: 4,
+        gratitudeCards: [
+          'Biết ơn buổi sáng yên bình',
+          'Biết ơn một người bạn đã lắng nghe'
+        ],
+
+        // Station 5: Thought Balance Scale (East Rotunda)
+        leftEvidence: [
+          'Mọi người đang trong giờ làm việc bận rộn',
+          'Tuần trước bạn bè vẫn chủ động hỏi thăm và rủ đi cà phê',
+          'Chưa ai nói lời từ chối hay khó chịu với mình'
+        ],
+        rightEvidence: [
+          'Tin nhắn gửi 30 phút chưa có người trả lời'
+        ],
+        collectibleCards: [
+          {
+            title: 'Góc Nhìn Cân Bằng #01',
+            distortion: 'Nhìn nhận thực tế',
+            reframe: 'Sự im lặng tạm thời thường do mọi người đang bận, không phải vì họ ngó lơ mình.',
+            reduction: '80% -> 30%'
+          }
+        ],
+
+        // Station 6: Memory Portal (Northeast Terrace)
+        sudsLevel: 3,
+        threatScale: 100,
+        memoryMoodColor: 'cold',
+        protectorSummoned: false,
+
+        // Station 7: Release Forge (Southeast Terrace)
+        selectedBurden: 'stone',
+        burdenHP: 100,
+
+        // Station 8: Breathing Lighthouse (North Promontory)
+        breathMode: 'box',
+        dawnProgress: 25
+      };
+
+      // Expanded Open-World Camera Waypoints (Stations spread across a wide 40m x 40m landscape)
+      const STATION_CAMERAS = {
+        overview: { pos: { x: 0, y: 7.5, z: 26.0 }, target: { x: 0, y: 1.2, z: -3.0 }, label: 'Toàn Cảnh Khu Vườn Mở' },
+        0: { pos: { x: 0, y: 2.0, z: 19.5 }, target: { x: 0, y: 1.0, z: 10.0 }, label: 'Đồi Cỏ Thư Giãn' },
+        1: { pos: { x: -14.0, y: 2.1, z: 15.5 }, target: { x: -14.0, y: 1.1, z: 9.0 }, label: 'Vườn Đá Giác Quan' },
+        2: { pos: { x: -17.0, y: 2.1, z: 1.8 }, target: { x: -17.0, y: 1.4, z: -6.0 }, label: 'Gương Soi & Hồ Nước' },
+        3: { pos: { x: -10.0, y: 1.9, z: -10.5 }, target: { x: -10.5, y: 1.4, z: -16.5 }, label: 'Góc Vẽ & Ghi Chú' },
+        4: { pos: { x: 0, y: 2.1, z: 6.2 }, target: { x: 0, y: 2.0, z: 0 }, label: 'Cây Tự Thân' },
+        5: { pos: { x: 17.0, y: 2.0, z: 1.2 }, target: { x: 17.0, y: 1.4, z: -5.0 }, label: 'Bàn Cân Suy Nghĩ' },
+        6: { pos: { x: 10.0, y: 1.9, z: -10.5 }, target: { x: 10.0, y: 1.5, z: -16.5 }, label: 'Khung Cửa Ký Ức' },
+        7: { pos: { x: 14.0, y: 2.0, z: 15.2 }, target: { x: 14.0, y: 1.0, z: 9.0 }, label: 'Đài Giải Tỏa' },
+        8: { pos: { x: 0, y: 2.3, z: -15.0 }, target: { x: 0, y: 2.2, z: -22.5 }, label: 'Hải Đăng Nhịp Thở' }
+      };
+
+      // =========================================================================
+      // 2. SYNTHESIZED WEB AUDIO ENGINE
+      // =========================================================================
+      let audioCtx = null;
+      let ambientOsc1 = null;
+      let ambientOsc2 = null;
+      let ambientGain = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function toggleAmbientAudio() {
+        initAudio();
+        state.audioEnabled = !state.audioEnabled;
+        const iconEl = document.getElementById('audio-icon');
+        const labelEl = document.getElementById('audio-label');
+
+        if (state.audioEnabled && audioCtx) {
+          if (!ambientGain) {
+            ambientGain = audioCtx.createGain();
+            ambientGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            ambientGain.connect(audioCtx.destination);
+
+            ambientOsc1 = audioCtx.createOscillator();
+            ambientOsc2 = audioCtx.createOscillator();
+            ambientOsc1.type = 'sine';
+            ambientOsc2.type = 'triangle';
+            ambientOsc1.frequency.setValueAtTime(216, audioCtx.currentTime);
+            ambientOsc2.frequency.setValueAtTime(324, audioCtx.currentTime);
+            ambientOsc1.connect(ambientGain);
+            ambientOsc2.connect(ambientGain);
+            ambientOsc1.start();
+            ambientOsc2.start();
+          } else {
+            ambientGain.gain.setTargetAtTime(0.03, audioCtx.currentTime, 0.3);
+          }
+          if (iconEl) iconEl.textContent = '';
+          labelEl.textContent = 'Âm thanh: Bật';
+          playChime(528, 0.4);
+        } else {
+          if (ambientGain && audioCtx) {
+            ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+          }
+          if (iconEl) iconEl.textContent = '';
+          labelEl.textContent = 'Âm thanh: Tắt';
+        }
+      }
+
+      function playChime(freq, duration) {
+        if (!state.audioEnabled) return;
+        initAudio();
+        if (!audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq || 528, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (duration || 0.7));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (duration || 0.7));
+        } catch (e) {
+          // Ignore audio restrictions
+        }
+      }
+
+      // =========================================================================
+      // 3. UI HELPERS, RELAXATION METER & TOASTS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast-notification');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3000);
+      }
+
+      function addRecoveryPoints(points) {
+        state.recoveryScore = Math.min(100, Math.max(10, state.recoveryScore + points));
+        const bar = document.getElementById('recovery-progress-bar');
+        const txt = document.getElementById('recovery-score-text');
+        if (bar) bar.style.width = state.recoveryScore + '%';
+        if (txt) txt.textContent = state.recoveryScore + '%';
+        updateTreeVisualsFromState();
+      }
+
+      function updateHUDCounters() {
+        const e1 = document.getElementById('elixir-count-hud');
+        const e2 = document.getElementById('elixir-btn-count');
+        const c1 = document.getElementById('card-count-hud');
+        if (e1) e1.textContent = String(state.elixirCount);
+        if (e2) e2.textContent = String(state.elixirCount);
+        if (c1) c1.textContent = String(state.collectibleCards.length);
+      }
+
+      // Friendly Station Titles & Subtitles (Zero Leading Icons, Zero Jargon)
+      const STATION_META = {
+        0: { icon: '', title: 'Đồi Cỏ Thư Giãn', sub: 'Dạo bước giữa cánh đồng rộng mở' },
+        1: { icon: '', title: 'Vườn Đá Giác Quan', sub: 'Chạm và lắng nghe 5 giác quan' },
+        2: { icon: '', title: 'Gương Soi & Hồ Nước', sub: 'Soi gương, tạo sóng và thả hoa đăng' },
+        3: { icon: '', title: 'Góc Vẽ & Ghi Chú', sub: 'Vẽ tự do và lưu lời nhắn nhỏ' },
+        4: { icon: '', title: 'Cây Tự Thân', sub: 'Ghi nhận từng bước tiến nhỏ mỗi ngày' },
+        5: { icon: '', title: 'Bàn Cân Suy Nghĩ', sub: 'Cân bằng nỗi lo bằng điều thực tế' },
+        6: { icon: '', title: 'Khung Cửa Ký Ức', sub: 'Đổi màu ánh sáng và làm dịu chuyện cũ' },
+        7: { icon: '', title: 'Đài Giải Tỏa', sub: 'Đặt xuống sức nặng và hóa thành ánh sáng' },
+        8: { icon: '', title: 'Hải Đăng Nhịp Thở', sub: 'Hít thở nhịp nhàng cùng ánh sáng' }
+      };
+
+      function switchStation(stationIdx) {
+        state.activeStation = Number(stationIdx);
+        const meta = STATION_META[state.activeStation] || STATION_META[4];
+
+        document.getElementById('panel-station-icon').textContent = '';
+        document.getElementById('panel-station-title').textContent = meta.title;
+        document.getElementById('panel-station-subtitle').textContent = meta.sub;
+
+        const wp = STATION_CAMERAS[state.activeStation] || STATION_CAMERAS.overview;
+        document.getElementById('current-zone-badge').textContent = wp.label;
+
+        for (let i = 0; i <= 8; i++) {
+          const el = document.getElementById('view-station-' + i);
+          if (el) {
+            if (i === state.activeStation) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+          }
+        }
+
+        document.querySelectorAll('.station-btn').forEach(btn => {
+          const idx = Number(btn.getAttribute('data-station'));
+          if (idx === state.activeStation) btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+
+        if (state.panelMinimized) {
+          toggleMinimizePanel();
+        }
+
+        if (wp) {
+          animateCameraTo(wp.pos, wp.target);
+        }
+        playChime(440 + state.activeStation * 35, 0.35);
+      }
+
+      function toggleMinimizePanel() {
+        state.panelMinimized = !state.panelMinimized;
+        const bodyContainer = document.getElementById('panel-body-container');
+        const wrapper = document.getElementById('station-panel-wrapper');
+        const icon = document.getElementById('minimize-icon');
+        if (state.panelMinimized) {
+          bodyContainer.classList.add('hidden');
+          wrapper.classList.remove('bottom-24');
+          wrapper.classList.add('h-auto');
+          icon.textContent = '+';
+        } else {
+          bodyContainer.classList.remove('hidden');
+          wrapper.classList.add('bottom-24');
+          icon.textContent = '−';
+        }
+      }
+
+      // =========================================================================
+      // 4. 2D INTERACTIVE CANVASES (DOODLE EASEL + WATER MIRROR + STANDING MIRROR)
+      // =========================================================================
+      const doodleCanvas = document.getElementById('doodle-canvas');
+      const doodleCtx = doodleCanvas.getContext('2d');
+      let isDrawingDoodle = false;
+      let lastDoodleX = 0;
+      let lastDoodleY = 0;
+      let easelCanvasTexture = null;
+
+      function initDoodleCanvas() {
+        const w = doodleCanvas.width;
+        const h = doodleCanvas.height;
+        const paperGrad = doodleCtx.createLinearGradient(0, 0, w, h);
+        paperGrad.addColorStop(0, '#f7f2e7');
+        paperGrad.addColorStop(0.5, '#f2eadc');
+        paperGrad.addColorStop(1, '#ebe0ce');
+        doodleCtx.fillStyle = paperGrad;
+        doodleCtx.fillRect(0, 0, w, h);
+
+        doodleCtx.save();
+        for (let i = 0; i < 360; i++) {
+          doodleCtx.fillStyle = i % 2 === 0 ? 'rgba(180, 160, 135, 0.08)' : 'rgba(255, 252, 245, 0.25)';
+          doodleCtx.fillRect(Math.random() * w, Math.random() * h, 2, 1.2);
+        }
+        doodleCtx.restore();
+        drawMandalaGuide();
+      }
+
+      function drawMandalaGuide() {
+        const cx = doodleCanvas.width / 2;
+        const cy = doodleCanvas.height / 2;
+        doodleCtx.save();
+        doodleCtx.strokeStyle = 'rgba(138, 118, 102, 0.26)';
+        doodleCtx.lineWidth = 1.1;
+        for (let r = 24; r <= 84; r += 20) {
+          doodleCtx.beginPath();
+          doodleCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          doodleCtx.stroke();
+        }
+        for (let a = 0; a < 12; a++) {
+          const angle = (a * Math.PI) / 6;
+          doodleCtx.beginPath();
+          doodleCtx.moveTo(cx, cy);
+          doodleCtx.lineTo(cx + Math.cos(angle) * 86, cy + Math.sin(angle) * 86);
+          doodleCtx.stroke();
+        }
+        doodleCtx.restore();
+        if (easelCanvasTexture) easelCanvasTexture.needsUpdate = true;
+      }
+
+      function getCanvasCoords(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      doodleCanvas.addEventListener('pointerdown', (e) => {
+        isDrawingDoodle = true;
+        const pt = getCanvasCoords(doodleCanvas, e);
+        lastDoodleX = pt.x;
+        lastDoodleY = pt.y;
+      });
+
+      doodleCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawingDoodle) return;
+        const pt = getCanvasCoords(doodleCanvas, e);
+        doodleCtx.save();
+        doodleCtx.strokeStyle = state.doodleColor;
+        doodleCtx.lineWidth = state.doodleBrushSize;
+        doodleCtx.lineCap = 'round';
+        doodleCtx.lineJoin = 'round';
+        doodleCtx.beginPath();
+        doodleCtx.moveTo(lastDoodleX, lastDoodleY);
+        doodleCtx.lineTo(pt.x, pt.y);
+        doodleCtx.stroke();
+        doodleCtx.restore();
+        lastDoodleX = pt.x;
+        lastDoodleY = pt.y;
+        if (easelCanvasTexture) easelCanvasTexture.needsUpdate = true;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isDrawingDoodle) {
+          isDrawingDoodle = false;
+          addRecoveryPoints(1);
+        }
+      });
+
+      // Water Mirror & Standing 3D Mirror Surface Canvases
+      const waterCanvas = document.getElementById('water-sim-canvas');
+      const waterCtx = waterCanvas.getContext('2d');
+      const waterRipples = [];
+      let standingMirrorCanvas = null;
+      let standingMirrorTexture = null;
+      let waterPoolTexture = null;
+
+      const WATER_QUOTES = [
+        'Khi mặt gương và hồ nước lắng dịu, bầu trời trong trẻo tự khắc hiện rõ.',
+        'Mỗi gợn sóng bạn chạm vào là một cảm xúc được lắng nghe nhẹ nhàng.',
+        'Chiếc thuyền nhỏ nương theo làn sóng êm đềm để cập bến bình yên.',
+        'Nhìn vào gương, hãy mỉm cười dịu dàng với chính mình vì bạn đã cố gắng rất nhiều.'
+      ];
+
+      function spawnWaterRipple(normX, normY, strength) {
+        waterRipples.push({
+          x: normX * waterCanvas.width,
+          y: normY * waterCanvas.height,
+          r: 2,
+          maxR: strength || 75,
+          alpha: 0.9
+        });
+        state.mirrorRipples = 1.0;
+        state.boatTargetX = Math.min(0.9, Math.max(0.1, normX));
+        state.boatTargetY = Math.min(0.88, Math.max(0.12, normY));
+      }
+
+      waterCanvas.addEventListener('pointermove', (e) => {
+        const rect = waterCanvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        if (Math.random() < 0.45) {
+          spawnWaterRipple(nx, ny, 55);
+        } else {
+          state.boatTargetX = Math.min(0.9, Math.max(0.1, nx));
+          state.boatTargetY = Math.min(0.88, Math.max(0.12, ny));
+        }
+      });
+
+      waterCanvas.addEventListener('pointerdown', (e) => {
+        const rect = waterCanvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        spawnWaterRipple(nx, ny, 95);
+        playChime(620, 0.3);
+      });
+
+      function updateAndRenderWaterCanvas() {
+        const w = waterCanvas.width;
+        const h = waterCanvas.height;
+        const grad = waterCtx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#4f8a8b');
+        grad.addColorStop(0.45, '#74b4b3');
+        grad.addColorStop(0.8, '#9fd3c7');
+        grad.addColorStop(1, '#d8e9bc');
+        waterCtx.fillStyle = grad;
+        waterCtx.fillRect(0, 0, w, h);
+
+        const t = performance.now() * 0.0018;
+        const sunPath = waterCtx.createRadialGradient(w * 0.5, h * 0.32, 6, w * 0.5, h * 0.45, w * 0.44);
+        sunPath.addColorStop(0, 'rgba(255, 250, 210, 0.6)');
+        sunPath.addColorStop(0.45, 'rgba(253, 224, 138, 0.25)');
+        sunPath.addColorStop(1, 'rgba(253, 224, 138, 0)');
+        waterCtx.fillStyle = sunPath;
+        waterCtx.fillRect(0, 0, w, h);
+
+        waterCtx.strokeStyle = 'rgba(255, 252, 235, 0.22)';
+        waterCtx.lineWidth = 1.1;
+        for (let i = 0; i < 6; i++) {
+          waterCtx.beginPath();
+          for (let x = 0; x <= w; x += 20) {
+            const y = (h / 6) * i + Math.sin(x * 0.03 + t + i) * 6;
+            if (x === 0) waterCtx.moveTo(x, y);
+            else waterCtx.lineTo(x, y);
+          }
+          waterCtx.stroke();
+        }
+
+        for (let i = waterRipples.length - 1; i >= 0; i--) {
+          const rp = waterRipples[i];
+          rp.r += 1.6;
+          rp.alpha *= 0.96;
+          waterCtx.strokeStyle = `rgba(165, 243, 252, ${rp.alpha.toFixed(3)})`;
+          waterCtx.lineWidth = 2;
+          waterCtx.beginPath();
+          waterCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          waterCtx.stroke();
+          if (rp.r > rp.maxR || rp.alpha < 0.04) {
+            waterRipples.splice(i, 1);
+          }
+        }
+
+        state.boatX += (state.boatTargetX - state.boatX) * 0.05;
+        state.boatY += (state.boatTargetY - state.boatY) * 0.05;
+
+        state.lotuses.forEach((lotus) => {
+          if (!lotus.active) return;
+          const lx = lotus.x * w;
+          const ly = lotus.y * h;
+          const dist = Math.hypot(state.boatX - lotus.x, state.boatY - lotus.y);
+          if (dist < 0.085) {
+            lotus.active = false;
+            state.lotusCollected++;
+            document.getElementById('lotus-score').textContent = String(state.lotusCollected);
+            document.getElementById('water-reflection-quote').textContent =
+              WATER_QUOTES[state.lotusCollected % WATER_QUOTES.length];
+            addRecoveryPoints(3);
+            playChime(660, 0.45);
+            setTimeout(() => {
+              lotus.x = 0.15 + Math.random() * 0.7;
+              lotus.y = 0.2 + Math.random() * 0.6;
+              lotus.active = true;
+            }, 2200);
+          }
+
+          waterCtx.save();
+          waterCtx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+          waterCtx.beginPath();
+          waterCtx.arc(lx, ly, 11 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
+          waterCtx.fill();
+          waterCtx.fillStyle = '#fde68a';
+          waterCtx.beginPath();
+          waterCtx.arc(lx, ly, 5, 0, Math.PI * 2);
+          waterCtx.fill();
+          waterCtx.restore();
+        });
+
+        const bx = state.boatX * w;
+        const by = state.boatY * h;
+        const angle = Math.atan2(state.boatTargetY - state.boatY, state.boatTargetX - state.boatX);
+        waterCtx.save();
+        waterCtx.translate(bx, by);
+        waterCtx.rotate(angle * 0.25);
+        waterCtx.fillStyle = '#f8fafc';
+        waterCtx.beginPath();
+        waterCtx.moveTo(-14, 4);
+        waterCtx.lineTo(14, 4);
+        waterCtx.lineTo(9, 11);
+        waterCtx.lineTo(-9, 11);
+        waterCtx.closePath();
+        waterCtx.fill();
+        waterCtx.fillStyle = '#e2e8f0';
+        waterCtx.beginPath();
+        waterCtx.moveTo(0, -10);
+        waterCtx.lineTo(9, 4);
+        waterCtx.lineTo(-9, 4);
+        waterCtx.closePath();
+        waterCtx.fill();
+        waterCtx.restore();
+
+        if (waterPoolTexture) waterPoolTexture.needsUpdate = true;
+
+        // Update Live Standing 3D Mirror Reflection Texture
+        if (standingMirrorCanvas && standingMirrorTexture) {
+          const mCtx = standingMirrorCanvas.getContext('2d');
+          const mw = standingMirrorCanvas.width;
+          const mh = standingMirrorCanvas.height;
+          const mg = mCtx.createLinearGradient(0, 0, 0, mh);
+          if (state.atmosphere === 'night') {
+            mg.addColorStop(0, '#132a38');
+            mg.addColorStop(0.5, '#244b5a');
+            mg.addColorStop(0.8, '#4a7c7c');
+            mg.addColorStop(1, '#224732');
+          } else {
+            mg.addColorStop(0, '#9bc9d4');
+            mg.addColorStop(0.45, '#d8eef2');
+            mg.addColorStop(0.75, '#f9e7c2');
+            mg.addColorStop(1, '#4f8564');
+          }
+          mCtx.fillStyle = mg;
+          mCtx.fillRect(0, 0, mw, mh);
+
+          // Sun/Moon halo reflected inside the Standing Mirror
+          const sunGlow = mCtx.createRadialGradient(mw * 0.5, mh * 0.34, 8, mw * 0.5, mh * 0.34, mw * 0.42);
+          sunGlow.addColorStop(0, 'rgba(255, 252, 230, 0.92)');
+          sunGlow.addColorStop(0.45, 'rgba(255, 232, 175, 0.45)');
+          sunGlow.addColorStop(1, 'rgba(255, 232, 175, 0)');
+          mCtx.fillStyle = sunGlow;
+          mCtx.fillRect(0, 0, mw, mh);
+
+          // Gentle human light-silhouette reflection in the mirror
+          mCtx.save();
+          mCtx.fillStyle = 'rgba(255, 250, 240, 0.38)';
+          mCtx.beginPath();
+          mCtx.arc(mw * 0.5, mh * 0.52 + Math.sin(t * 1.5) * 3, 22, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.beginPath();
+          mCtx.ellipse(mw * 0.5, mh * 0.72, 38, 52, 0, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.restore();
+
+          // Diagonal mirror glass sheen & active ripples
+          mCtx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+          mCtx.lineWidth = 3;
+          for (let s = 0; s < 3; s++) {
+            const offset = ((t * 25 + s * 80) % (mh + 120)) - 60;
+            mCtx.beginPath();
+            mCtx.moveTo(20, offset);
+            mCtx.lineTo(mw - 20, offset - 55);
+            mCtx.stroke();
+          }
+
+          if (state.mirrorRipples > 0.02) {
+            state.mirrorRipples *= 0.95;
+            mCtx.strokeStyle = `rgba(255, 252, 220, ${state.mirrorRipples.toFixed(2)})`;
+            mCtx.lineWidth = 2.5;
+            mCtx.beginPath();
+            mCtx.arc(mw * 0.5, mh * 0.52, (1.0 - state.mirrorRipples) * 115 + 15, 0, Math.PI * 2);
+            mCtx.stroke();
+          }
+          standingMirrorTexture.needsUpdate = true;
+        }
+      }
+
+      // =========================================================================
+      // 5. THREE.JS EXPANDED OPEN-WORLD ARCHITECTURE & DISTRIBUTED STATIONS
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      let scene, camera, renderer, raycaster, mouse;
+      const interactableObjects = [];
+      const polyMeshes = [];
+      const floatingNoteMeshes = [];
+      const treeRootMeshes = [];
+      const treeFruitMeshes = [];
+      const treeGratitudeMeshes = [];
+      const shatterParticles = [];
+      const lotus3DMeshes = [];
+      let grassInstancedMesh = null;
+      let grassDummy = null;
+      let grassData = [];
+      let waterMirrorMesh = null;
+      let standingMirrorMesh = null;
+      let sideMirrorMesh = null;
+      let boat3DGroup = null;
+      let treeGroup = null;
+      let treeTrunkMesh = null;
+      let treeCanopyGroup = null;
+      let scaleBeamGroup = null;
+      let leftPanGroup = null;
+      let rightPanGroup = null;
+      let corridorThreatMesh = null;
+      let corridorProtectorGroup = null;
+      let corridorScreenMat = null;
+      let burdenMesh = null;
+      let hammerGroup = null;
+      let elixirStreamMesh = null;
+      let lighthouseBeamMesh = null;
+      let windowSkyMat = null;
+      let constellationGroup = null;
+      let firefliesPoints = null;
+      let ambientLight, sunLight, skylightPoint;
+
+      // Panoramic starting camera overlooking the expanded sanctuary landscape
+      const camPosCurrent = { x: 0, y: 7.5, z: 26.0 };
+      const camPosTarget = { x: 0, y: 7.5, z: 26.0 };
+      const camLookCurrent = { x: 0, y: 1.2, z: -3.0 };
+      const camLookTarget = { x: 0, y: 1.2, z: -3.0 };
+      let isPointerDraggingScene = false;
+      let prevPointerX = 0;
+      let prevPointerY = 0;
+      const keysPressed = {};
+
+      function animateCameraTo(pos, target) {
+        camPosTarget.x = pos.x;
+        camPosTarget.y = pos.y;
+        camPosTarget.z = pos.z;
+        camLookTarget.x = target.x;
+        camLookTarget.y = target.y;
+        camLookTarget.z = target.z;
+      }
+
+      // =========================================================================
+      // 5A. PROCEDURAL TEXTURE & MATERIAL LIBRARY
+      // =========================================================================
+      const MAT_LIB = {};
+
+      function createProceduralTexture(width, height, drawFn, repeatX, repeatY) {
+        const c = document.createElement('canvas');
+        c.width = width;
+        c.height = height;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, width, height);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX || 1, repeatY || 1);
+        return tex;
+      }
+
+      function initMaterialLibrary() {
+        const travertineColor = createProceduralTexture(512, 512, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#efe6d5');
+          g.addColorStop(0.5, '#e8dcc8');
+          g.addColorStop(1, '#dfd1ba');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 60; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 251, 244, 0.18)' : 'rgba(182, 158, 130, 0.11)';
+            ctx.beginPath();
+            ctx.ellipse(Math.random() * w, Math.random() * h, 24 + Math.random() * 50, 8 + Math.random() * 16, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }, 2, 1);
+
+        const travertineBump = createProceduralTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#808080';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 700; i++) {
+            const v = 110 + Math.floor(Math.random() * 36);
+            ctx.fillStyle = `rgb(${v},${v},${v})`;
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 1 + Math.random() * 2);
+          }
+        }, 3, 2);
+
+        const pillarTex = createProceduralTexture(128, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#ebe1d1';
+          ctx.fillRect(0, 0, w, h);
+          for (let x = 0; x < w; x += 8) {
+            ctx.fillStyle = 'rgba(165, 145, 122, 0.15)';
+            ctx.fillRect(x, 0, 3, h);
+            ctx.fillStyle = 'rgba(255, 252, 246, 0.25)';
+            ctx.fillRect(x + 3, 0, 3, h);
+          }
+        }, 2, 1);
+
+        const barkTex = createProceduralTexture(256, 256, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, 0);
+          g.addColorStop(0, '#4a3728');
+          g.addColorStop(0.5, '#5c4433');
+          g.addColorStop(1, '#3d2d20');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 180; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(28, 18, 12, 0.35)' : 'rgba(145, 122, 96, 0.22)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 18 + Math.random() * 40);
+          }
+        }, 2, 2);
+
+        const oakTex = createProceduralTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#c48449';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 100; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(135, 82, 38, 0.18)' : 'rgba(235, 185, 130, 0.22)';
+            ctx.fillRect(0, Math.random() * h, w, 1 + Math.random() * 2.5);
+          }
+        }, 1, 1);
+
+        const meadowTex = createProceduralTexture(512, 512, (ctx, w, h) => {
+          const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+          baseGrad.addColorStop(0, '#183a1b');
+          baseGrad.addColorStop(0.5, '#1e4620');
+          baseGrad.addColorStop(1, '#153318');
+          ctx.fillStyle = baseGrad;
+          ctx.fillRect(0, 0, w, h);
+          const fiberColors = [
+            'rgba(48, 104, 42, 0.45)',
+            'rgba(66, 126, 52, 0.38)',
+            'rgba(86, 148, 62, 0.32)',
+            'rgba(22, 52, 24, 0.42)'
+          ];
+          ctx.lineWidth = 0.85;
+          for (let i = 0; i < 3200; i++) {
+            ctx.strokeStyle = fiberColors[i % fiberColors.length];
+            const gx = Math.random() * w;
+            const gy = Math.random() * h;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(gx + (Math.random() - 0.5) * 2, gy - 4 - Math.random() * 4);
+            ctx.stroke();
+          }
+        }, 24, 24);
+
+        const brassTex = createProceduralTexture(256, 256, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#e0b973');
+          g.addColorStop(0.5, '#d4a359');
+          g.addColorStop(1, '#c29147');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }, 1, 1);
+
+        const washiTex = createProceduralTexture(128, 128, (ctx, w, h) => {
+          ctx.fillStyle = '#fbf7ef';
+          ctx.fillRect(0, 0, w, h);
+        }, 1, 1);
+
+        MAT_LIB.travertineWall = new THREE.MeshStandardMaterial({
+          map: travertineColor,
+          bumpMap: travertineBump,
+          bumpScale: 0.03,
+          roughness: 0.82,
+          metalness: 0.03
+        });
+
+        MAT_LIB.flutedPillar = new THREE.MeshStandardMaterial({
+          map: pillarTex,
+          bumpMap: pillarTex,
+          bumpScale: 0.035,
+          roughness: 0.72,
+          metalness: 0.05
+        });
+
+        MAT_LIB.woodBark = new THREE.MeshStandardMaterial({
+          map: barkTex,
+          bumpMap: barkTex,
+          bumpScale: 0.05,
+          roughness: 0.88,
+          metalness: 0.02
+        });
+
+        MAT_LIB.warmOak = new THREE.MeshStandardMaterial({
+          map: oakTex,
+          bumpMap: oakTex,
+          bumpScale: 0.02,
+          roughness: 0.62,
+          metalness: 0.05
+        });
+
+        MAT_LIB.meadowGround = new THREE.MeshStandardMaterial({
+          map: meadowTex,
+          bumpMap: meadowTex,
+          bumpScale: 0.012,
+          roughness: 0.78,
+          metalness: 0.02
+        });
+
+        MAT_LIB.brushedBrass = new THREE.MeshStandardMaterial({
+          map: brassTex,
+          roughness: 0.3,
+          metalness: 0.76
+        });
+
+        MAT_LIB.washiPaper = new THREE.MeshStandardMaterial({
+          map: washiTex,
+          roughness: 0.85,
+          metalness: 0.02
+        });
+
+        MAT_LIB.travertineBump = travertineBump;
+        MAT_LIB.washiTex = washiTex;
+      }
+
+      const twinkleStarGroups = [];
+      let wallSunPatchMeshes = [];
+      let distantSunMesh = null;
+
+      function applyAtmosphereLighting(mode) {
+        if (!scene || !ambientLight || !sunLight || !skylightPoint) return;
+        if (skyDomeCanvas && skyDomeTexture) {
+          paintSkyGradientCanvas(skyDomeCanvas, mode);
+          skyDomeTexture.needsUpdate = true;
+        }
+
+        const isNight = mode === 'night';
+        const isDay = mode === 'daylight';
+        const isDawn = mode === 'dawn';
+
+        if (isNight) {
+          scene.background.setHex(0x0c1b22);
+          scene.fog.color.setHex(0x102329);
+          scene.fog.density = 0.0055;
+          ambientLight.color.setHex(0x9ec5c0);
+          ambientLight.groundColor.setHex(0x21422c);
+          ambientLight.intensity = 0.78;
+          sunLight.color.setHex(0xd4ece8);
+          sunLight.intensity = 0.88;
+          skylightPoint.color.setHex(0xf2faef);
+          skylightPoint.intensity = 1.15;
+          if (renderer) renderer.toneMappingExposure = 0.90;
+        } else if (isDay) {
+          scene.background.setHex(0xb8cee0);
+          scene.fog.color.setHex(0xcad8c6);
+          scene.fog.density = 0.0045;
+          ambientLight.color.setHex(0xfff8e8);
+          ambientLight.groundColor.setHex(0x2d4c2b);
+          ambientLight.intensity = 1.15;
+          sunLight.color.setHex(0xffefc2);
+          sunLight.intensity = 1.40;
+          skylightPoint.color.setHex(0xfff3d6);
+          skylightPoint.intensity = 0.60;
+          if (renderer) renderer.toneMappingExposure = 0.96;
+        } else if (isDawn) {
+          scene.background.setHex(0x43485e);
+          scene.fog.color.setHex(0xd4ac96);
+          scene.fog.density = 0.0055;
+          ambientLight.color.setHex(0xffe0c2);
+          ambientLight.groundColor.setHex(0x2d3e28);
+          ambientLight.intensity = 0.88;
+          sunLight.color.setHex(0xffb380);
+          sunLight.intensity = 1.08;
+          skylightPoint.color.setHex(0xffd1a6);
+          skylightPoint.intensity = 0.52;
+          if (renderer) renderer.toneMappingExposure = 0.88;
+        } else {
+          scene.background.setHex(0xd4c0a1);
+          scene.fog.color.setHex(0xcab696);
+          scene.fog.density = 0.005;
+          ambientLight.color.setHex(0xffeccc);
+          ambientLight.groundColor.setHex(0x274024);
+          ambientLight.intensity = 1.08;
+          sunLight.color.setHex(0xffd896);
+          sunLight.intensity = 1.50;
+          skylightPoint.color.setHex(0xffdfa8);
+          skylightPoint.intensity = 0.65;
+          if (renderer) renderer.toneMappingExposure = 0.98;
+        }
+
+        wallSunPatchMeshes.forEach(m => {
+          m.visible = !isNight;
+        });
+        if (distantSunMesh) {
+          distantSunMesh.visible = !isNight;
+        }
+        twinkleStarGroups.forEach(sg => {
+          sg.userData.baseOpacity = isNight ? 0.95 : (mode === 'golden' || isDawn) ? 0.48 : 0.08;
+        });
+      }
+
+      function init3DScene() {
+        initDoodleCanvas();
+
+        if (typeof THREE === 'undefined') {
+          const fallback = document.createElement('div');
+          fallback.className = 'w-full h-full flex items-center justify-center text-slate-600 text-sm p-8';
+          fallback.textContent = 'Đang khởi tạo không gian 3D...';
+          container.appendChild(fallback);
+          return;
+        }
+
+        initMaterialLibrary();
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xd4c0a1);
+        scene.fog = new THREE.FogExp2(0xcab696, 0.005);
+
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 320);
+        camera.position.set(camPosCurrent.x, camPosCurrent.y, camPosCurrent.z);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        if (THREE.ACESFilmicToneMapping !== undefined) {
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 0.98;
+        }
+        container.appendChild(renderer.domElement);
+
+        raycaster = new THREE.Raycaster();
+        mouse = new THREE.Vector2();
+
+        ambientLight = new THREE.HemisphereLight(0xffeccc, 0x274024, 1.08);
+        scene.add(ambientLight);
+
+        sunLight = new THREE.DirectionalLight(0xffd896, 1.50);
+        sunLight.position.set(-14, 22, 16);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        skylightPoint = new THREE.PointLight(0xffdfa8, 0.65, 45);
+        skylightPoint.position.set(0, 8.0, 0);
+        scene.add(skylightPoint);
+
+        buildPanoramicSkyDome();
+        buildExpansiveOpenArchitecture();
+        buildOutdoorFineGrassCourtyard();
+        buildStation1Polyhedra();
+        buildStation2WaterMirror();
+        buildStation3EaselAndFloatingNotes();
+        buildStation4TreeOfSelf();
+        buildStation5MindCourtScale();
+        buildStation6MemoryCorridor();
+        buildStation7SomaticForge();
+        buildStation8BreathingWindow();
+
+        applyAtmosphereLighting(state.atmosphere);
+
+        const domElem = renderer.domElement;
+        domElem.addEventListener('pointerdown', onViewportPointerDown);
+        domElem.addEventListener('pointermove', onViewportPointerMove);
+        window.addEventListener('pointerup', onViewportPointerUp);
+        domElem.addEventListener('wheel', onViewportWheel, { passive: true });
+        window.addEventListener('resize', onWindowResize);
+      }
+
+      // -----------------------------------------------------------------------
+      // A0. SKY DOME & TWINKLING STARS
+      // -----------------------------------------------------------------------
+      let skyDomeCanvas = null;
+      let skyDomeTexture = null;
+
+      function paintSkyGradientCanvas(canvas, mode) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+
+        if (mode === 'daylight') {
+          g.addColorStop(0.0, '#78a2bf');
+          g.addColorStop(0.45, '#b8d0dc');
+          g.addColorStop(0.75, '#eef0e2');
+          g.addColorStop(1.0, '#234221');
+        } else if (mode === 'night') {
+          g.addColorStop(0.0, '#050e17');
+          g.addColorStop(0.32, '#0b1d2c');
+          g.addColorStop(0.58, '#14303d');
+          g.addColorStop(0.74, '#214548');
+          g.addColorStop(0.82, '#183822');
+          g.addColorStop(1.0, '#0f2415');
+        } else if (mode === 'dawn') {
+          g.addColorStop(0.0, '#1f273d');
+          g.addColorStop(0.40, '#735c6d');
+          g.addColorStop(0.68, '#e39b71');
+          g.addColorStop(0.82, '#f0c38e');
+          g.addColorStop(1.0, '#1f381e');
+        } else {
+          g.addColorStop(0.0, '#1a2f4c');
+          g.addColorStop(0.30, '#4f6b82');
+          g.addColorStop(0.56, '#c8a786');
+          g.addColorStop(0.76, '#ecc48e');
+          g.addColorStop(1.0, '#1d3b1b');
+        }
+
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function buildPanoramicSkyDome() {
+        skyDomeCanvas = document.createElement('canvas');
+        skyDomeCanvas.width = 1024;
+        skyDomeCanvas.height = 512;
+        paintSkyGradientCanvas(skyDomeCanvas, state.atmosphere);
+        skyDomeTexture = new THREE.CanvasTexture(skyDomeCanvas);
+
+        const skyGeo = new THREE.SphereGeometry(165, 36, 24);
+        const skyMat = new THREE.MeshBasicMaterial({
+          map: skyDomeTexture,
+          side: THREE.BackSide,
+          fog: false
+        });
+        const skyDome = new THREE.Mesh(skyGeo, skyMat);
+        scene.add(skyDome);
+
+        twinkleStarGroups.length = 0;
+        const starTints = [0xffffff, 0xfff4d4, 0xcce6ff, 0xffe8b8, 0xe0f2fe];
+        for (let layer = 0; layer < 5; layer++) {
+          const count = 400;
+          const posArr = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(0.12 + Math.random() * 0.88);
+            const r = 148 - layer * 2;
+            posArr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            posArr[i * 3 + 1] = r * Math.cos(phi);
+            posArr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+          const sGeo = new THREE.BufferGeometry();
+          sGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+          const sMat = new THREE.PointsMaterial({
+            color: starTints[layer],
+            size: layer % 2 === 0 ? 0.42 : 0.65,
+            transparent: true,
+            opacity: 0.6,
+            fog: false
+          });
+          const sPoints = new THREE.Points(sGeo, sMat);
+          sPoints.userData = {
+            speed: 1.8 + layer * 0.95,
+            phase: layer * 1.3,
+            baseSize: layer % 2 === 0 ? 0.42 : 0.65,
+            baseOpacity: 0.5
+          };
+          twinkleStarGroups.push(sPoints);
+          scene.add(sPoints);
+        }
+
+        distantSunMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(2.2, 32, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffe4a8, fog: false })
+        );
+        distantSunMesh.position.set(0, 10.5, -75);
+        scene.add(distantSunMesh);
+      }
+
+      // -----------------------------------------------------------------------
+      // A. EXPANSIVE OPEN-AIR ARCHITECTURE (NO ENCLOSING ROOM WALLS, RADIAL PATHS & PAVILIONS)
+      // -----------------------------------------------------------------------
+      function buildExpansiveOpenArchitecture() {
+        const plasterMat = MAT_LIB.travertineWall;
+        const edgeMat = new THREE.MeshStandardMaterial({
+          color: 0xd8c3a5,
+          map: MAT_LIB.travertineWall.map,
+          bumpMap: MAT_LIB.travertineBump,
+          bumpScale: 0.02,
+          roughness: 0.75
+        });
+        wallSunPatchMeshes = [];
+
+        // Helper to create stepping stone paths from central Tree plaza (0,0,0) to each distributed station
+        function addSteppingPath(x1, z1, x2, z2, steps) {
+          for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            const sx = x1 + (x2 - x1) * t + Math.sin(t * Math.PI * 2) * 0.35;
+            const sz = z1 + (z2 - z1) * t;
+            const stone = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.45 + (i % 2) * 0.12, 0.52 + (i % 2) * 0.12, 0.05, 16),
+              edgeMat
+            );
+            stone.position.set(sx, 0.025, sz);
+            stone.receiveShadow = true;
+            scene.add(stone);
+          }
+        }
+
+        // Radial stepping paths connecting the Central Plaza (0,0) to all 8 outer zones
+        addSteppingPath(0, 0, 0, 13, 10);       // To Station 0 (South Meadow)
+        addSteppingPath(0, 0, -14, 9, 12);      // To Station 1 (SW Stone Garden)
+        addSteppingPath(0, 0, -17, -5, 13);     // To Station 2 (West Mirror Lagoon)
+        addSteppingPath(0, 0, -10, -16, 13);    // To Station 3 (NW Art Studio)
+        addSteppingPath(0, 0, 0, -22, 16);      // To Station 8 (North Lighthouse)
+        addSteppingPath(0, 0, 10, -16, 13);     // To Station 6 (NE Memory Terrace)
+        addSteppingPath(0, 0, 17, -5, 13);      // To Station 5 (East Balance Rotunda)
+        addSteppingPath(0, 0, 14, 9, 12);       // To Station 7 (SE Release Terrace)
+
+        // Open Architectural Archways & Distant Colonnades scattered across the landscape for depth
+        const archPositions = [
+          { x: 0, z: 7.2, rotY: 0, scale: 1.0 },
+          { x: -9.5, z: -2.5, rotY: 0.9, scale: 0.85 },
+          { x: 9.5, z: -2.5, rotY: -0.9, scale: 0.85 },
+          { x: 0, z: -13.5, rotY: 0, scale: 1.05 }
+        ];
+        archPositions.forEach(ap => {
+          const archGroup = new THREE.Group();
+          archGroup.position.set(ap.x, 0, ap.z);
+          archGroup.rotation.y = ap.rotY;
+          archGroup.scale.set(ap.scale, ap.scale, ap.scale);
+
+          const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 3.8, 20), MAT_LIB.flutedPillar);
+          pL.position.set(-2.4, 1.9, 0);
+          pL.castShadow = true;
+          archGroup.add(pL);
+
+          const pR = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 3.8, 20), MAT_LIB.flutedPillar);
+          pR.position.set(2.4, 1.9, 0);
+          pR.castShadow = true;
+          archGroup.add(pR);
+
+          const archTop = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.2, 14, 48, Math.PI), edgeMat);
+          archTop.position.set(0, 3.8, 0);
+          archGroup.add(archTop);
+
+          scene.add(archGroup);
+        });
+
+        // Companion Trees scattered naturally across the wide open park
+        function addLandscapeTree(tx, tz, scale) {
+          const tg = new THREE.Group();
+          const tr = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.14 * scale, 0.24 * scale, 2.5 * scale, 12),
+            MAT_LIB.woodBark
+          );
+          tr.position.y = 1.25 * scale;
+          tr.castShadow = true;
+          tg.add(tr);
+          const deepFoliagePalette = [0x143018, 0x1b3d1e, 0x224a24, 0x112814];
+          for (let i = 0; i < 6; i++) {
+            const crMat = new THREE.MeshStandardMaterial({
+              color: deepFoliagePalette[i % deepFoliagePalette.length],
+              roughness: 0.86
+            });
+            const cr = new THREE.Mesh(new THREE.IcosahedronGeometry((0.82 + (i % 3) * 0.16) * scale, 2), crMat);
+            cr.position.set(Math.cos(i * 1.3) * 0.5 * scale, (2.25 + (i % 3) * 0.38) * scale, Math.sin(i * 1.3) * 0.5 * scale);
+            cr.castShadow = true;
+            cr.receiveShadow = true;
+            tg.add(cr);
+          }
+          tg.position.set(tx, 0, tz);
+          scene.add(tg);
+        }
+
+        [
+          [-24, 14, 1.3], [24, 14, 1.25],
+          [-26, -2, 1.4], [26, -2, 1.35],
+          [-20, -18, 1.45], [20, -18, 1.3],
+          [-8, -28, 1.5], [8, -28, 1.4],
+          [-18, 18, 1.15], [18, 18, 1.2]
+        ].forEach(([tx, tz, sc]) => addLandscapeTree(tx, tz, sc));
+      }
+
+      // -----------------------------------------------------------------------
+      // B. STATION 0: VAST OPEN MEADOW & GARDEN BENCH (0, 0, 13)
+      // -----------------------------------------------------------------------
+      function buildOutdoorFineGrassCourtyard() {
+        const infiniteGround = new THREE.Mesh(
+          new THREE.PlaneGeometry(320, 320),
+          MAT_LIB.meadowGround
+        );
+        infiniteGround.rotation.x = -Math.PI / 2;
+        infiniteGround.position.set(0, -0.01, -10);
+        infiniteGround.receiveShadow = true;
+        infiniteGround.userData = { station: 0, tooltip: 'Đồi Cỏ Thư Giãn' };
+        interactableObjects.push(infiniteGround);
+        scene.add(infiniteGround);
+
+        // Wooden Bench & Stone Lantern at Station 0 (0, 0, 13)
+        const benchGroup = new THREE.Group();
+        benchGroup.position.set(0, 0, 13.0);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.65), MAT_LIB.warmOak);
+        seat.position.y = 0.48;
+        seat.castShadow = true;
+        seat.userData = { station: 0, tooltip: 'Ghế Gỗ Đồi Cỏ (Nhấp để nghỉ chân)' };
+        interactableObjects.push(seat);
+        benchGroup.add(seat);
+
+        const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.58), MAT_LIB.travertineWall);
+        leg1.position.set(-0.85, 0.24, 0);
+        benchGroup.add(leg1);
+        const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.58), MAT_LIB.travertineWall);
+        leg2.position.set(0.85, 0.24, 0);
+        benchGroup.add(leg2);
+        scene.add(benchGroup);
+
+        // 24,000 Silky Grass Blades spread across the wide open park
+        const bladeCount = 24000;
+        const bladeGeo = new THREE.ConeGeometry(0.014, 0.28, 3);
+        bladeGeo.translate(0, 0.14, 0);
+        const bladeMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.72,
+          metalness: 0.02
+        });
+        grassInstancedMesh = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
+        grassDummy = new THREE.Object3D();
+        grassData = [];
+        const tempColor = new THREE.Color();
+        const deepGreenPalette = [0x173a1b, 0x1e4722, 0x265628, 0x1b401e, 0x2f632c, 0x366e31];
+
+        const terraceCenters = [
+          { x: 0, z: 0, r: 3.3 },
+          { x: -14, z: 9, r: 4.2 },
+          { x: -17, z: -5, r: 4.2 },
+          { x: -10, z: -16, r: 3.8 },
+          { x: 0, z: -22, r: 4.3 },
+          { x: 10, z: -16, r: 3.6 },
+          { x: 17, z: -5, r: 3.8 },
+          { x: 14, z: 9, r: 3.6 }
+        ];
+        function isInsideTerrace(px, pz) {
+          for (let k = 0; k < terraceCenters.length; k++) {
+            const tc = terraceCenters[k];
+            if (Math.hypot(px - tc.x, pz - tc.z) < tc.r) return true;
+          }
+          return false;
+        }
+
+        for (let i = 0; i < bladeCount; i++) {
+          let gx = 0, gz = 0;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            if (i < 15000) {
+              gx = (Math.random() - 0.5) * 48;
+              gz = (Math.random() - 0.5) * 48 - 2;
+            } else {
+              gx = (Math.random() - 0.5) * 95;
+              gz = (Math.random() - 0.5) * 95 - 8;
+            }
+            if (!isInsideTerrace(gx, gz)) break;
+          }
+
+          const scaleY = 0.68 + Math.random() * 0.65;
+          const phase = Math.random() * Math.PI * 2;
+          const rotY = Math.random() * Math.PI;
+          grassData.push({ x: gx, z: gz, scaleY, phase, rotY });
+
+          grassDummy.position.set(gx, 0.0, gz);
+          grassDummy.rotation.set(0, rotY, 0);
+          grassDummy.scale.set(1, scaleY * state.grassBladeHeight, 1);
+          grassDummy.updateMatrix();
+          grassInstancedMesh.setMatrixAt(i, grassDummy.matrix);
+
+          tempColor.setHex(deepGreenPalette[i % deepGreenPalette.length]);
+          const diagBand = Math.sin((gx * 0.4 + gz * 0.35) * 1.1);
+          if (diagBand > 0.35) {
+            tempColor.lerp(new THREE.Color(0x528a35), (diagBand - 0.35) * 0.55);
+          }
+          if (grassInstancedMesh.setColorAt) {
+            grassInstancedMesh.setColorAt(i, tempColor);
+          }
+        }
+        grassInstancedMesh.instanceMatrix.needsUpdate = true;
+        if (grassInstancedMesh.instanceColor) grassInstancedMesh.instanceColor.needsUpdate = true;
+        scene.add(grassInstancedMesh);
+
+        // 600 Wildflowers distributed across the open park
+        const flowerCount = 600;
+        const flowerGeo = new THREE.SphereGeometry(0.036, 6, 6);
+        const flowerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const flowerInstanced = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
+        const fDummy = new THREE.Object3D();
+        const fColor = new THREE.Color();
+        const flowerPalette = [0xffffff, 0xfff9db, 0xf4d03f, 0xffffff, 0xcbe4f9];
+        for (let f = 0; f < flowerCount; f++) {
+          let fx = (Math.random() - 0.5) * 56;
+          let fz = (Math.random() - 0.5) * 56 - 2;
+          if (isInsideTerrace(fx, fz)) { fx += 5.5; }
+          fDummy.position.set(fx, 0.2 + Math.random() * 0.1, fz);
+          fDummy.scale.set(1.2, 0.65, 1.2);
+          fDummy.updateMatrix();
+          flowerInstanced.setMatrixAt(f, fDummy.matrix);
+          fColor.setHex(flowerPalette[f % flowerPalette.length]);
+          if (flowerInstanced.setColorAt) flowerInstanced.setColorAt(f, fColor);
+        }
+        flowerInstanced.instanceMatrix.needsUpdate = true;
+        if (flowerInstanced.instanceColor) flowerInstanced.instanceColor.needsUpdate = true;
+        scene.add(flowerInstanced);
+
+        // Fireflies across the expanded park
+        const ffGeo = new THREE.BufferGeometry();
+        const ffCount = 240;
+        const ffPos = new Float32Array(ffCount * 3);
+        for (let i = 0; i < ffCount; i++) {
+          ffPos[i * 3] = (Math.random() - 0.5) * 44;
+          ffPos[i * 3 + 1] = 0.3 + Math.random() * 4.2;
+          ffPos[i * 3 + 2] = (Math.random() - 0.5) * 44 - 2;
+        }
+        ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+        const ffMat = new THREE.PointsMaterial({ color: 0xffe4a8, size: 0.08, transparent: true, opacity: 0.78 });
+        firefliesPoints = new THREE.Points(ffGeo, ffMat);
+        scene.add(firefliesPoints);
+      }
+
+      // -----------------------------------------------------------------------
+      // C. STATION 1: SENSORY STONES PAVILION AT SOUTHWEST (-14, 0, 9)
+      // -----------------------------------------------------------------------
+      function buildStation1Polyhedra() {
+        const centerX = -14.0;
+        const centerZ = 9.0;
+
+        // Open Circular Stone Terrace
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.8, 4.1, 0.12, 40),
+          MAT_LIB.travertineWall
+        );
+        pad.position.set(centerX, 0.06, centerZ);
+        pad.receiveShadow = true;
+        scene.add(pad);
+
+        const geometries = [
+          new THREE.DodecahedronGeometry(0.48, 0),
+          new THREE.IcosahedronGeometry(0.46, 0),
+          new THREE.OctahedronGeometry(0.50, 0),
+          new THREE.TetrahedronGeometry(0.52, 0),
+          new THREE.BoxGeometry(0.64, 0.64, 0.64)
+        ];
+        const colors = [0xdfb978, 0x9dbb9a, 0xb7c9c6, 0xd8b8a7, 0xe5d8b6];
+
+        for (let i = 0; i < 5; i++) {
+          const angle = ((i - 2) * 0.48);
+          const baseX = centerX + Math.sin(angle) * 2.8;
+          const baseZ = centerZ + Math.cos(angle) * 1.4 - 0.8;
+          const baseY = 1.05 + (i % 2) * 0.15;
+
+          // Individual stone plinth under each floating crystal
+          const plinth = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.38, 0.42, 16),
+            MAT_LIB.flutedPillar
+          );
+          plinth.position.set(baseX, 0.25, baseZ);
+          plinth.castShadow = true;
+          scene.add(plinth);
+
+          const mat = new THREE.MeshPhysicalMaterial({
+            color: colors[i],
+            emissive: colors[i],
+            emissiveIntensity: i === 0 ? 0.38 : 0.16,
+            roughness: 0.22,
+            metalness: 0.08,
+            clearcoat: 0.7
+          });
+          const mesh = new THREE.Mesh(geometries[i], mat);
+          mesh.position.set(baseX, baseY, baseZ);
+          mesh.castShadow = true;
+          mesh.userData = {
+            station: 1,
+            polyIndex: i,
+            baseX,
+            baseY,
+            baseZ,
+            stackX: centerX,
+            stackZ: centerZ,
+            baseColor: colors[i],
+            tooltip: state.polyStates[i].name
+          };
+          polyMeshes.push(mesh);
+          interactableObjects.push(mesh);
+          scene.add(mesh);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // D. STATION 2: STANDING 3D MIRROR & WATER LAGOON AT WEST (-17, 0, -5)
+      // -----------------------------------------------------------------------
+      function buildStation2WaterMirror() {
+        const cx = -17.0;
+        const cz = -5.0;
+
+        // Live Textures for Water Pool & Standing 3D Mirror
+        waterPoolTexture = new THREE.CanvasTexture(waterCanvas);
+        standingMirrorCanvas = document.createElement('canvas');
+        standingMirrorCanvas.width = 256;
+        standingMirrorCanvas.height = 384;
+        standingMirrorTexture = new THREE.CanvasTexture(standingMirrorCanvas);
+
+        // 1. Raised Travertine Basin & Spacious Reflective Water Mirror Pool (Radius 3.4m, raised above grass)
+        const basinBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.65, 3.9, 0.22, 48),
+          MAT_LIB.travertineWall
+        );
+        basinBase.position.set(cx, 0.11, cz);
+        basinBase.receiveShadow = true;
+        scene.add(basinBase);
+
+        const waterGeo = new THREE.CircleGeometry(3.4, 64);
+        const waterMat = new THREE.MeshPhysicalMaterial({
+          color: 0x76b8b4,
+          map: waterPoolTexture,
+          roughness: 0.06,
+          metalness: 0.22,
+          transparent: true,
+          opacity: 0.96,
+          clearcoat: 1.0,
+          side: THREE.DoubleSide
+        });
+        waterMirrorMesh = new THREE.Mesh(waterGeo, waterMat);
+        waterMirrorMesh.position.set(cx, 0.24, cz);
+        waterMirrorMesh.rotation.x = -Math.PI / 2;
+        waterMirrorMesh.userData = {
+          station: 2,
+          isWaterMirror: true,
+          tooltip: 'Hồ Gương Nước (Chạm để tạo sóng và lái thuyền)'
+        };
+        interactableObjects.push(waterMirrorMesh);
+        scene.add(waterMirrorMesh);
+
+        // Travertine Pool Border Ring
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(3.45, 0.14, 14, 64),
+          MAT_LIB.travertineWall
+        );
+        rim.position.set(cx, 0.25, cz);
+        rim.rotation.x = -Math.PI / 2;
+        scene.add(rim);
+
+        // 2. PROMINENT 3D STANDING ARCHED MIRROR ("GƯƠNG SOI LỚN") ON SCULPTED PEDESTAL
+        const mirrorGroup = new THREE.Group();
+        mirrorGroup.position.set(cx, 0.22, cz - 2.1);
+        scene.add(mirrorGroup);
+
+        // Carved Stone Pedestal Base for the Standing Mirror
+        const mirrorBase = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 0.36, 0.65),
+          MAT_LIB.travertineWall
+        );
+        mirrorBase.position.y = 0.18;
+        mirrorBase.castShadow = true;
+        mirrorGroup.add(mirrorBase);
+
+        // Left & Right Brass Frame Pillars of the Standing Mirror
+        const postGeo = new THREE.CylinderGeometry(0.09, 0.1, 2.7, 20);
+        const leftPost = new THREE.Mesh(postGeo, MAT_LIB.brushedBrass);
+        leftPost.position.set(-1.05, 1.65, 0);
+        leftPost.castShadow = true;
+        mirrorGroup.add(leftPost);
+
+        const rightPost = new THREE.Mesh(postGeo, MAT_LIB.brushedBrass);
+        rightPost.position.set(1.05, 1.65, 0);
+        rightPost.castShadow = true;
+        mirrorGroup.add(rightPost);
+
+        // Arched Brass Top Crown of the Standing Mirror
+        const topArch = new THREE.Mesh(
+          new THREE.TorusGeometry(1.05, 0.09, 16, 48, Math.PI),
+          MAT_LIB.brushedBrass
+        );
+        topArch.position.set(0, 3.0, 0);
+        mirrorGroup.add(topArch);
+
+        const bottomBar = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 0.12, 0.16),
+          MAT_LIB.brushedBrass
+        );
+        bottomBar.position.set(0, 0.36, 0);
+        mirrorGroup.add(bottomBar);
+
+        // Backing Plate behind the Mirror Glass
+        const mirrorBacking = new THREE.Mesh(
+          new THREE.BoxGeometry(2.04, 2.64, 0.05),
+          MAT_LIB.travertineWall
+        );
+        mirrorBacking.position.set(0, 1.68, -0.04);
+        mirrorGroup.add(mirrorBacking);
+
+        const archBacking = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.02, 1.02, 0.05, 32, 1, false, 0, Math.PI),
+          MAT_LIB.travertineWall
+        );
+        archBacking.rotation.z = -Math.PI / 2;
+        archBacking.rotation.y = Math.PI / 2;
+        archBacking.position.set(0, 3.0, -0.04);
+        mirrorGroup.add(archBacking);
+
+        // Gleaming Reflective Standing Mirror Glass Surface (Rectangular + Arched Top)
+        const mirrorGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          map: standingMirrorTexture,
+          emissive: 0x88c9c9,
+          emissiveMap: standingMirrorTexture,
+          emissiveIntensity: 0.35,
+          roughness: 0.03,
+          metalness: 0.35,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.02
+        });
+
+        standingMirrorMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.0, 2.62),
+          mirrorGlassMat
+        );
+        standingMirrorMesh.position.set(0, 1.68, 0.02);
+        standingMirrorMesh.userData = {
+          station: 2,
+          isWaterMirror: true,
+          isStandingMirror: true,
+          tooltip: 'Gương Soi Tâm Trí (Chạm để soi chiếu và tạo sóng ánh sáng)'
+        };
+        interactableObjects.push(standingMirrorMesh);
+        mirrorGroup.add(standingMirrorMesh);
+
+        const mirrorArchGlass = new THREE.Mesh(
+          new THREE.CircleGeometry(1.0, 32, 0, Math.PI),
+          mirrorGlassMat
+        );
+        mirrorArchGlass.position.set(0, 2.99, 0.02);
+        mirrorArchGlass.userData = standingMirrorMesh.userData;
+        interactableObjects.push(mirrorArchGlass);
+        mirrorGroup.add(mirrorArchGlass);
+
+        // 3. Second Angled Full-Length Standing Oval Mirror beside the Water Pool
+        const sideMirrorGroup = new THREE.Group();
+        sideMirrorGroup.position.set(cx - 2.6, 0.22, cz - 1.1);
+        sideMirrorGroup.rotation.y = 0.55;
+        scene.add(sideMirrorGroup);
+
+        const sideStand = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.25, 24), MAT_LIB.travertineWall);
+        sideStand.position.y = 0.125;
+        sideMirrorGroup.add(sideStand);
+
+        const sideFrame = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 14, 48), MAT_LIB.brushedBrass);
+        sideFrame.scale.set(0.78, 1.35, 1);
+        sideFrame.position.y = 1.45;
+        sideMirrorGroup.add(sideFrame);
+
+        sideMirrorMesh = new THREE.Mesh(new THREE.CircleGeometry(0.82, 40), mirrorGlassMat);
+        sideMirrorMesh.scale.set(0.78, 1.35, 1);
+        sideMirrorMesh.position.set(0, 1.45, 0.02);
+        sideMirrorMesh.userData = {
+          station: 2,
+          isWaterMirror: true,
+          isStandingMirror: true,
+          tooltip: 'Gương Soi Bên Hồ (Chạm để tương tác)'
+        };
+        interactableObjects.push(sideMirrorMesh);
+        sideMirrorGroup.add(sideMirrorMesh);
+
+        // 4. 3D Wooden Sailboat & Floating 3D Lotus Lanterns on the Water Pool
+        boat3DGroup = new THREE.Group();
+        const hull = new THREE.Mesh(
+          new THREE.ConeGeometry(0.26, 0.9, 4),
+          new THREE.MeshStandardMaterial({ color: 0x7d6650, roughness: 0.65 })
+        );
+        hull.rotation.x = Math.PI / 2;
+        hull.rotation.z = Math.PI / 2;
+        hull.position.y = 0.1;
+        boat3DGroup.add(hull);
+
+        const mast = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.02, 0.02, 0.72, 8),
+          new THREE.MeshStandardMaterial({ color: 0x6d5b45 })
+        );
+        mast.position.set(0, 0.45, 0);
+        boat3DGroup.add(mast);
+
+        const sail = new THREE.Mesh(
+          new THREE.ConeGeometry(0.26, 0.48, 3),
+          MAT_LIB.washiPaper
+        );
+        sail.position.set(0.08, 0.58, 0);
+        sail.rotation.z = -0.2;
+        boat3DGroup.add(sail);
+
+        boat3DGroup.position.set(cx, 0.26, cz);
+        scene.add(boat3DGroup);
+
+        // 3D Lotus Lanterns on the water pool
+        lotus3DMeshes.length = 0;
+        for (let l = 0; l < 3; l++) {
+          const lMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.12, 12, 12),
+            new THREE.MeshBasicMaterial({ color: 0xffe599 })
+          );
+          lMesh.position.set(cx + (l - 1) * 1.4, 0.12, cz + 0.6);
+          lotus3DMeshes.push(lMesh);
+          scene.add(lMesh);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // E. STATION 3: OPEN ART STUDIO & PINBOARD AT NORTHWEST (-10, 0, -16)
+      // -----------------------------------------------------------------------
+      let notes3DGroup = null;
+      function buildStation3EaselAndFloatingNotes() {
+        const studioX = -10.0;
+        const studioZ = -16.0;
+
+        const terrace = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.4, 3.7, 0.1, 36),
+          MAT_LIB.travertineWall
+        );
+        terrace.position.set(studioX, 0.05, studioZ);
+        terrace.receiveShadow = true;
+        scene.add(terrace);
+
+        // Dedicated Freestanding Wooden Pinboard Wall for Notes
+        const pinWallGroup = new THREE.Group();
+        pinWallGroup.position.set(studioX + 1.8, 0, studioZ - 1.2);
+        pinWallGroup.rotation.y = -0.35;
+        const pinBoard = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 2.2, 0.12),
+          MAT_LIB.warmOak
+        );
+        pinBoard.position.y = 1.35;
+        pinBoard.castShadow = true;
+        pinBoard.userData = { station: 3, tooltip: 'Bảng Gỗ Ghim Ghi Chú' };
+        interactableObjects.push(pinBoard);
+        pinWallGroup.add(pinBoard);
+        scene.add(pinWallGroup);
+
+        // 3D Studio Wooden Easel
+        const easelGroup = new THREE.Group();
+        easelGroup.position.set(studioX - 1.1, 0.08, studioZ - 0.5);
+        easelGroup.rotation.y = 0.28;
+        scene.add(easelGroup);
+
+        const legGeo = new THREE.BoxGeometry(0.07, 2.45, 0.07);
+        const leftLeg = new THREE.Mesh(legGeo, MAT_LIB.warmOak);
+        leftLeg.position.set(-0.58, 1.18, 0.12);
+        leftLeg.rotation.z = -0.11;
+        leftLeg.rotation.x = -0.08;
+        leftLeg.castShadow = true;
+        easelGroup.add(leftLeg);
+
+        const rightLeg = new THREE.Mesh(legGeo, MAT_LIB.warmOak);
+        rightLeg.position.set(0.58, 1.18, 0.12);
+        rightLeg.rotation.z = 0.11;
+        rightLeg.rotation.x = -0.08;
+        rightLeg.castShadow = true;
+        easelGroup.add(rightLeg);
+
+        const backLeg = new THREE.Mesh(legGeo, MAT_LIB.warmOak);
+        backLeg.position.set(0, 1.15, -0.48);
+        backLeg.rotation.x = 0.28;
+        backLeg.castShadow = true;
+        easelGroup.add(backLeg);
+
+        const centerMast = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.55, 0.06), MAT_LIB.warmOak);
+        centerMast.position.set(0, 1.28, 0.08);
+        centerMast.rotation.x = -0.08;
+        easelGroup.add(centerMast);
+
+        const shelfTray = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.07, 0.22), MAT_LIB.warmOak);
+        shelfTray.position.set(0, 0.92, 0.22);
+        shelfTray.rotation.x = -0.08;
+        shelfTray.castShadow = true;
+        easelGroup.add(shelfTray);
+
+        easelCanvasTexture = new THREE.CanvasTexture(doodleCanvas);
+        const boardFrameGroup = new THREE.Group();
+        boardFrameGroup.position.set(0, 1.54, 0.17);
+        boardFrameGroup.rotation.x = -0.08;
+        easelGroup.add(boardFrameGroup);
+
+        const boardMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.68, 1.14),
+          new THREE.MeshStandardMaterial({
+            map: easelCanvasTexture,
+            roughness: 0.78,
+            metalness: 0.02
+          })
+        );
+        boardMesh.position.z = 0.032;
+        boardMesh.userData = { station: 3, tooltip: 'Giá Vẽ 3D (Hiển thị nét vẽ trực tiếp)' };
+        interactableObjects.push(boardMesh);
+        boardFrameGroup.add(boardMesh);
+
+        const backingPlate = new THREE.Mesh(
+          new THREE.BoxGeometry(1.76, 1.22, 0.05),
+          new THREE.MeshStandardMaterial({ color: 0xe6dec8, roughness: 0.85 })
+        );
+        backingPlate.castShadow = true;
+        backingPlate.userData = { station: 3, tooltip: 'Giá Vẽ 3D' };
+        interactableObjects.push(backingPlate);
+        boardFrameGroup.add(backingPlate);
+
+        notes3DGroup = new THREE.Group();
+        scene.add(notes3DGroup);
+        rebuildFloatingNotes3D();
+      }
+
+      function rebuildFloatingNotes3D() {
+        if (!notes3DGroup) return;
+        while (notes3DGroup.children.length > 0) {
+          notes3DGroup.remove(notes3DGroup.children[0]);
+        }
+        floatingNoteMeshes.length = 0;
+
+        state.floatingNotes.forEach((note, idx) => {
+          const noteCardGroup = new THREE.Group();
+          const noteGeo = new THREE.BoxGeometry(0.38, 0.38, 0.014);
+          const noteMat = new THREE.MeshStandardMaterial({
+            color: note.color || '#fef08a',
+            map: MAT_LIB.washiTex,
+            roughness: 0.82
+          });
+          const mesh = new THREE.Mesh(noteGeo, noteMat);
+          noteCardGroup.add(mesh);
+
+          const pin = new THREE.Mesh(
+            new THREE.SphereGeometry(0.024, 8, 8),
+            MAT_LIB.brushedBrass
+          );
+          pin.position.set(0, 0.14, 0.014);
+          noteCardGroup.add(pin);
+
+          if (note.target === 'wall') {
+            // Pin onto the wooden pinboard at Station 3 (-8.2, y, -17.1)
+            noteCardGroup.position.set(-8.9 + (idx % 3) * 0.65, 1.15 + Math.floor(idx / 3) * 0.5, -17.05);
+            noteCardGroup.rotation.y = -0.35;
+          } else if (note.target === 'tree') {
+            // Hang on the Central Tree of Self at (0, y, 0)
+            const angle = idx * 1.7;
+            noteCardGroup.position.set(Math.cos(angle) * 1.25, 2.25 + (idx % 2) * 0.38, Math.sin(angle) * 1.25);
+          } else {
+            // Float gently around the Northwest Art Studio (-10, y, -16)
+            const col = idx % 3;
+            const row = Math.floor(idx / 3) % 3;
+            noteCardGroup.position.set(-10.2 + col * 0.6, 1.2 + row * 0.46, -15.5);
+            noteCardGroup.rotation.y = 0.2;
+          }
+
+          mesh.userData = {
+            station: 3,
+            noteText: note.text,
+            baseY: noteCardGroup.position.y,
+            phase: idx * 1.1,
+            tooltip: 'Ghi chú: ' + note.text.slice(0, 42)
+          };
+          noteCardGroup.userData = mesh.userData;
+          floatingNoteMeshes.push(noteCardGroup);
+          interactableObjects.push(mesh);
+          notes3DGroup.add(noteCardGroup);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // F. STATION 4: CENTRAL TREE OF SELF PLAZA (0, 0, 0)
+      // -----------------------------------------------------------------------
+      function buildStation4TreeOfSelf() {
+        const plazaRing = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.8, 3.2, 0.14, 48),
+          MAT_LIB.travertineWall
+        );
+        plazaRing.position.set(0, 0.07, 0);
+        plazaRing.receiveShadow = true;
+        scene.add(plazaRing);
+
+        treeGroup = new THREE.Group();
+        treeGroup.position.set(0, 0.1, 0);
+        scene.add(treeGroup);
+
+        treeTrunkMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.32, 2.6, 14),
+          MAT_LIB.woodBark
+        );
+        treeTrunkMesh.position.set(0, 1.25, 0);
+        treeTrunkMesh.castShadow = true;
+        treeTrunkMesh.userData = { station: 4, tooltip: 'Cây Tự Thân (Chạm để xem bước tiến nhỏ mỗi ngày)' };
+        interactableObjects.push(treeTrunkMesh);
+        treeGroup.add(treeTrunkMesh);
+
+        for (let i = 0; i < 9; i++) {
+          const branch = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.05, 0.1, 1.05, 8),
+            MAT_LIB.woodBark
+          );
+          branch.position.set(Math.cos(i * 2.4) * 0.52, 1.75 + (i % 3) * 0.24, Math.sin(i * 2.4) * 0.52);
+          branch.rotation.z = ((i % 2) - 0.5) * 1.2;
+          branch.rotation.x = ((i % 3) - 1) * 0.5;
+          treeGroup.add(branch);
+        }
+
+        for (let r = 0; r < 5; r++) {
+          const angle = (r / 5) * Math.PI * 2;
+          const rootMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.07, 0.14, 0.9, 8),
+            MAT_LIB.woodBark
+          );
+          rootMesh.position.set(Math.cos(angle) * 0.5, 0.18, Math.sin(angle) * 0.5);
+          rootMesh.rotation.z = Math.cos(angle) * 0.8;
+          rootMesh.rotation.x = -Math.sin(angle) * 0.8;
+          rootMesh.userData = {
+            station: 4,
+            isTreeRoot: true,
+            tooltip: 'Rễ Cây Tự Thân (Nhấp để gieo mầm việc nhỏ hôm nay)'
+          };
+          treeRootMeshes.push(rootMesh);
+          interactableObjects.push(rootMesh);
+          treeGroup.add(rootMesh);
+        }
+
+        treeCanopyGroup = new THREE.Group();
+        treeGroup.add(treeCanopyGroup);
+        const leafColors = [0x16381a, 0x1e4722, 0x28592a, 0x132e16];
+        for (let i = 0; i < 36; i++) {
+          const leafMat = new THREE.MeshStandardMaterial({
+            color: leafColors[i % leafColors.length],
+            roughness: 0.84
+          });
+          const leaf = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(0.28 + (i % 3) * 0.07, 1),
+            leafMat
+          );
+          leaf.position.set(
+            Math.cos(i * 1.9) * (0.4 + (i % 4) * 0.28),
+            2.3 + (i % 5) * 0.28,
+            Math.sin(i * 1.9) * (0.4 + (i % 3) * 0.28)
+          );
+          leaf.castShadow = true;
+          leaf.receiveShadow = true;
+          leaf.userData = { station: 4, isFoliage: true, tooltip: 'Tán Lá Cây Tự Thân' };
+          interactableObjects.push(leaf);
+          treeCanopyGroup.add(leaf);
+        }
+
+        updateTreeVisualsFromState();
+      }
+
+      function updateTreeVisualsFromState() {
+        if (!treeCanopyGroup || !treeTrunkMesh) return;
+        const scaleFactor = 0.95 + Math.min(state.treeLevel * 0.04 + (state.recoveryScore / 100) * 0.16, 0.4);
+        treeGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+        const leafBaseHues = [0x16381a, 0x1e4722, 0x28592a, 0x31662e];
+        treeCanopyGroup.children.forEach((ch, idx) => {
+          if (ch.userData && ch.userData.isFoliage && ch.material) {
+            ch.material.color.setHex(leafBaseHues[idx % leafBaseHues.length]);
+          }
+        });
+
+        treeFruitMeshes.forEach(f => treeCanopyGroup.remove(f));
+        treeFruitMeshes.length = 0;
+        const fruitCount = Math.min(10, state.treeFruits);
+        for (let i = 0; i < fruitCount; i++) {
+          const angle = (i / fruitCount) * Math.PI * 2;
+          const fruit = new THREE.Mesh(
+            new THREE.SphereGeometry(0.12, 16, 16),
+            new THREE.MeshStandardMaterial({ color: 0xe4c58b, emissive: 0xd9a05b, emissiveIntensity: 0.45, roughness: 0.3 })
+          );
+          fruit.position.set(Math.cos(angle) * 1.0, 2.4 + (i % 3) * 0.25, Math.sin(angle) * 0.95);
+          fruit.userData = { station: 4, isFruit: true, tooltip: 'Quả Ngọt (Nhấp để hái quả)' };
+          treeFruitMeshes.push(fruit);
+          interactableObjects.push(fruit);
+          treeCanopyGroup.add(fruit);
+        }
+
+        treeGratitudeMeshes.forEach(g => treeCanopyGroup.remove(g));
+        treeGratitudeMeshes.length = 0;
+        state.gratitudeCards.forEach((cardText, idx) => {
+          const angle = idx * 1.9 + 0.5;
+          const cardMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.34, 0.02),
+            new THREE.MeshStandardMaterial({ color: 0xfff0c9, map: MAT_LIB.washiTex, roughness: 0.8 })
+          );
+          cardMesh.position.set(Math.cos(angle) * 0.95, 2.1, Math.sin(angle) * 0.95);
+          cardMesh.userData = { station: 4, tooltip: 'Thẻ Biết Ơn: ' + cardText };
+          treeGratitudeMeshes.push(cardMesh);
+          interactableObjects.push(cardMesh);
+          treeCanopyGroup.add(cardMesh);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // G. STATION 5: THOUGHT BALANCE ROTUNDA AT EAST (17, 0, -5)
+      // -----------------------------------------------------------------------
+      function buildStation5MindCourtScale() {
+        const group = new THREE.Group();
+        group.position.set(17.0, 0, -5.0);
+        scene.add(group);
+
+        const rotundaFloor = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.4, 3.7, 0.12, 36),
+          MAT_LIB.travertineWall
+        );
+        rotundaFloor.position.y = 0.06;
+        rotundaFloor.receiveShadow = true;
+        group.add(rotundaFloor);
+
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.8, 0.95, 0.5, 32),
+          new THREE.MeshStandardMaterial({ color: 0xc5ad8b, roughness: 0.72 })
+        );
+        ped.position.y = 0.3;
+        ped.receiveShadow = true;
+        group.add(ped);
+
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 1.4, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0xf0e6d2, map: MAT_LIB.washiTex, roughness: 0.78 })
+        );
+        board.position.set(0, 1.5, -0.35);
+        board.castShadow = true;
+        board.userData = { station: 5, tooltip: 'Bàn Cân Suy Nghĩ & Góc Nhìn Mới' };
+        interactableObjects.push(board);
+        group.add(board);
+
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.95, 16), MAT_LIB.brushedBrass);
+        pillar.position.set(0, 0.9, 0.35);
+        group.add(pillar);
+
+        scaleBeamGroup = new THREE.Group();
+        scaleBeamGroup.position.set(0, 1.32, 0.35);
+        group.add(scaleBeamGroup);
+
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.07), MAT_LIB.brushedBrass);
+        scaleBeamGroup.add(beam);
+
+        leftPanGroup = new THREE.Group();
+        leftPanGroup.position.set(-0.72, -0.32, 0);
+        const leftDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.26, 0.07, 20),
+          new THREE.MeshStandardMaterial({ color: 0x9dbb9a, roughness: 0.4 })
+        );
+        leftDisc.userData = { station: 5, tooltip: 'Đĩa Trái: Điều Thực Tế' };
+        interactableObjects.push(leftDisc);
+        leftPanGroup.add(leftDisc);
+        scaleBeamGroup.add(leftPanGroup);
+
+        rightPanGroup = new THREE.Group();
+        rightPanGroup.position.set(0.72, -0.32, 0);
+        const rightDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.26, 0.07, 20),
+          new THREE.MeshStandardMaterial({ color: 0xd8b8a7, roughness: 0.4 })
+        );
+        rightDisc.userData = { station: 5, tooltip: 'Đĩa Phải: Nỗi Lo' };
+        interactableObjects.push(rightDisc);
+        rightPanGroup.add(rightDisc);
+        scaleBeamGroup.add(rightPanGroup);
+
+        updateScale3DFromState();
+      }
+
+      function updateScale3DFromState() {
+        if (!scaleBeamGroup) return;
+        const diff = state.leftEvidence.length - state.rightEvidence.length;
+        scaleBeamGroup.rotation.z = Math.max(-0.32, Math.min(0.32, diff * 0.09));
+      }
+
+      // -----------------------------------------------------------------------
+      // H. STATION 6: MEMORY PORTAL TERRACE AT NORTHEAST (10, 0, -16)
+      // -----------------------------------------------------------------------
+      function buildStation6MemoryCorridor() {
+        const group = new THREE.Group();
+        group.position.set(10.0, 0, -16.0);
+        scene.add(group);
+
+        const terrace = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.2, 3.5, 0.1, 36),
+          MAT_LIB.travertineWall
+        );
+        terrace.position.y = 0.05;
+        group.add(terrace);
+
+        const safetyGlass = new THREE.Mesh(
+          new THREE.BoxGeometry(2.3, 2.4, 0.06),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xd8f3dc,
+            transparent: true,
+            opacity: 0.36,
+            roughness: 0.15,
+            clearcoat: 0.9
+          })
+        );
+        safetyGlass.position.set(0, 1.3, 0.45);
+        safetyGlass.userData = { station: 6, tooltip: 'Khung Cửa Ký Ức & Lớp Kính An Toàn' };
+        interactableObjects.push(safetyGlass);
+        group.add(safetyGlass);
+
+        corridorScreenMat = new THREE.MeshStandardMaterial({
+          color: 0xf4ece1,
+          emissive: 0xd4a373,
+          emissiveIntensity: 0.18,
+          map: MAT_LIB.washiTex,
+          roughness: 0.82
+        });
+        const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.6), corridorScreenMat);
+        screenMesh.position.set(0, 1.4, -0.4);
+        group.add(screenMesh);
+
+        corridorThreatMesh = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.38, 0),
+          new THREE.MeshStandardMaterial({ color: 0x5c546a, emissive: 0x6d4c5c, emissiveIntensity: 0.2, roughness: 0.7 })
+        );
+        corridorThreatMesh.position.set(0, 1.3, -0.1);
+        corridorThreatMesh.userData = { station: 6, tooltip: 'Khối Áp Lực Ký Ức (Thu nhỏ hoặc đổi màu ở bảng bên phải)' };
+        interactableObjects.push(corridorThreatMesh);
+        group.add(corridorThreatMesh);
+
+        corridorProtectorGroup = new THREE.Group();
+        const bodyMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.24, 0.95, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfff1d0, emissive: 0xe4c58b, emissiveIntensity: 0.5 })
+        );
+        bodyMesh.position.y = 0.7;
+        corridorProtectorGroup.add(bodyMesh);
+        corridorProtectorGroup.position.set(-0.55, 0.35, 0.15);
+        corridorProtectorGroup.visible = state.protectorSummoned;
+        group.add(corridorProtectorGroup);
+      }
+
+      // -----------------------------------------------------------------------
+      // I. STATION 7: RELEASE FORGE TERRACE AT SOUTHEAST (14, 0, 9)
+      // -----------------------------------------------------------------------
+      function buildStation7SomaticForge() {
+        const fx = 14.0;
+        const fz = 9.0;
+        const group = new THREE.Group();
+        group.position.set(fx, 0, fz);
+        scene.add(group);
+
+        const terrace = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.2, 3.5, 0.1, 36),
+          MAT_LIB.travertineWall
+        );
+        terrace.position.y = 0.05;
+        group.add(terrace);
+
+        const burdenMat = new THREE.MeshStandardMaterial({
+          color: 0x4b514b,
+          emissive: 0x3b3532,
+          emissiveIntensity: 0.15,
+          roughness: 0.8
+        });
+        burdenMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), burdenMat);
+        burdenMesh.position.set(0, 0.65, 0);
+        burdenMesh.castShadow = true;
+        burdenMesh.userData = {
+          station: 7,
+          isBurden: true,
+          tooltip: 'Khối Áp Lực (Chạm để đập nhẹ và giải tỏa)'
+        };
+        interactableObjects.push(burdenMesh);
+        group.add(burdenMesh);
+
+        hammerGroup = new THREE.Group();
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.72, 12), MAT_LIB.warmOak);
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.18, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0xe4c58b, emissive: 0xd9b76a, emissiveIntensity: 0.5 })
+        );
+        head.position.y = 0.3;
+        hammerGroup.add(handle);
+        hammerGroup.add(head);
+        hammerGroup.position.set(0.7, 0.95, 0.25);
+        hammerGroup.rotation.z = 0.35;
+        group.add(hammerGroup);
+
+        const furnaceOuter = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.5, 0.6, 0.82, 20),
+          new THREE.MeshStandardMaterial({ color: 0xc5ad8b, roughness: 0.7 })
+        );
+        furnaceOuter.position.set(1.0, 0.42, -0.55);
+        furnaceOuter.userData = {
+          station: 7,
+          isFurnace: true,
+          tooltip: 'Đài Chuyển Hóa Ánh Sáng Nuôi Cây Tự Thân'
+        };
+        interactableObjects.push(furnaceOuter);
+        group.add(furnaceOuter);
+
+        // Long Golden Light Stream flowing from Southeast Terrace (14, 0, 9) to Central Tree (0, 0, 0)
+        elixirStreamMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(16.5, 0.025, 0.18),
+          new THREE.MeshBasicMaterial({ color: 0xe4c58b, transparent: true, opacity: 0.35 })
+        );
+        elixirStreamMesh.position.set(7.0, 0.03, 4.5);
+        elixirStreamMesh.rotation.y = -Math.atan2(9.0, 14.0);
+        scene.add(elixirStreamMesh);
+      }
+
+      function triggerHammerSmash3D() {
+        if (!burdenMesh || !hammerGroup) return;
+        state.burdenHP = Math.max(0, state.burdenHP - 25);
+        document.getElementById('burden-hp-bar').style.width = state.burdenHP + '%';
+        document.getElementById('burden-hp-text').textContent =
+          state.burdenHP > 0 ? `${state.burdenHP}%` : '0% (Đã tan ra)';
+
+        hammerGroup.rotation.x = -0.9;
+        setTimeout(() => {
+          if (hammerGroup) hammerGroup.rotation.x = 0;
+        }, 180);
+
+        const s = 0.55 + (state.burdenHP / 100) * 0.45;
+        burdenMesh.scale.set(s, s, s);
+        burdenMesh.material.color.setHex(state.burdenHP === 0 ? 0xd9c68f : 0x7d8578);
+        burdenMesh.material.emissive.setHex(0xd9b76a);
+        burdenMesh.material.emissiveIntensity = state.burdenHP === 0 ? 0.8 : 0.35;
+
+        for (let i = 0; i < 8; i++) {
+          const shard = new THREE.Mesh(
+            new THREE.TetrahedronGeometry(0.09, 0),
+            new THREE.MeshBasicMaterial({ color: 0xffe1a0 })
+          );
+          shard.position.set(14.0, 0.8, 9.0);
+          shard.userData = {
+            vx: (Math.random() - 0.5) * 0.12,
+            vy: 0.06 + Math.random() * 0.1,
+            vz: (Math.random() - 0.5) * 0.12,
+            life: 32
+          };
+          shatterParticles.push(shard);
+          scene.add(shard);
+        }
+
+        playChime(state.burdenHP === 0 ? 740 : 432, 0.35);
+        addRecoveryPoints(2);
+
+        if (state.burdenHP === 0) {
+          document.getElementById('somatic-feedback').innerHTML =
+            '<b>Khối áp lực đã tan thành hạt sáng.</b> Nhấn <b>Hóa Thành Ánh Sáng</b> để dẫn nguồn sáng về nuôi Cây Tự Thân.';
+        }
+      }
+
+      function triggerSmeltFurnace() {
+        state.elixirCount += 2;
+        state.burdenHP = 100;
+        updateHUDCounters();
+        document.getElementById('burden-hp-bar').style.width = '100%';
+        document.getElementById('burden-hp-text').textContent = '100%';
+        if (burdenMesh) {
+          burdenMesh.scale.set(0.85, 0.85, 0.85);
+          burdenMesh.material.color.setHex(0xd9c68f);
+          burdenMesh.material.emissive.setHex(0xd9b76a);
+          burdenMesh.material.emissiveIntensity = 0.65;
+        }
+        if (elixirStreamMesh) {
+          elixirStreamMesh.material.opacity = 0.92;
+          setTimeout(() => {
+            if (elixirStreamMesh) elixirStreamMesh.material.opacity = 0.35;
+          }, 1200);
+        }
+        addRecoveryPoints(5);
+        playChime(660, 0.6);
+        document.getElementById('somatic-feedback').innerHTML =
+          '<b>Đã hóa thành 2 phần Ánh Sáng</b> dẫn về nuôi <b>Cây Tự Thân</b>.';
+        showToast('Đã chuyển hóa áp lực thành ánh sáng nuôi Cây Tự Thân.');
+      }
+
+      // -----------------------------------------------------------------------
+      // J. STATION 8: BREATHING LIGHTHOUSE PROMONTORY AT NORTH (0, 0, -22)
+      // -----------------------------------------------------------------------
+      function buildStation8BreathingWindow() {
+        const bz = -22.0;
+        const promontory = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.6, 4.2, 0.16, 40),
+          MAT_LIB.travertineWall
+        );
+        promontory.position.set(0, 0.08, bz);
+        promontory.receiveShadow = true;
+        scene.add(promontory);
+
+        const beaconPed = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.42, 2.0, 24),
+          new THREE.MeshStandardMaterial({ color: 0xa98a62, roughness: 0.68 })
+        );
+        beaconPed.position.set(0, 1.0, bz);
+        beaconPed.castShadow = true;
+        scene.add(beaconPed);
+
+        windowSkyMat = new THREE.MeshStandardMaterial({
+          color: 0xffe1a0,
+          emissive: 0xffcb69,
+          emissiveIntensity: 1.15,
+          roughness: 0.2
+        });
+        lighthouseBeamMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.48, 28, 24),
+          windowSkyMat
+        );
+        lighthouseBeamMesh.position.set(0, 2.25, bz);
+        lighthouseBeamMesh.userData = {
+          station: 8,
+          tooltip: 'Hải Đăng Nhịp Thở (Hít thở nhịp nhàng theo quầng sáng)'
+        };
+        interactableObjects.push(lighthouseBeamMesh);
+        scene.add(lighthouseBeamMesh);
+
+        constellationGroup = new THREE.Group();
+        constellationGroup.position.set(0, 4.4, bz - 0.5);
+        const starMat = new THREE.MeshBasicMaterial({ color: 0xfff5c9 });
+        [
+          [-1.5, 0.3], [-0.7, 0.65], [0.1, 0.25], [0.8, 0.7], [1.5, 0.4], [-0.2, -0.1]
+        ].forEach(pt => {
+          const star = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), starMat);
+          star.position.set(pt[0], pt[1], 0);
+          constellationGroup.add(star);
+        });
+        scene.add(constellationGroup);
+
+        updateBreathingDawnVisuals();
+      }
+
+      function updateBreathingDawnVisuals() {
+        document.getElementById('dawn-progress-bar').style.width = state.dawnProgress + '%';
+        document.getElementById('dawn-progress-text').textContent = state.dawnProgress + '%';
+
+        const c2 = document.getElementById('constellation-2');
+        const c3 = document.getElementById('constellation-3');
+        if (state.dawnProgress >= 50 && c2) {
+          c2.textContent = 'Chòm Sao Thiên Nga (Đã mở)';
+        }
+        if (state.dawnProgress >= 100 && c3) {
+          c3.textContent = 'Chòm Sao Bình Minh (Đã mở)';
+        }
+      }
+
+      // =========================================================================
+      // 6. VIEWPORT RAYCASTING, CAMERA ORBIT & KEYBOARD NAVIGATION
+      // =========================================================================
+      function onViewportPointerDown(e) {
+        isPointerDraggingScene = true;
+        prevPointerX = e.clientX;
+        prevPointerY = e.clientY;
+
+        if (!renderer || !camera) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(interactableObjects, false);
+        if (hits.length > 0) {
+          const hitObj = hits[0].object;
+          const ud = hitObj.userData || {};
+
+          if (typeof ud.polyIndex === 'number') {
+            selectPolyhedron(ud.polyIndex);
+            toggleLiftPolyhedron();
+          } else if (ud.isWaterMirror) {
+            spawnWaterRipple(0.3 + Math.random() * 0.4, 0.3 + Math.random() * 0.4, 90);
+            if (ud.isStandingMirror) {
+              document.getElementById('water-reflection-quote').textContent =
+                WATER_QUOTES[Math.floor(Math.random() * WATER_QUOTES.length)];
+              showToast('Mặt gương soi đang tỏa sóng ánh sáng dịu dàng.');
+            }
+            playChime(580, 0.35);
+          } else if (ud.isTreeRoot) {
+            plantTreeSeed('Đã ghi nhận một việc nhỏ làm được hôm nay');
+          } else if (ud.isFruit) {
+            harvestTreeFruit();
+          } else if (ud.isBurden) {
+            triggerHammerSmash3D();
+          } else if (ud.isFurnace) {
+            triggerSmeltFurnace();
+          } else if (ud.sudsDoor) {
+            setSudsDoorLevel(ud.sudsDoor);
+          }
+
+          if (typeof ud.station === 'number' && ud.station !== state.activeStation) {
+            switchStation(ud.station);
+          }
+        }
+      }
+
+      function onViewportPointerMove(e) {
+        if (!renderer || !camera) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        if (isPointerDraggingScene) {
+          const dx = e.clientX - prevPointerX;
+          const dy = e.clientY - prevPointerY;
+          prevPointerX = e.clientX;
+          prevPointerY = e.clientY;
+
+          camLookTarget.x -= dx * 0.028;
+          camLookTarget.y = Math.max(0.4, Math.min(8.5, camLookTarget.y + dy * 0.016));
+          return;
+        }
+
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(interactableObjects, false);
+        const tooltip = document.getElementById('hover-tooltip');
+        const tooltipText = document.getElementById('hover-tooltip-text');
+
+        if (hits.length > 0) {
+          const ud = hits[0].object.userData || {};
+          if (ud.isWaterMirror && Math.random() < 0.35) {
+            spawnWaterRipple(Math.random(), Math.random(), 50);
+          }
+          if (ud.tooltip && tooltip && tooltipText) {
+            tooltipText.textContent = ud.tooltip;
+            tooltip.style.left = (e.clientX + 14) + 'px';
+            tooltip.style.top = (e.clientY + 14) + 'px';
+            tooltip.classList.remove('hidden');
+            renderer.domElement.style.cursor = 'pointer';
+            return;
+          }
+        }
+        if (tooltip) tooltip.classList.add('hidden');
+        renderer.domElement.style.cursor = 'grab';
+      }
+
+      function onViewportPointerUp() {
+        isPointerDraggingScene = false;
+      }
+
+      function onViewportWheel(e) {
+        const dirX = camLookTarget.x - camPosTarget.x;
+        const dirZ = camLookTarget.z - camPosTarget.z;
+        const factor = e.deltaY > 0 ? -0.08 : 0.08;
+        camPosTarget.x += dirX * factor;
+        camPosTarget.z += dirZ * factor;
+      }
+
+      function onWindowResize() {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        keysPressed[e.code] = true;
+        if (e.code === 'Escape') {
+          openSafeZoneModal();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keysPressed[e.code] = false;
+      });
+
+      // =========================================================================
+      // 7. STATION INTERACTION HANDLERS & UI BINDINGS
+      // =========================================================================
+      function setDarkUI(isDark) {
+        state.darkUI = Boolean(isDark);
+        document.body.classList.toggle('dark-ui', state.darkUI);
+        const icon = document.getElementById('theme-icon');
+        const label = document.getElementById('theme-label');
+        if (icon) icon.textContent = '';
+        if (label) label.textContent = state.darkUI ? 'Giao diện: Tối' : 'Giao diện: Sáng';
+      }
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        setDarkUI(!state.darkUI);
+        showToast(state.darkUI ? 'Đã chuyển sang Giao diện Tối.' : 'Đã chuyển sang Giao diện Sáng.');
+      });
+
+      document.getElementById('atmosphere-select').addEventListener('change', (e) => {
+        state.atmosphere = e.target.value;
+        applyAtmosphereLighting(state.atmosphere);
+        if (state.atmosphere === 'night' && !state.darkUI) {
+          setDarkUI(true);
+        } else if (state.atmosphere === 'daylight' && state.darkUI) {
+          setDarkUI(false);
+        }
+        showToast('Đã đổi ánh sáng bầu trời.');
+      });
+
+      document.getElementById('btn-audio-toggle').addEventListener('click', toggleAmbientAudio);
+
+      document.getElementById('btn-reset-view').addEventListener('click', () => {
+        const wp = STATION_CAMERAS.overview;
+        animateCameraTo(wp.pos, wp.target);
+        document.getElementById('current-zone-badge').textContent = wp.label;
+      });
+
+      document.getElementById('btn-minimize-panel').addEventListener('click', toggleMinimizePanel);
+
+      function openSafeZoneModal() {
+        const modal = document.getElementById('safe-zone-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const wp = STATION_CAMERAS.overview;
+        animateCameraTo(wp.pos, wp.target);
+        playChime(528, 0.9);
+      }
+
+      function closeSafeZoneModal() {
+        const modal = document.getElementById('safe-zone-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-safe-zone').addEventListener('click', openSafeZoneModal);
+      document.getElementById('btn-corridor-safe-exit').addEventListener('click', openSafeZoneModal);
+      document.getElementById('btn-close-safe-modal').addEventListener('click', closeSafeZoneModal);
+
+      document.getElementById('btn-safe-to-breath').addEventListener('click', () => {
+        closeSafeZoneModal();
+        switchStation(8);
+      });
+
+      document.getElementById('btn-safe-to-grass').addEventListener('click', () => {
+        closeSafeZoneModal();
+        switchStation(0);
+      });
+
+      document.getElementById('btn-open-guide').addEventListener('click', () => {
+        const m = document.getElementById('guide-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('btn-close-guide').addEventListener('click', () => {
+        const m = document.getElementById('guide-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.querySelectorAll('.station-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchStation(Number(btn.getAttribute('data-station')));
+        });
+      });
+
+      // Station 0
+      document.getElementById('grass-wind-slider').addEventListener('input', (e) => {
+        state.grassWindSpeed = parseFloat(e.target.value);
+        document.getElementById('grass-wind-val').textContent = state.grassWindSpeed.toFixed(1) + 'x';
+      });
+
+      document.getElementById('grass-height-slider').addEventListener('input', (e) => {
+        state.grassBladeHeight = parseFloat(e.target.value);
+        document.getElementById('grass-height-val').textContent = state.grassBladeHeight.toFixed(1) + 'x';
+      });
+
+      document.getElementById('btn-walk-barefoot').addEventListener('click', () => {
+        addRecoveryPoints(3);
+        playChime(432, 0.5);
+        document.getElementById('barefoot-feedback').textContent =
+          'Bạn vừa dạo bước qua lớp cỏ mềm. Hơi thở và nhịp tim đang dịu lại tự nhiên.';
+      });
+
+      document.getElementById('btn-spawn-fireflies').addEventListener('click', () => {
+        if (firefliesPoints) {
+          firefliesPoints.material.size = 0.22;
+          firefliesPoints.material.color.setHex(0x5eead4);
+          setTimeout(() => {
+            if (firefliesPoints) {
+              firefliesPoints.material.size = 0.09;
+              firefliesPoints.material.color.setHex(0xfde68a);
+            }
+          }, 2500);
+        }
+        playChime(640, 0.5);
+        showToast('Đom đóm đang bay lên khắp cánh đồng.');
+      });
+
+      // Station 1
+      function selectPolyhedron(idx) {
+        state.selectedPolyIndex = idx;
+        const pState = state.polyStates[idx];
+        pState.completed = true;
+        document.getElementById('selected-poly-name').textContent = pState.name;
+        document.getElementById('selected-poly-prompt').textContent = pState.prompt;
+
+        document.querySelectorAll('.poly-select-btn').forEach((btn, bIdx) => {
+          const statusSpan = document.getElementById('poly-status-' + bIdx);
+          if (bIdx === idx) {
+            btn.classList.add('border-teal-400/50', 'bg-slate-800/90');
+            if (statusSpan) {
+              statusSpan.textContent = 'Đang chọn';
+              statusSpan.className = 'text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300';
+            }
+          } else {
+            btn.classList.remove('border-teal-400/50', 'bg-slate-800/90');
+            if (statusSpan) {
+              statusSpan.textContent = state.polyStates[bIdx].completed ? 'Đã chạm' : 'Chọn';
+            }
+          }
+        });
+        playChime(396 + idx * 55, 0.4);
+      }
+
+      document.querySelectorAll('.poly-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectPolyhedron(Number(btn.getAttribute('data-poly-idx')));
+        });
+      });
+
+      function toggleLiftPolyhedron() {
+        const idx = state.selectedPolyIndex;
+        const p = state.polyStates[idx];
+        p.lifted = !p.lifted;
+        addRecoveryPoints(2);
+        playChime(528, 0.35);
+      }
+
+      document.getElementById('btn-poly-lift').addEventListener('click', toggleLiftPolyhedron);
+
+      document.getElementById('btn-poly-stack').addEventListener('click', () => {
+        const allStacked = state.polyStates.every(p => p.stacked);
+        state.polyStates.forEach(p => {
+          p.stacked = !allStacked;
+        });
+        addRecoveryPoints(3);
+        playChime(639, 0.45);
+        showToast(!allStacked ? 'Đã xếp 5 khối đá thành tháp cân bằng.' : 'Đã đặt các khối đá về vòng tròn.');
+      });
+
+      document.getElementById('btn-poly-glow').addEventListener('click', () => {
+        const idx = state.selectedPolyIndex;
+        const p = state.polyStates[idx];
+        p.glowBoost = !p.glowBoost;
+        if (polyMeshes[idx]) {
+          polyMeshes[idx].material.emissiveIntensity = p.glowBoost ? 1.15 : 0.35;
+        }
+        playChime(741, 0.4);
+      });
+
+      document.getElementById('btn-poly-spin').addEventListener('click', () => {
+        polyMeshes.forEach((m, i) => {
+          m.rotation.x += 1.2;
+          m.rotation.y += 1.5;
+          setTimeout(() => playChime(420 + i * 60, 0.3), i * 90);
+        });
+        addRecoveryPoints(2);
+      });
+
+      // Station 2: Standing Mirror & Water Pool
+      document.getElementById('btn-water-splash').addEventListener('click', () => {
+        for (let i = 0; i < 3; i++) {
+          spawnWaterRipple(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.6, 90);
+        }
+        document.getElementById('water-reflection-quote').textContent =
+          WATER_QUOTES[Math.floor(Math.random() * WATER_QUOTES.length)];
+        playChime(580, 0.35);
+      });
+
+      document.getElementById('btn-water-lotus').addEventListener('click', () => {
+        state.lotuses.push({
+          x: 0.15 + Math.random() * 0.7,
+          y: 0.18 + Math.random() * 0.64,
+          active: true
+        });
+        playChime(690, 0.4);
+        showToast('Đã thả thêm hoa đăng trên mặt hồ.');
+      });
+
+      // Station 3
+      const tabDoodle = document.getElementById('tab-btn-doodle');
+      const tabNotes = document.getElementById('tab-btn-notes');
+      const subDoodle = document.getElementById('subview-doodle');
+      const subNotes = document.getElementById('subview-notes');
+
+      tabDoodle.addEventListener('click', () => {
+        subDoodle.classList.remove('hidden');
+        subNotes.classList.add('hidden');
+        tabDoodle.className = 'py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition';
+        tabNotes.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      });
+
+      tabNotes.addEventListener('click', () => {
+        subNotes.classList.remove('hidden');
+        subDoodle.classList.add('hidden');
+        tabNotes.className = 'py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition';
+        tabDoodle.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      });
+
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.doodleColor = btn.getAttribute('data-color');
+          document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('scale-110', 'border-2', 'border-white'));
+          btn.classList.add('scale-110', 'border-2', 'border-white');
+        });
+      });
+
+      document.getElementById('brush-size-slider').addEventListener('input', (e) => {
+        state.doodleBrushSize = Number(e.target.value);
+      });
+
+      document.getElementById('btn-doodle-mandala').addEventListener('click', drawMandalaGuide);
+
+      document.getElementById('btn-doodle-clear').addEventListener('click', () => {
+        initDoodleCanvas();
+        showToast('Đã làm mới khung vẽ.');
+      });
+
+      function renderNotesListUI() {
+        const list = document.getElementById('notes-list-ui');
+        const badge = document.getElementById('notes-count-badge');
+        if (badge) badge.textContent = String(state.floatingNotes.length);
+        if (!list) return;
+        list.innerHTML = '';
+        state.floatingNotes.slice().reverse().forEach(n => {
+          const div = document.createElement('div');
+          div.className = 'p-2 rounded-xl bg-slate-900/90 border border-slate-700 flex items-start justify-between gap-2 text-xs';
+          const targetBadge = n.target === 'tree' ? 'Trên Cây' : n.target === 'wall' ? 'Trên Bảng Gỗ' : 'Lơ lửng';
+          div.innerHTML = `
+            <div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 font-semibold">${targetBadge}</span>
+              <p class="text-slate-200 mt-1">${n.text}</p>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      }
+      renderNotesListUI();
+
+      document.getElementById('btn-add-note').addEventListener('click', () => {
+        const input = document.getElementById('note-input-text');
+        const target = document.getElementById('note-target-select').value;
+        const text = (input.value || '').trim();
+        if (!text) {
+          showToast('Hãy viết đôi dòng trước khi lưu nhé.');
+          return;
+        }
+        const colors = ['#fef08a', '#a7f3d0', '#fbcfe8', '#bae6fd', '#ddd6fe'];
+        state.floatingNotes.push({
+          id: Date.now(),
+          text,
+          target,
+          color: colors[state.floatingNotes.length % colors.length]
+        });
+        if (target === 'tree') {
+          state.gratitudeCards.push(text);
+          updateTreeVisualsFromState();
+        }
+        input.value = '';
+        renderNotesListUI();
+        rebuildFloatingNotes3D();
+        addRecoveryPoints(3);
+        playChime(580, 0.4);
+        showToast('Đã ghim ghi chú vào không gian.');
+      });
+
+      // Station 4: Tree of Self
+      function renderTreeLogs() {
+        document.getElementById('tree-roots-count').textContent = String(state.treeSeeds.length);
+        document.getElementById('tree-level-text').textContent = 'Cấp ' + state.treeLevel;
+        document.getElementById('tree-fruits-count').textContent = String(state.treeFruits + state.gratitudeCards.length);
+
+        const logEl = document.getElementById('tree-log-list');
+        if (!logEl) return;
+        logEl.innerHTML = '';
+        state.treeSeeds.slice(-4).reverse().forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'px-2 py-1 rounded bg-slate-900/80 border-l-2 border-emerald-400';
+          item.textContent = 'Việc nhỏ: ' + s;
+          logEl.appendChild(item);
+        });
+        state.gratitudeCards.slice(-3).reverse().forEach(g => {
+          const item = document.createElement('div');
+          item.className = 'px-2 py-1 rounded bg-slate-900/80 border-l-2 border-rose-400';
+          item.textContent = 'Biết ơn: ' + g;
+          logEl.appendChild(item);
+        });
+      }
+      renderTreeLogs();
+
+      function plantTreeSeed(seedText) {
+        if (!seedText) return;
+        state.treeSeeds.push(seedText);
+        if (state.treeSeeds.length % 2 === 0) {
+          state.treeFruits++;
+        }
+        addRecoveryPoints(4);
+        renderTreeLogs();
+        updateTreeVisualsFromState();
+        playChime(528, 0.45);
+        showToast('Đã gieo thêm một mầm cây mới.');
+      }
+
+      document.querySelectorAll('.seed-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          plantTreeSeed(btn.getAttribute('data-seed'));
+        });
+      });
+
+      document.getElementById('btn-plant-seed').addEventListener('click', () => {
+        const inp = document.getElementById('seed-custom-input');
+        const val = (inp.value || '').trim();
+        if (!val) {
+          showToast('Hãy nhập một việc nhỏ bạn đã làm được hôm nay.');
+          return;
+        }
+        inp.value = '';
+        plantTreeSeed(val);
+      });
+
+      document.getElementById('btn-water-tree-elixir').addEventListener('click', () => {
+        if (state.elixirCount <= 0) {
+          showToast('Bạn đã dùng hết Ánh Sáng. Hãy ghé Đài Giải Tỏa để tạo thêm nhé.');
+          return;
+        }
+        state.elixirCount--;
+        state.treeLevel++;
+        state.treeFruits += 2;
+        updateHUDCounters();
+        renderTreeLogs();
+        addRecoveryPoints(6);
+        playChime(660, 0.55);
+        showToast('Cây Tự Thân đã lớn lên Cấp ' + state.treeLevel + '.');
+      });
+
+      function harvestTreeFruit() {
+        addRecoveryPoints(4);
+        playChime(784, 0.5);
+        showToast('Đã hái quả ngọt trên Cây Tự Thân.');
+      }
+
+      document.getElementById('btn-harvest-fruit').addEventListener('click', harvestTreeFruit);
+
+      document.getElementById('btn-hang-gratitude').addEventListener('click', () => {
+        const inp = document.getElementById('gratitude-card-input');
+        const val = (inp.value || '').trim();
+        if (!val) {
+          showToast('Hãy viết một lời cảm ơn trước khi treo lên cây.');
+          return;
+        }
+        inp.value = '';
+        state.gratitudeCards.push(val);
+        renderTreeLogs();
+        updateTreeVisualsFromState();
+        addRecoveryPoints(4);
+        playChime(620, 0.45);
+        showToast('Đã treo thẻ biết ơn lên cành cây.');
+      });
+
+      // Station 5: Thought Balance Scale
+      function renderMindCourtUI() {
+        const leftContainer = document.getElementById('left-pan-items');
+        const rightContainer = document.getElementById('right-pan-items');
+        document.getElementById('left-pan-weight').textContent = String(state.leftEvidence.length);
+        document.getElementById('right-pan-weight').textContent = String(state.rightEvidence.length);
+
+        leftContainer.innerHTML = '';
+        state.leftEvidence.forEach((ev) => {
+          const d = document.createElement('div');
+          d.className = 'p-1.5 rounded bg-slate-900/90 border border-teal-500/30 flex justify-between items-center gap-1';
+          d.innerHTML = `<span>${ev}</span>`;
+          leftContainer.appendChild(d);
+        });
+
+        rightContainer.innerHTML = '';
+        state.rightEvidence.forEach((ev) => {
+          const d = document.createElement('div');
+          d.className = 'p-1.5 rounded bg-slate-900/90 border border-rose-500/30 flex justify-between items-center gap-1';
+          d.innerHTML = `<span>${ev}</span>`;
+          rightContainer.appendChild(d);
+        });
+
+        const deckEl = document.getElementById('cbt-cards-deck');
+        deckEl.innerHTML = '';
+        state.collectibleCards.slice().reverse().forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'p-2 rounded-xl bg-gradient-to-r from-indigo-950/90 to-slate-900 border border-indigo-400/50 space-y-1';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-teal-300">${c.title}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">${c.reduction}</span>
+            </div>
+            <p class="text-xs text-white font-medium">"${c.reframe}"</p>
+          `;
+          deckEl.appendChild(card);
+        });
+
+        updateScale3DFromState();
+        updateHUDCounters();
+      }
+      renderMindCourtUI();
+
+      document.getElementById('beck-col2-slider').addEventListener('input', (e) => {
+        document.getElementById('beck-col2-val').textContent = e.target.value;
+      });
+
+      document.querySelectorAll('.beck-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-case');
+          if (type === 'nobody') {
+            document.getElementById('beck-col1').value = 'Nhắn tin trong nhóm nhưng chưa ai trả lời';
+            document.getElementById('beck-col3').value = 'Mọi người không quý mình nên mới im lặng.';
+            state.leftEvidence = [
+              'Mọi người đang trong giờ làm việc bận rộn',
+              'Tuần trước bạn bè vẫn rủ mình đi cà phê vui vẻ',
+              'Mình cũng từng bận và trả lời tin nhắn muộn'
+            ];
+            state.rightEvidence = ['Chưa ai trả lời tin nhắn sau 30 phút'];
+            document.getElementById('beck-col6').value = 'Mọi người đang bận việc riêng, im lặng tạm thời không có nghĩa là họ ngó lơ mình.';
+          } else {
+            document.getElementById('beck-col1').value = 'Bài làm được góp ý cần sửa một chi tiết nhỏ';
+            document.getElementById('beck-col3').value = 'Mình làm việc gì cũng hỏng.';
+            state.leftEvidence = [
+              'Phần lớn công việc đã được ghi nhận tốt',
+              'Góp ý giúp sản phẩm hoàn thiện hơn',
+              'Mình đã hoàn thành tốt nhiều việc trước đó'
+            ];
+            state.rightEvidence = ['Có 1 chi tiết cần chỉnh lại'];
+            document.getElementById('beck-col6').value = 'Sai sót nhỏ là điều bình thường khi học hỏi, mình vẫn đang tiến bộ mỗi ngày.';
+          }
+          renderMindCourtUI();
+          playChime(520, 0.35);
+        });
+      });
+
+      document.getElementById('btn-add-left-evidence').addEventListener('click', () => {
+        const inp = document.getElementById('left-evidence-input');
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        state.leftEvidence.push(val);
+        inp.value = '';
+        renderMindCourtUI();
+        addRecoveryPoints(2);
+        playChime(587, 0.35);
+      });
+
+      document.getElementById('btn-add-right-evidence').addEventListener('click', () => {
+        const inp = document.getElementById('right-evidence-input');
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        state.rightEvidence.push(val);
+        inp.value = '';
+        renderMindCourtUI();
+      });
+
+      document.getElementById('btn-synthesize-card').addEventListener('click', () => {
+        const col2 = Number(document.getElementById('beck-col2-slider').value);
+        const col6 = (document.getElementById('beck-col6').value || '').trim();
+        if (!col6) {
+          showToast('Hãy viết góc nhìn mới nhẹ nhàng hơn trước khi lưu.');
+          return;
+        }
+        const newIntensity = Math.max(15, col2 - 45);
+        document.getElementById('beck-col7-val').textContent = newIntensity + '%';
+
+        state.collectibleCards.push({
+          title: `Góc Nhìn Cân Bằng #0${state.collectibleCards.length + 1}`,
+          distortion: 'Cân bằng suy nghĩ',
+          reframe: col6,
+          reduction: `${col2}% -> ${newIntensity}%`
+        });
+        renderMindCourtUI();
+        addRecoveryPoints(6);
+        playChime(784, 0.6);
+        showToast('Đã lưu góc nhìn mới.');
+      });
+
+      // Station 6: Memory Portal
+      const SUDS_SCENES = {
+        1: 'Mức 1/10: Cảm giác hơi bỡ ngỡ khi bước vào nơi mới.',
+        2: 'Mức 2/10: Một cuộc trò chuyện ngắn bị ngắt quãng.',
+        3: 'Mức 3/10: Cảm giác bối rối khi bị hiểu lầm hoặc lạc lõng.',
+        4: 'Mức 4/10: Một lời góp ý làm bạn suy nghĩ mãi.',
+        5: 'Mức 5/10: Một việc chưa đạt kết quả như mong đợi.',
+        6: 'Mức 6/10: Không khí căng thẳng trong một cuộc tranh luận.',
+        7: 'Mức 7/10: Cảm giác cô đơn khi cần người lắng nghe.',
+        8: 'Mức 8/10: Một thay đổi bất ngờ khiến bạn lo lắng.',
+        9: 'Mức 9/10: Ký ức từng làm bạn thấy mỏi mệt.',
+        10: 'Mức 10/10: Khoảnh khắc áp lực lớn (Bạn đang được bảo vệ an toàn).'
+      };
+
+      function setSudsDoorLevel(lvl) {
+        state.sudsLevel = Number(lvl);
+        document.getElementById('suds-door-slider').value = String(state.sudsLevel);
+        document.getElementById('suds-level-badge').textContent = `Mức ${state.sudsLevel} / 10`;
+        document.getElementById('suds-memory-desc').textContent = 'Khung cảnh: ' + (SUDS_SCENES[state.sudsLevel] || '');
+      }
+
+      document.getElementById('suds-door-slider').addEventListener('input', (e) => {
+        setSudsDoorLevel(Number(e.target.value));
+      });
+
+      document.getElementById('rescript-scale-slider').addEventListener('input', (e) => {
+        state.threatScale = Number(e.target.value);
+        document.getElementById('rescript-scale-val').textContent = state.threatScale + '%';
+        if (corridorThreatMesh) {
+          const s = state.threatScale / 100;
+          corridorThreatMesh.scale.set(s, s, s);
+        }
+      });
+
+      document.querySelectorAll('.recolor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-recolor');
+          if (corridorScreenMat && corridorThreatMesh) {
+            if (mode === 'warm') {
+              corridorScreenMat.color.setHex(0xfde68a);
+              corridorScreenMat.emissive.setHex(0xd97706);
+              corridorThreatMesh.material.color.setHex(0xfbbf24);
+            } else if (mode === 'emerald') {
+              corridorScreenMat.color.setHex(0x6ee7b7);
+              corridorScreenMat.emissive.setHex(0x059669);
+              corridorThreatMesh.material.color.setHex(0x34d399);
+            } else {
+              corridorScreenMat.color.setHex(0xf9a8d4);
+              corridorScreenMat.emissive.setHex(0x9333ea);
+              corridorThreatMesh.material.color.setHex(0xc084fc);
+            }
+          }
+          addRecoveryPoints(2);
+          playChime(580, 0.35);
+          document.getElementById('rescript-status-box').textContent =
+            'Đã đổi ánh sáng khung cảnh sang tông màu ấm áp, dễ chịu.';
+        });
+      });
+
+      document.getElementById('btn-summon-protector').addEventListener('click', () => {
+        state.protectorSummoned = !state.protectorSummoned;
+        if (corridorProtectorGroup) {
+          corridorProtectorGroup.visible = state.protectorSummoned;
+        }
+        addRecoveryPoints(4);
+        playChime(660, 0.5);
+        document.getElementById('rescript-status-box').textContent = state.protectorSummoned
+          ? 'Người đồng hành ánh sáng đã xuất hiện bên cạnh bạn.'
+          : 'Đã tạm ẩn người đồng hành.';
+      });
+
+      document.getElementById('btn-complete-rescript').addEventListener('click', () => {
+        state.threatScale = 20;
+        document.getElementById('rescript-scale-slider').value = '20';
+        document.getElementById('rescript-scale-val').textContent = '20%';
+        if (corridorThreatMesh) corridorThreatMesh.scale.set(0.2, 0.2, 0.2);
+        state.protectorSummoned = true;
+        if (corridorProtectorGroup) corridorProtectorGroup.visible = true;
+        addRecoveryPoints(6);
+        playChime(784, 0.6);
+        document.getElementById('rescript-status-box').innerHTML =
+          '<b>Đã lưu khung cảnh mới.</b> Khối áp lực đã thu nhỏ và ánh sáng ấm luôn ở bên bạn.';
+        showToast('Đã lưu khung cảnh ký ức mới nhẹ nhàng hơn.');
+      });
+
+      // Station 7: Release Forge
+      document.querySelectorAll('.burden-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBurden = btn.getAttribute('data-burden');
+          state.burdenHP = 100;
+          document.getElementById('burden-hp-bar').style.width = '100%';
+          document.getElementById('burden-hp-text').textContent = '100%';
+          document.querySelectorAll('.burden-select-btn').forEach(b => b.classList.remove('border-amber-400/60', 'text-amber-200'));
+          btn.classList.add('border-amber-400/60', 'text-amber-200');
+          if (burdenMesh) {
+            burdenMesh.scale.set(1, 1, 1);
+            if (state.selectedBurden === 'stone') burdenMesh.geometry = new THREE.DodecahedronGeometry(0.62, 0);
+            else if (state.selectedBurden === 'wire') burdenMesh.geometry = new THREE.TorusKnotGeometry(0.38, 0.12, 48, 12);
+            else burdenMesh.geometry = new THREE.OctahedronGeometry(0.65, 0);
+          }
+        });
+      });
+
+      document.getElementById('btn-smash-burden').addEventListener('click', triggerHammerSmash3D);
+      document.getElementById('btn-smelt-furnace').addEventListener('click', triggerSmeltFurnace);
+
+      // Station 8: Breathing Lighthouse
+      const btnBox = document.getElementById('btn-mode-box');
+      const btnCoh = document.getElementById('btn-mode-coherence');
+
+      btnBox.addEventListener('click', () => {
+        state.breathMode = 'box';
+        btnBox.className = 'p-2 rounded-xl bg-sky-500/25 border border-sky-400 text-sky-200 text-xs font-bold';
+        btnCoh.className = 'p-2 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-300 text-xs font-bold';
+      });
+
+      btnCoh.addEventListener('click', () => {
+        state.breathMode = 'coherence';
+        btnCoh.className = 'p-2 rounded-xl bg-sky-500/25 border border-sky-400 text-sky-200 text-xs font-bold';
+        btnBox.className = 'p-2 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-300 text-xs font-bold';
+      });
+
+      document.getElementById('btn-breath-sync').addEventListener('click', () => {
+        state.dawnProgress = Math.min(100, state.dawnProgress + 25);
+        updateBreathingDawnVisuals();
+        addRecoveryPoints(5);
+        playChime(528, 0.65);
+        if (state.dawnProgress >= 100) {
+          showToast('Bầu trời bình minh và các chòm sao đã bừng sáng.');
+        } else {
+          showToast('Đã đồng bộ nhịp thở cùng ánh đèn hải đăng.');
+        }
+      });
+
+      // =========================================================================
+      // 8. MAIN ANIMATION LOOP
+      // =========================================================================
+      function animate() {
+        requestAnimationFrame(animate);
+        const now = performance.now() * 0.001;
+
+        updateAndRenderWaterCanvas();
+
+        const breathCircle = document.getElementById('breath-visual-circle');
+        const breathPhaseEl = document.getElementById('breath-phase-label');
+        const breathSecEl = document.getElementById('breath-timer-sec');
+
+        let breathScale = 1.0;
+        if (state.breathMode === 'box') {
+          const cycle = now % 16;
+          const phaseIdx = Math.floor(cycle / 4);
+          const rem = Math.ceil(4 - (cycle % 4));
+          const progress = (cycle % 4) / 4;
+          if (breathSecEl) breathSecEl.textContent = rem + 's';
+          if (phaseIdx === 0) {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'HÍT VÀO SÂU (4s)...';
+            breathScale = 0.85 + progress * 0.45;
+          } else if (phaseIdx === 1) {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'GIỮ HƠI NHẸ NHÀNG (4s)...';
+            breathScale = 1.3;
+          } else if (phaseIdx === 2) {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'THỞ RA CHẬM RÃI (4s)...';
+            breathScale = 1.3 - progress * 0.45;
+          } else {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'THẢ LỎNG (4s)...';
+            breathScale = 0.85;
+          }
+        } else {
+          const cycle = now % 10;
+          const isInhale = cycle < 5;
+          const rem = Math.ceil(5 - (cycle % 5));
+          const progress = (cycle % 5) / 5;
+          if (breathSecEl) breathSecEl.textContent = rem + 's';
+          if (isInhale) {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'HÍT VÀO ĐỀU ĐẶN (5s)...';
+            breathScale = 0.85 + progress * 0.45;
+          } else {
+            if (breathPhaseEl) breathPhaseEl.textContent = 'THỞ RA MỀM MẠI (5s)...';
+            breathScale = 1.3 - progress * 0.45;
+          }
+        }
+        if (breathCircle) {
+          breathCircle.style.transform = `scale(${breathScale.toFixed(3)})`;
+        }
+        if (lighthouseBeamMesh) {
+          lighthouseBeamMesh.scale.set(breathScale, breathScale, breathScale);
+        }
+
+        if (!renderer || !scene || !camera) return;
+
+        // Smooth walking across the expanded open park
+        const moveSpeed = 0.24;
+        if (keysPressed['KeyW'] || keysPressed['ArrowUp']) {
+          camPosTarget.z -= moveSpeed;
+          camLookTarget.z -= moveSpeed;
+        }
+        if (keysPressed['KeyS'] || keysPressed['ArrowDown']) {
+          camPosTarget.z += moveSpeed;
+          camLookTarget.z += moveSpeed;
+        }
+        if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) {
+          camPosTarget.x -= moveSpeed;
+          camLookTarget.x -= moveSpeed;
+        }
+        if (keysPressed['KeyD'] || keysPressed['ArrowRight']) {
+          camPosTarget.x += moveSpeed;
+          camLookTarget.x += moveSpeed;
+        }
+
+        camPosCurrent.x += (camPosTarget.x - camPosCurrent.x) * 0.06;
+        camPosCurrent.y += (camPosTarget.y - camPosCurrent.y) * 0.06;
+        camPosCurrent.z += (camPosTarget.z - camPosCurrent.z) * 0.06;
+        camLookCurrent.x += (camLookTarget.x - camLookCurrent.x) * 0.07;
+        camLookCurrent.y += (camLookTarget.y - camLookCurrent.y) * 0.07;
+        camLookCurrent.z += (camLookTarget.z - camLookCurrent.z) * 0.07;
+
+        camera.position.set(camPosCurrent.x, camPosCurrent.y, camPosCurrent.z);
+        camera.lookAt(camLookCurrent.x, camLookCurrent.y, camLookCurrent.z);
+
+        // Animate Sensory Stones at Southwest Garden (-14, 0, 9)
+        polyMeshes.forEach((mesh, idx) => {
+          const pState = state.polyStates[idx];
+          mesh.rotation.y += 0.008;
+          mesh.rotation.x += 0.004;
+
+          if (pState.stacked) {
+            mesh.position.x += (mesh.userData.stackX - mesh.position.x) * 0.08;
+            mesh.position.z += (mesh.userData.stackZ - mesh.position.z) * 0.08;
+            const targetY = 0.65 + idx * 0.56;
+            mesh.position.y += (targetY - mesh.position.y) * 0.08;
+          } else {
+            mesh.position.x += (mesh.userData.baseX - mesh.position.x) * 0.08;
+            mesh.position.z += (mesh.userData.baseZ - mesh.position.z) * 0.08;
+            const liftOffset = pState.lifted ? 0.6 : 0;
+            const targetY = mesh.userData.baseY + liftOffset + Math.sin(now * 1.2 + idx) * 0.08;
+            mesh.position.y += (targetY - mesh.position.y) * 0.08;
+          }
+        });
+
+        // Sync 3D Wooden Sailboat & Lotus Lanterns at West Lagoon (-17, 0, -5)
+        if (boat3DGroup) {
+          const bx = -17.0 + (state.boatX - 0.5) * 3.8;
+          const bz = -5.0 + (state.boatY - 0.5) * 3.8;
+          boat3DGroup.position.x = bx;
+          boat3DGroup.position.z = bz;
+          boat3DGroup.position.y = 0.26 + Math.sin(now * 2.4) * 0.025;
+          boat3DGroup.rotation.z = Math.sin(now * 1.8) * 0.06;
+        }
+        lotus3DMeshes.forEach((lm, lIdx) => {
+          const lData = state.lotuses[lIdx];
+          if (lData) {
+            lm.visible = Boolean(lData.active);
+            lm.position.x = -17.0 + (lData.x - 0.5) * 3.8;
+            lm.position.z = -5.0 + (lData.y - 0.5) * 3.8;
+            lm.position.y = 0.28 + Math.sin(now * 2.2 + lIdx) * 0.02;
+          }
+        });
+
+        // Animate Floating Notes
+        floatingNoteMeshes.forEach((nMesh) => {
+          nMesh.position.y = nMesh.userData.baseY + Math.sin(now * 1.8 + nMesh.userData.phase) * 0.08;
+        });
+
+        // Animate Twinkling Stars
+        twinkleStarGroups.forEach((sg) => {
+          const ud = sg.userData;
+          const pulse = 0.55 + 0.45 * Math.sin(now * ud.speed + ud.phase);
+          sg.material.opacity = ud.baseOpacity * pulse;
+          sg.material.size = ud.baseSize * (0.82 + 0.36 * pulse);
+          sg.rotation.y = now * 0.003;
+        });
+
+        // Animate Silky Grass Blades
+        if (grassInstancedMesh && grassDummy) {
+          const wind = state.grassWindSpeed;
+          const hScale = state.grassBladeHeight;
+          const batchSize = 4800;
+          const startIdx = Math.floor((now * 60) % 5) * batchSize;
+          const endIdx = Math.min(grassData.length, startIdx + batchSize);
+          for (let i = startIdx; i < endIdx; i++) {
+            const gd = grassData[i];
+            grassDummy.position.set(gd.x, 0.0, gd.z);
+            const sway = Math.sin(now * 2.0 * wind + gd.x * 0.35 + gd.z * 0.25 + gd.phase) * 0.11 * wind;
+            grassDummy.rotation.set(sway, gd.rotY, sway * 0.45);
+            grassDummy.scale.set(1, gd.scaleY * hScale, 1);
+            grassDummy.updateMatrix();
+            grassInstancedMesh.setMatrixAt(i, grassDummy.matrix);
+          }
+          grassInstancedMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        // Animate Shatter Particles
+        for (let i = shatterParticles.length - 1; i >= 0; i--) {
+          const sp = shatterParticles[i];
+          sp.position.x += sp.userData.vx;
+          sp.position.y += sp.userData.vy;
+          sp.position.z += sp.userData.vz;
+          sp.userData.vy -= 0.007;
+          sp.rotation.x += 0.15;
+          sp.userData.life--;
+          if (sp.userData.life <= 0) {
+            scene.remove(sp);
+            shatterParticles.splice(i, 1);
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('load', () => {
+        init3DScene();
+        switchStation(2); // Highlight Station 2 (Standing Mirror & Water Pool) initially while keeping panoramic overview camera
+        const wp = STATION_CAMERAS.overview;
+        animateCameraTo(wp.pos, wp.target);
+        document.getElementById('current-zone-badge').textContent = wp.label;
+        animate();
+      });
+
+    })();
+  </script>
+</body>
+</html>

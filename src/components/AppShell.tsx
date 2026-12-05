@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BookOpen, BrainCircuit, CalendarDays, ChartNoAxesCombined, Compass, LayoutDashboard, MoonStar, Settings2, ShieldCheck } from "lucide-react";
+import { Activity, BookOpen, BrainCircuit, CalendarDays, ChartNoAxesCombined, Compass, Headphones, LayoutDashboard, MoonStar, Settings2, ShieldCheck } from "lucide-react";
 import type { ReactNode, HTMLAttributes } from "react";
 
 const navigation = [
   { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/diary", label: "Nhật ký giấc ngủ", icon: CalendarDays },
   { href: "/assessments", label: "Bảng kiểm & đánh giá", icon: Activity },
+  { href: "/sound", label: "Customize Your Sound", icon: Headphones },
+  { href: "/virtual", label: "Khu vườn & Phòng 3D", icon: Compass },
   { href: "/cbti", label: "CBT & CBT-I Learning", icon: BrainCircuit },
-  { href: "/virtual", label: "Không gian 3D", icon: Compass },
   { href: "/report", label: "Sleep Profile", icon: ChartNoAxesCombined },
   { href: "/library", label: "Thư viện kiến thức", icon: BookOpen },
 ];
@@ -45,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="topbar-right"><span className="topbar-chip"><span className="status-dot" /> Offline-ready</span><span className="avatar">B</span></div>
         </header>
         <div className="page-content">{children}</div>
-        <footer className="app-footer"><span>BiWave Sleep Science &amp; Interactive Toolkit</span><span>Giáo dục giấc ngủ · Tự theo dõi · CBT &amp; CBT-I</span></footer>
+        <footer className="app-footer"><span>BiWave Sleep Science &amp; Relaxation Toolkit</span><span>Giáo dục giấc ngủ · Âm thanh 3D · CBT &amp; CBT-I</span></footer>
       </main>
     </div>
   );

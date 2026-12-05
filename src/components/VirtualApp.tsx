@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { Award, CheckCircle2, Compass, Info, Pause, Play, Sparkles, Wind } from "lucide-react";
+import { Award, CheckCircle2, Compass, ExternalLink, Info, Maximize2, Pause, Play, Sparkles, Wind } from "lucide-react";
 import { AppShell, Card, PageHeading } from "./AppShell";
 import { VIRTUAL_SPACES } from "@/features/virtual/spaces";
 import { useBiWaveData } from "@/core/use-biwave-data";
@@ -79,24 +79,20 @@ const BREATH_PACES = [
 
 export function VirtualApp() {
   const { data, update } = useBiWaveData();
+  const [mode, setMode] = useState<"garden" | "rooms">("garden");
   const [spaceId, setSpaceId] = useState<string>(VIRTUAL_SPACES[0].id);
   const space = VIRTUAL_SPACES.find((item) => item.id === spaceId) ?? VIRTUAL_SPACES[0];
   const [objectId, setObjectId] = useState<string>(space.objects[0].id);
   const activeObject = space.objects.find((item) => item.id === objectId) ?? space.objects[0];
 
-  // Room 1 gamification state
   const [resolvedObjects, setResolvedObjects] = useState<string[]>([]);
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [scenarioChoice, setScenarioChoice] = useState<string | null>(null);
-
-  // Room 2 Liminal + CBT Grounding state
   const [liminalEnv, setLiminalEnv] = useState<"morning-corridor" | "rain-courtyard" | "stillwater-room">("morning-corridor");
   const [paceId, setPaceId] = useState(BREATH_PACES[1].id);
   const [breathingActive, setBreathingActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState<"Hít vào chậm" | "Thở ra nhẹ">("Hít vào chậm");
   const [groundingDone, setGroundingDone] = useState<number[]>([]);
-
-  // Room 3 CBT & CBT-I Cognitive Observatory state
   const [selectedPromptId, setSelectedPromptId] = useState(CBT_THOUGHT_CARDS[0].id);
   const [reframeText, setReframeText] = useState("");
   const [reframeSaved, setReframeSaved] = useState("");
@@ -145,229 +141,277 @@ export function VirtualApp() {
       ],
     }));
     setReframeText("");
-    setReframeSaved("Đã ổn định khối tinh thể nhận thức và lưu vào nhật ký CBT trên thiết bị.");
+    setReframeSaved("Đã ổn định tinh thể nhận thức và lưu vào nhật ký CBT trên thiết bị.");
+  }
+
+  function openFullscreenGarden() {
+    const iframe = document.getElementById("mind-garden-iframe");
+    if (iframe && iframe.requestFullscreen) {
+      iframe.requestFullscreen().catch(() => {});
+    }
   }
 
   return (
     <AppShell>
       <PageHeading
-        eyebrow="INTERACTIVE 3D VIRTUAL SPACES · CBT & CBT-I"
-        title="Không gian 3D Tương tác CBT & CBT-I"
-        description="Khám phá và tương tác trực tiếp với vật thể trong 3 phòng 3D WebGL: Kiểm soát kích thích phòng ngủ, Không gian Liminal hạ kích hoạt + CBT Grounding, và Đài Quan sát Tái cấu trúc Nhận thức."
+        eyebrow="3D INTERACTIVE RELAXATION & CBT-I SPACES"
+        title="Không gian Thư giãn 3D & Phòng CBT-I"
+        description="Dạo bước trong Khu Vườn Tâm Trí 3D mở (9 trạm thư giãn, đồng cỏ 24.000 ngọn cỏ, hồ gương soi, Cây Tự Thân, Bàn Cân Suy Nghĩ, Hải Đăng Nhịp Thở) hoặc thực hành tại 3 phòng CBT-I chuyên biệt."
       />
 
-      <div className="space-tabs">
-        {VIRTUAL_SPACES.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className={`space-tab ${item.id === space.id ? "active" : ""}`}
-            onClick={() => selectSpace(item.id)}
-          >
-            <b>{item.title}</b>
-            <span>{item.localTitle}</span>
-          </button>
-        ))}
+      <div className="layer-toggle-bar">
+        <button type="button" className={`layer-tab ${mode === "garden" ? "active" : ""}`} onClick={() => setMode("garden")}>
+          <b>Khu Vườn Tâm Trí 3D (9 Trạm Thư Giãn Mở)</b>
+          <small>Thế giới 3D mượt mà: Đồi cỏ, Vườn đá, Gương soi &amp; Hồ nước, Cây Tự Thân, Bàn Cân CBT, Hải Đăng</small>
+        </button>
+        <button type="button" className={`layer-tab ${mode === "rooms" ? "active" : ""}`} onClick={() => setMode("rooms")}>
+          <b>3 Phòng Hành vi CBT &amp; CBT-I Chuyên sâu</b>
+          <small>Stimulus Control Room · Liminal Down-Regulation · Cognitive Observatory</small>
+        </button>
       </div>
 
-      <div className="virtual-layout">
-        <Card className="scene-card">
+      {mode === "garden" ? (
+        <Card className="garden-embed-card">
           <div className="card-heading">
             <div>
-              <div className="eyebrow">INTERACTIVE 3D WEBGL SCENE · CLICK OBJECTS TO TRANSFORM</div>
-              <h3>{space.title}</h3>
-              <p>{space.description}</p>
+              <div className="eyebrow">OPEN-WORLD 3D RELAXATION SANCTUARY · 9 INTERACTIVE STATIONS</div>
+              <h3>Khu Vườn Tâm Trí 3D</h3>
+              <p>Kéo chuột xoay góc nhìn, cuộn để thu phóng, dùng WASD/phím mũi tên đi dạo hoặc bấm thanh điều hướng 9 trạm ngay trong khung 3D.</p>
             </div>
-            {space.id === "stimulus-room" ? (
-              <span className="risk-badge risk-low"><Award size={14} style={{ marginRight: 5 }} /> {readinessPct}% tối ưu</span>
-            ) : (
-              <Compass size={20} />
-            )}
+            <div className="bmsep-actions">
+              <button type="button" className="button button-secondary" onClick={openFullscreenGarden}>
+                <Maximize2 size={15} /> Toàn màn hình
+              </button>
+              <a className="button button-primary" href="/virtual/khu-vuon-tam-tri-3d.html" target="_blank" rel="noreferrer">
+                <ExternalLink size={15} /> Mở tab riêng
+              </a>
+            </div>
           </div>
-          <SceneCanvas
-            spaceId={space.id}
-            onSelect={handleObjectPick}
-            resolvedObjects={resolvedObjects}
-            liminalEnv={liminalEnv}
-            breathingActive={breathingActive}
-            reframedCount={data.reflections.length}
-          />
-          <div className="hotspot-bar">
-            {space.objects.map((item) => (
+          <div className="garden-iframe-wrap">
+            <iframe
+              id="mind-garden-iframe"
+              src="/virtual/khu-vuon-tam-tri-3d.html"
+              title="Khu Vườn Tâm Trí 3D — Không Gian Thư Giãn Mở"
+              allow="fullscreen; autoplay"
+            />
+          </div>
+        </Card>
+      ) : (
+        <>
+          <div className="space-tabs">
+            {VIRTUAL_SPACES.map((item) => (
               <button
                 type="button"
                 key={item.id}
-                className={`hotspot-chip ${item.id === activeObject.id ? "selected" : ""}`}
-                onClick={() => handleObjectPick(item.id)}
+                className={`space-tab ${item.id === space.id ? "active" : ""}`}
+                onClick={() => selectSpace(item.id)}
               >
-                {item.label}
-                {space.id === "stimulus-room" && resolvedObjects.includes(item.id) ? " ✓" : ""}
+                <b>{item.title}</b>
+                <span>{item.localTitle}</span>
               </button>
             ))}
           </div>
-        </Card>
 
-        <div className="stack-column">
-          <Card className="hotspot-detail">
-            <div className="eyebrow">INTERACTION NOTE</div>
-            <h3>{activeObject.label}</h3>
-            <p className="hotspot-summary">{activeObject.detail}</p>
-            <div className="lesson-note">
-              <b>Gợi ý thực hành CBT / CBT-I</b>
-              <p>{activeObject.action}</p>
-            </div>
-          </Card>
-
-          {space.id === "stimulus-room" && (
-            <Card>
+          <div className="virtual-layout">
+            <Card className="scene-card">
               <div className="card-heading">
                 <div>
-                  <div className="eyebrow">GAMIFIED STIMULUS CONTROL SCENARIO</div>
-                  <h3>Thử thách tình huống ({scenarioIdx + 1}/{STIMULUS_SCENARIOS.length})</h3>
+                  <div className="eyebrow">INTERACTIVE 3D WEBGL SCENE · CLICK OBJECTS TO TRANSFORM</div>
+                  <h3>{space.title}</h3>
+                  <p>{space.description}</p>
                 </div>
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => {
-                    setScenarioIdx((i) => (i + 1) % STIMULUS_SCENARIOS.length);
-                    setScenarioChoice(null);
-                  }}
-                >
-                  Đổi tình huống
-                </button>
-              </div>
-              <p className="side-description">{currentScenario.q}</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-                {currentScenario.options.map((opt) => (
-                  <button
-                    type="button"
-                    key={opt.id}
-                    className={`sci8-option ${scenarioChoice === opt.id ? "selected" : ""}`}
-                    onClick={() => setScenarioChoice(opt.id)}
-                  >
-                    <span>{opt.label}</span>
-                  </button>
-                ))}
-              </div>
-              {scenarioChoice && (
-                <div className="inline-alert info" style={{ marginTop: 10 }}>
-                  {currentScenario.options.find((o) => o.id === scenarioChoice)?.fb}
-                </div>
-              )}
-            </Card>
-          )}
-
-          {space.id === "liminal-chamber" && (
-            <Card>
-              <div className="eyebrow">LIMINAL ENVIRONMENTS · PACED BREATHING · CBT 5-4-3-2-1</div>
-              <h3>Không gian Liminal &amp; Hạ kích hoạt giao cảm</h3>
-              <div className="hotspot-bar" style={{ marginTop: 8 }}>
-                {LIMINAL_ENVIRONMENTS.map((env) => (
-                  <button
-                    type="button"
-                    key={env.id}
-                    className={`hotspot-chip ${liminalEnv === env.id ? "selected" : ""}`}
-                    onClick={() => setLiminalEnv(env.id)}
-                  >
-                    {env.name}
-                  </button>
-                ))}
-              </div>
-              <p className="side-description" style={{ marginTop: 8 }}>
-                {LIMINAL_ENVIRONMENTS.find((e) => e.id === liminalEnv)?.desc}
-              </p>
-              <div className="field" style={{ marginTop: 10 }}>
-                <span>Chọn nhịp thở thoải mái (có thể dừng bất cứ lúc nào):</span>
-                <select value={paceId} onChange={(e) => setPaceId(e.target.value)}>
-                  {BREATH_PACES.map((p) => (
-                    <option key={p.id} value={p.id}>{p.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-                <button type="button" className="button button-primary" onClick={() => setBreathingActive((b) => !b)}>
-                  {breathingActive ? <><Pause size={15} /> Dừng nhịp thở</> : <><Play size={15} /> Bắt đầu thở cùng khối cầu 3D</>}
-                </button>
-                {breathingActive && (
-                  <span className="risk-badge risk-low"><Wind size={14} style={{ marginRight: 5 }} /> {breathPhase}</span>
+                {space.id === "stimulus-room" ? (
+                  <span className="risk-badge risk-low"><Award size={14} style={{ marginRight: 5 }} /> {readinessPct}% tối ưu</span>
+                ) : (
+                  <Compass size={20} />
                 )}
               </div>
-              <div className="lesson-note" style={{ marginTop: 12 }}>
-                <b>Liên kết Somatic Map (PMR có mục tiêu)</b>
-                <p>
-                  {data.somaticMarkers.length > 0
-                    ? `Vùng căng bạn đã đánh dấu: ${data.somaticMarkers.map((m) => `${m.region} (mức ${m.intensity})`).join(", ")}. Căng nhẹ 5 giây → thả lỏng hoàn toàn 15 giây tại các nhóm cơ này.`
-                    : "Mở Somatic Arousal Map tại mục Bảng kiểm để tự động đồng bộ bài tập PMR theo vùng căng cơ."}
-                </p>
-              </div>
-              <div className="lesson-note" style={{ marginTop: 10 }}>
-                <b>Kỹ thuật CBT Sensory Grounding (5–4–3–2–1 · {groundingDone.length}/5)</b>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
-                  {GROUNDING_54321.map((step, idx) => (
-                    <label key={step} className="check-line">
-                      <input
-                        type="checkbox"
-                        checked={groundingDone.includes(idx)}
-                        onChange={() =>
-                          setGroundingDone((c) => (c.includes(idx) ? c.filter((x) => x !== idx) : [...c, idx]))
-                        }
-                      />
-                      <span>{step}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {space.id === "cognitive-observatory" && (
-            <Card>
-              <div className="eyebrow">CBT &amp; CBT-I COGNITIVE RESTRUCTURING · THOUGHT RECORD</div>
-              <h3>Bóc tách &amp; Tái cấu trúc suy nghĩ ({data.reflections.length} tinh thể đã ổn định)</h3>
-              <div className="hotspot-bar" style={{ marginTop: 8 }}>
-                {CBT_THOUGHT_CARDS.map((p, idx) => (
+              <SceneCanvas
+                spaceId={space.id}
+                onSelect={handleObjectPick}
+                resolvedObjects={resolvedObjects}
+                liminalEnv={liminalEnv}
+                breathingActive={breathingActive}
+                reframedCount={data.reflections.length}
+              />
+              <div className="hotspot-bar">
+                {space.objects.map((item) => (
                   <button
                     type="button"
-                    key={p.id}
-                    className={`hotspot-chip ${selectedPromptId === p.id ? "selected" : ""}`}
-                    onClick={() => { setSelectedPromptId(p.id); setReframeSaved(""); }}
+                    key={item.id}
+                    className={`hotspot-chip ${item.id === activeObject.id ? "selected" : ""}`}
+                    onClick={() => handleObjectPick(item.id)}
                   >
-                    {p.category} #{idx + 1}
+                    {item.label}
+                    {space.id === "stimulus-room" && resolvedObjects.includes(item.id) ? " ✓" : ""}
                   </button>
                 ))}
               </div>
-              <div className="lesson-note" style={{ marginTop: 10 }}>
-                <b>Suy nghĩ tự động ({activePrompt.distortion}):</b>
-                <p>{activePrompt.thought}</p>
-              </div>
-              <div className="lesson-note" style={{ marginTop: 8 }}>
-                <b>Câu hỏi kiểm chứng bằng chứng (Socratic Questioning):</b>
-                <p>{activePrompt.socratic}</p>
-              </div>
-              <div className="inline-alert info" style={{ marginTop: 8 }}>
-                <Sparkles size={15} /> <b>Góc nhìn cân bằng tham khảo:</b> {activePrompt.neutral}
-              </div>
-              <label className="field" style={{ marginTop: 10 }}>
-                <span>Viết lại suy nghĩ cân bằng của riêng bạn để ổn định tinh thể 3D:</span>
-                <textarea
-                  rows={2}
-                  value={reframeText}
-                  onChange={(e) => setReframeText(e.target.value)}
-                  placeholder="Viết lại câu trung tính, thực tế hơn…"
-                />
-              </label>
-              <button type="button" className="button button-primary" style={{ marginTop: 8 }} onClick={saveReframing}>
-                <CheckCircle2 size={15} /> Lưu CBT Thought Record
-              </button>
-              {reframeSaved && <div className="inline-alert info" style={{ marginTop: 8 }}>{reframeSaved}</div>}
             </Card>
-          )}
 
-          <div className="inline-alert info">
-            <Info size={15} /> Các phòng 3D đóng vai trò mô-đun giáo dục và rèn luyện kỹ năng CBT / CBT-I, không thay thế trị liệu tâm lý lâm sàng trực tiếp.
+            <div className="stack-column">
+              <Card className="hotspot-detail">
+                <div className="eyebrow">INTERACTION NOTE</div>
+                <h3>{activeObject.label}</h3>
+                <p className="hotspot-summary">{activeObject.detail}</p>
+                <div className="lesson-note">
+                  <b>Gợi ý thực hành CBT / CBT-I</b>
+                  <p>{activeObject.action}</p>
+                </div>
+              </Card>
+
+              {space.id === "stimulus-room" && (
+                <Card>
+                  <div className="card-heading">
+                    <div>
+                      <div className="eyebrow">STIMULUS CONTROL SCENARIO</div>
+                      <h3>Thử thách tình huống ({scenarioIdx + 1}/{STIMULUS_SCENARIOS.length})</h3>
+                    </div>
+                    <button
+                      type="button"
+                      className="button button-secondary"
+                      onClick={() => {
+                        setScenarioIdx((i) => (i + 1) % STIMULUS_SCENARIOS.length);
+                        setScenarioChoice(null);
+                      }}
+                    >
+                      Đổi tình huống
+                    </button>
+                  </div>
+                  <p className="side-description">{currentScenario.q}</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+                    {currentScenario.options.map((opt) => (
+                      <button
+                        type="button"
+                        key={opt.id}
+                        className={`sci8-option ${scenarioChoice === opt.id ? "selected" : ""}`}
+                        onClick={() => setScenarioChoice(opt.id)}
+                      >
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {scenarioChoice && (
+                    <div className="inline-alert info" style={{ marginTop: 10 }}>
+                      {currentScenario.options.find((o) => o.id === scenarioChoice)?.fb}
+                    </div>
+                  )}
+                </Card>
+              )}
+
+              {space.id === "liminal-chamber" && (
+                <Card>
+                  <div className="eyebrow">LIMINAL ENVIRONMENTS · PACED BREATHING · CBT 5-4-3-2-1</div>
+                  <h3>Không gian Liminal &amp; Hạ kích hoạt giao cảm</h3>
+                  <div className="hotspot-bar" style={{ marginTop: 8 }}>
+                    {LIMINAL_ENVIRONMENTS.map((env) => (
+                      <button
+                        type="button"
+                        key={env.id}
+                        className={`hotspot-chip ${liminalEnv === env.id ? "selected" : ""}`}
+                        onClick={() => setLiminalEnv(env.id)}
+                      >
+                        {env.name}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="side-description" style={{ marginTop: 8 }}>
+                    {LIMINAL_ENVIRONMENTS.find((e) => e.id === liminalEnv)?.desc}
+                  </p>
+                  <div className="field" style={{ marginTop: 10 }}>
+                    <span>Chọn nhịp thở thoải mái (có thể dừng bất cứ lúc nào):</span>
+                    <select value={paceId} onChange={(e) => setPaceId(e.target.value)}>
+                      {BREATH_PACES.map((p) => (
+                        <option key={p.id} value={p.id}>{p.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+                    <button type="button" className="button button-primary" onClick={() => setBreathingActive((b) => !b)}>
+                      {breathingActive ? <><Pause size={15} /> Dừng nhịp thở</> : <><Play size={15} /> Bắt đầu thở cùng khối cầu 3D</>}
+                    </button>
+                    {breathingActive && (
+                      <span className="risk-badge risk-low"><Wind size={14} style={{ marginRight: 5 }} /> {breathPhase}</span>
+                    )}
+                  </div>
+                  <div className="lesson-note" style={{ marginTop: 12 }}>
+                    <b>Liên kết Somatic Map (PMR có mục tiêu)</b>
+                    <p>
+                      {data.somaticMarkers.length > 0
+                        ? `Vùng căng bạn đã đánh dấu: ${data.somaticMarkers.map((m) => `${m.region} (mức ${m.intensity})`).join(", ")}. Căng nhẹ 5 giây → thả lỏng hoàn toàn 15 giây tại các nhóm cơ này.`
+                        : "Mở Somatic Arousal Map tại mục Bảng kiểm để tự động đồng bộ bài tập PMR theo vùng căng cơ."}
+                    </p>
+                  </div>
+                  <div className="lesson-note" style={{ marginTop: 10 }}>
+                    <b>Kỹ thuật CBT Sensory Grounding (5–4–3–2–1 · {groundingDone.length}/5)</b>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
+                      {GROUNDING_54321.map((step, idx) => (
+                        <label key={step} className="check-line">
+                          <input
+                            type="checkbox"
+                            checked={groundingDone.includes(idx)}
+                            onChange={() =>
+                              setGroundingDone((c) => (c.includes(idx) ? c.filter((x) => x !== idx) : [...c, idx]))
+                            }
+                          />
+                          <span>{step}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
+              )}
+
+              {space.id === "cognitive-observatory" && (
+                <Card>
+                  <div className="eyebrow">CBT &amp; CBT-I COGNITIVE RESTRUCTURING · THOUGHT RECORD</div>
+                  <h3>Bóc tách &amp; Tái cấu trúc suy nghĩ ({data.reflections.length} tinh thể đã ổn định)</h3>
+                  <div className="hotspot-bar" style={{ marginTop: 8 }}>
+                    {CBT_THOUGHT_CARDS.map((p, idx) => (
+                      <button
+                        type="button"
+                        key={p.id}
+                        className={`hotspot-chip ${selectedPromptId === p.id ? "selected" : ""}`}
+                        onClick={() => { setSelectedPromptId(p.id); setReframeSaved(""); }}
+                      >
+                        {p.category} #{idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="lesson-note" style={{ marginTop: 10 }}>
+                    <b>Suy nghĩ tự động ({activePrompt.distortion}):</b>
+                    <p>{activePrompt.thought}</p>
+                  </div>
+                  <div className="lesson-note" style={{ marginTop: 8 }}>
+                    <b>Câu hỏi kiểm chứng bằng chứng:</b>
+                    <p>{activePrompt.socratic}</p>
+                  </div>
+                  <div className="inline-alert info" style={{ marginTop: 8 }}>
+                    <Sparkles size={15} /> <b>Góc nhìn cân bằng tham khảo:</b> {activePrompt.neutral}
+                  </div>
+                  <label className="field" style={{ marginTop: 10 }}>
+                    <span>Viết lại suy nghĩ cân bằng của riêng bạn:</span>
+                    <textarea
+                      rows={2}
+                      value={reframeText}
+                      onChange={(e) => setReframeText(e.target.value)}
+                      placeholder="Viết lại câu trung tính, thực tế hơn…"
+                    />
+                  </label>
+                  <button type="button" className="button button-primary" style={{ marginTop: 8 }} onClick={saveReframing}>
+                    <CheckCircle2 size={15} /> Lưu CBT Thought Record
+                  </button>
+                  {reframeSaved && <div className="inline-alert info" style={{ marginTop: 8 }}>{reframeSaved}</div>}
+                </Card>
+              )}
+
+              <div className="inline-alert info">
+                <Info size={15} /> Các phòng 3D đóng vai trò mô-đun giáo dục và rèn luyện kỹ năng CBT / CBT-I.
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </AppShell>
   );
 }

@@ -85,7 +85,7 @@ export function PsqiAssessment() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: flatResponses,
-        score: result.globalScore,
+        score: result.globalScore ?? undefined,
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
         scoreBreakdown: breakdown,

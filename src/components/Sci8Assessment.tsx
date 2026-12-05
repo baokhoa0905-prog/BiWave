@@ -47,7 +47,7 @@ export function Sci8Assessment() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: completeResponses,
-        score: score.rawScore,
+        score: score.rawScore ?? undefined,
         scoreLabel:
           "Điểm thô SCI-8 0–32 theo chiều điểm gốc; bản dịch làm việc tiếng Việt chưa được kiểm định; không áp dụng cut-off.",
         methodologyNote: score.note,

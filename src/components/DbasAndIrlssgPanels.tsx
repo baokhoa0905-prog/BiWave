@@ -92,7 +92,7 @@ export function Dbas16Panel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(DBAS16_ITEMS.map((i) => [i.id, responses[i.id] as number])),
-        score: result.meanScore,
+        score: result.meanScore ?? undefined,
         scoreBreakdown: breakdown,
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,

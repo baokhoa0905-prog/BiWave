@@ -89,7 +89,7 @@ export function IsiPanel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(ISI_ITEMS.map((i) => [i.id, responses[i.id] as number])),
-        score: result.totalScore,
+        score: result.totalScore ?? undefined,
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
         scoreLabel: `${result.clinicalBand} · ISI ${result.totalScore}/28`,
@@ -199,7 +199,7 @@ export function EssPanel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(ESS_ITEMS.map((i) => [i.id, responses[i.id] as number])),
-        score: result.totalScore,
+        score: result.totalScore ?? undefined,
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
         scoreLabel: `${result.clinicalBand} · ESS ${result.totalScore}/24`,
@@ -330,7 +330,7 @@ export function StopBangPanel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(STOP_BANG_ITEMS.map((i) => [i.id, Boolean(responses[i.id])])),
-        score: result.totalScore,
+        score: result.totalScore ?? undefined,
         scoreBreakdown: { stopScore: result.stopScore, bangScore: result.bangScore },
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
@@ -465,7 +465,7 @@ export function Phq4Panel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(PHQ4_ITEMS.map((i) => [i.id, responses[i.id] as number])),
-        score: result.totalScore,
+        score: result.totalScore ?? undefined,
         scoreBreakdown: { gad2: result.gad2Score, phq2: result.phq2Score },
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
@@ -577,7 +577,7 @@ export function RmeqPanel() {
         translationStatus: "working_translation",
         completionStatus: "complete",
         responses: Object.fromEntries(RMEQ_ITEMS.map((i) => [i.id, responses[i.id] as number])),
-        score: result.totalScore,
+        score: result.totalScore ?? undefined,
         clinicalBand: result.chronotype ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
         scoreLabel: `${result.chronotype} · rMEQ ${result.totalScore}/25`,
@@ -670,6 +670,7 @@ export function KssPanel() {
 
   function save() {
     if (result.score === null) return;
+    const kssScore = result.score;
     update((curr) =>
       addAssessment(curr, {
         id: crypto.randomUUID(),
@@ -679,8 +680,8 @@ export function KssPanel() {
         recallPeriodLabel: "Tức thời (5 phút vừa qua)",
         translationStatus: "working_translation",
         completionStatus: "complete",
-        responses: { kss_level: result.score },
-        score: result.score,
+        responses: { kss_level: kssScore },
+        score: kssScore,
         clinicalBand: result.clinicalBand ?? undefined,
         clinicalRiskLevel: result.clinicalRiskLevel,
         scoreLabel: result.clinicalBand ?? `KSS ${result.score}/9`,

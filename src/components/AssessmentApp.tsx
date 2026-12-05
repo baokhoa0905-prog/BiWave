@@ -195,7 +195,7 @@ export function AssessmentApp() {
         translationStatus: "original_unvalidated",
         completionStatus: "complete",
         responses: completeResponses,
-        score: bmsepScore.totalRawScore,
+        score: bmsepScore.totalRawScore ?? undefined,
         scoreBreakdown,
         scoreLabel:
           "Tổng điểm thô mô tả của BMSEP-12 (0–48); bộ câu hỏi thử nghiệm chưa được kiểm định, không có ngưỡng lâm sàng.",

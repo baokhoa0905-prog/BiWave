@@ -79,10 +79,10 @@ const BREATH_PACES = [
 
 export function VirtualApp() {
   const { data, update } = useBiWaveData();
-  const [spaceId, setSpaceId] = useState(VIRTUAL_SPACES[0].id);
+  const [spaceId, setSpaceId] = useState<string>(VIRTUAL_SPACES[0].id);
   const space = VIRTUAL_SPACES.find((item) => item.id === spaceId) ?? VIRTUAL_SPACES[0];
-  const [hotspotId, setHotspotId] = useState(space.hotspots[0].id);
-  const hotspot = space.hotspots.find((item) => item.id === hotspotId) ?? space.hotspots[0];
+  const [objectId, setObjectId] = useState<string>(space.objects[0].id);
+  const activeObject = space.objects.find((item) => item.id === objectId) ?? space.objects[0];
 
   // Room 1 gamification state
   const [resolvedObjects, setResolvedObjects] = useState<string[]>([]);
@@ -104,7 +104,7 @@ export function VirtualApp() {
   const pace = BREATH_PACES.find((p) => p.id === paceId) ?? BREATH_PACES[1];
   const activePrompt = CBT_THOUGHT_CARDS.find((p) => p.id === selectedPromptId) ?? CBT_THOUGHT_CARDS[0];
   const currentScenario = STIMULUS_SCENARIOS[scenarioIdx];
-  const readinessPct = Math.round((resolvedObjects.length / space.hotspots.length) * 100);
+  const readinessPct = Math.round((resolvedObjects.length / space.objects.length) * 100);
 
   useEffect(() => {
     if (!breathingActive) return;
@@ -120,12 +120,12 @@ export function VirtualApp() {
   function selectSpace(id: string) {
     setSpaceId(id);
     const next = VIRTUAL_SPACES.find((item) => item.id === id) ?? VIRTUAL_SPACES[0];
-    setHotspotId(next.hotspots[0].id);
+    setObjectId(next.objects[0].id);
   }
 
-  function handleHotspotPick(id: string) {
-    setHotspotId(id);
-    if (space.id === "stimulus-control") {
+  function handleObjectPick(id: string) {
+    setObjectId(id);
+    if (space.id === "stimulus-room") {
       setResolvedObjects((curr) => (curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id]));
     }
   }
@@ -165,7 +165,7 @@ export function VirtualApp() {
             onClick={() => selectSpace(item.id)}
           >
             <b>{item.title}</b>
-            <span>{item.subtitle}</span>
+            <span>{item.localTitle}</span>
           </button>
         ))}
       </div>
@@ -176,9 +176,9 @@ export function VirtualApp() {
             <div>
               <div className="eyebrow">INTERACTIVE 3D WEBGL SCENE · CLICK OBJECTS TO TRANSFORM</div>
               <h3>{space.title}</h3>
-              <p>{space.purpose}</p>
+              <p>{space.description}</p>
             </div>
-            {space.id === "stimulus-control" ? (
+            {space.id === "stimulus-room" ? (
               <span className="risk-badge risk-low"><Award size={14} style={{ marginRight: 5 }} /> {readinessPct}% tối ưu</span>
             ) : (
               <Compass size={20} />
@@ -186,22 +186,22 @@ export function VirtualApp() {
           </div>
           <SceneCanvas
             spaceId={space.id}
-            onSelect={handleHotspotPick}
+            onSelect={handleObjectPick}
             resolvedObjects={resolvedObjects}
             liminalEnv={liminalEnv}
             breathingActive={breathingActive}
             reframedCount={data.reflections.length}
           />
           <div className="hotspot-bar">
-            {space.hotspots.map((item) => (
+            {space.objects.map((item) => (
               <button
                 type="button"
                 key={item.id}
-                className={`hotspot-chip ${item.id === hotspot.id ? "selected" : ""}`}
-                onClick={() => handleHotspotPick(item.id)}
+                className={`hotspot-chip ${item.id === activeObject.id ? "selected" : ""}`}
+                onClick={() => handleObjectPick(item.id)}
               >
                 {item.label}
-                {space.id === "stimulus-control" && resolvedObjects.includes(item.id) ? " ✓" : ""}
+                {space.id === "stimulus-room" && resolvedObjects.includes(item.id) ? " ✓" : ""}
               </button>
             ))}
           </div>
@@ -210,15 +210,15 @@ export function VirtualApp() {
         <div className="stack-column">
           <Card className="hotspot-detail">
             <div className="eyebrow">INTERACTION NOTE</div>
-            <h3>{hotspot.label}</h3>
-            <p className="hotspot-summary">{hotspot.summary}</p>
+            <h3>{activeObject.label}</h3>
+            <p className="hotspot-summary">{activeObject.detail}</p>
             <div className="lesson-note">
-              <b>Nguyên tắc CBT / CBT-I</b>
-              <p>{hotspot.principle}</p>
+              <b>Gợi ý thực hành CBT / CBT-I</b>
+              <p>{activeObject.action}</p>
             </div>
           </Card>
 
-          {space.id === "stimulus-control" && (
+          {space.id === "stimulus-room" && (
             <Card>
               <div className="card-heading">
                 <div>

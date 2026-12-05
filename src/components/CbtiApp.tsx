@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Clock, ExternalLink, HelpCircle, Sparkles, Wind } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Clock, HelpCircle, Sparkles, Wind } from "lucide-react";
 import { AppShell, Card, PageHeading } from "./AppShell";
 import { CognitiveReframingLab } from "./CognitiveReframingLab";
 import { CBTI_LESSONS } from "@/features/cbti/lessons";
@@ -103,9 +103,7 @@ export function CbtiApp() {
                     <h3>Xoay mô hình Não 3D &amp; thử đổi giai đoạn Wake → N3 → REM</h3>
                     <p>Bấm các nút giai đoạn ngay thanh trên của khung 3D và dấu <b>?</b> ở góc phải khi cần xem giải thích vùng não.</p>
                   </div>
-                  <a className="button button-secondary" href="/virtual/neurosleep-3d-embed.html?mode=brain" target="_blank" rel="noreferrer">
-                    <ExternalLink size={14} /> Bản 3D đầy đủ
-                  </a>
+                  
                 </div>
                 <div className="neuro-embed-frame">
                   <iframe
@@ -178,9 +176,7 @@ export function CbtiApp() {
                     <h3>Quan sát não &ldquo;tự rửa sạch&rdquo; trong giấc ngủ sâu N3</h3>
                     <p>Chuyển giữa <b>Wake</b> và <b>N3</b> trên thanh trên để thấy tế bào hình sao co nhỏ, mở rộng khoảng gian bào +60% cuốn trôi β-Amyloid.</p>
                   </div>
-                  <a className="button button-secondary" href="/virtual/neurosleep-3d-embed.html?mode=glymph" target="_blank" rel="noreferrer">
-                    <ExternalLink size={14} /> Bản 3D đầy đủ
-                  </a>
+                  
                 </div>
                 <div className="neuro-embed-frame">
                   <iframe
@@ -200,9 +196,7 @@ export function CbtiApp() {
                     <h3>Quan sát tín hiệu sinh lý cơ thể khi ngủ (EEG · EOG · EMG · EDA)</h3>
                     <p>Bấm trực tiếp vào các cảm biến trên mô hình 3D hoặc bấm nút <b>?</b> ở góc phải để xem vai trò từng kênh.</p>
                   </div>
-                  <a className="button button-secondary" href="/virtual/neurosleep-3d-embed.html?mode=psg" target="_blank" rel="noreferrer">
-                    <ExternalLink size={14} /> Bản 3D đầy đủ
-                  </a>
+                  
                 </div>
                 <div className="neuro-embed-frame">
                   <iframe

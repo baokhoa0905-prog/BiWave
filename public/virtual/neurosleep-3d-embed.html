@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Harvard NeuroSleep 3D Studio — Đa Ký Giấc Ngủ (PSG), Giải Phẫu Não 3D, Chu Trình C/S, Hệ Glymphatic &amp; fMRI/PET</title>
+  <title>BiWave NeuroSleep 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,18 +85,18 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#060911] text-slate-100">
 
-  <!-- TOP HARVARD MEDICAL SCHOOL NEURO-SLEEP STUDIO HEADER -->
+  <!-- TOP NEURO-SLEEP STUDIO HEADER -->
   <header class="hms-header sticky top-0 z-30 px-3 py-2.5 shadow-xl">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <!-- Title & Institutional Standard Badge -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/30 font-mono-code font-bold text-white text-xs">
-          HMS
+          BW
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Harvard NeuroSleep 3D Studio: Thần Kinh Học &amp; Y Học Giấc Ngủ</h1>
-            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 rounded-full">AASM PSG • Kandel • Borbély C/S • Glymphatic AQP4 • ASL-fMRI</span>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">BiWave NeuroSleep 3D · Mô phỏng Sinh lý Giấc ngủ</h1>
+            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 rounded-full">PSG · Giải phẫu 3D · Glymphatic AQP4 · fMRI</span>
           </div>
           <p class="text-[11px] text-slate-400">Đa ký Giấc ngủ Lâm sàng (EEG/EOG/EMG/ECG/EDA) • Giải phẫu Não 3D Tách Lớp • Tương tác Adenosine–AQP4 &amp; Tưới máu não CBF</p>
         </div>
@@ -124,7 +124,7 @@
           <span>🗺️</span> <span class="hidden xl:inline">5 Sơ Đồ Chuẩn &amp; Atlas</span>
         </button>
         <button id="btn-open-cases" onclick="toggleModal('modal-cases', true)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-950/90 hover:bg-emerald-900 text-emerald-200 border border-emerald-700/60 transition flex items-center gap-1">
-          <span>🎓</span> <span class="hidden xl:inline">Ca Lâm Sàng HMS / USMLE</span>
+          <span>🎓</span> <span class="hidden xl:inline">Tình huống Lâm sàng</span>
         </button>
       </div>
     </div>
@@ -346,7 +346,7 @@
 
         <!-- Interactive Clinical Sleep Disorder / Scenario Selector -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
-          <label class="block text-xs font-semibold text-amber-300 mb-1.5">🔬 Giả Lập Bệnh Lý Giấc Ngủ Lâm Sàng (Harvard Sleep Clinic):</label>
+          <label class="block text-xs font-semibold text-amber-300 mb-1.5">🔬 Giả Lập Bệnh Lý Giấc Ngủ Lâm Sàng (Phòng khám Giấc ngủ):</label>
           <select id="select-psg-disorder" onchange="applyClinicalDisorder(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
             <option value="normal">✅ Người trưởng thành khỏe mạnh (Chu kỳ chuẩn 90 phút)</option>
             <option value="osa">🫁 Ngưng thở khi ngủ tắc nghẽn (OSA: AHI = 42/h, tụt SpO₂ 81%)</option>
@@ -556,7 +556,7 @@
         </div>
 
         <div id="fmri-clinical-notes" class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
-          <strong>Giải thích Hình 5 (Quantitative CBF: $\text{mL}\cdot 100\text{g}^{-1}\cdot\text{min}^{-1}$):</strong> Trước khi ngủ (<em>pre-sleep W</em>), lưu lượng máu não (CBF) ở mức rất cao (vùng đỏ–cam ~45–50 mL/100g/phút) do tích lũy cường độ synap sau 16 giờ thức. Trong giấc ngủ sâu sóng chậm (<em>N3 sleep</em>), hoạt động đồng bộ pha Down-state làm giảm tiêu thụ năng lượng và giảm tưới máu rõ rệt ở vỏ não trước trán (PFC), thùy đỉnh và đồi thị. Sau giấc ngủ (<em>post-sleep W</em>), mật độ synap được tái chuẩn hóa (Synaptic Homeostasis) giúp não tỉnh táo với mức chi phí chuyển hóa tối ưu.
+          <strong>Giải thích Hình 5 (Quantitative CBF: mL·100g⁻¹·min⁻¹):</strong> Trước khi ngủ (<em>pre-sleep W</em>), lưu lượng máu não (CBF) ở mức rất cao (vùng đỏ–cam ~45–50 mL/100g/phút) do tích lũy cường độ synap sau 16 giờ thức. Trong giấc ngủ sâu sóng chậm (<em>N3 sleep</em>), hoạt động đồng bộ pha Down-state làm giảm tiêu thụ năng lượng và giảm tưới máu rõ rệt ở vỏ não trước trán (PFC), thùy đỉnh và đồi thị. Sau giấc ngủ (<em>post-sleep W</em>), mật độ synap được tái chuẩn hóa (Synaptic Homeostasis) giúp não tỉnh táo với mức chi phí chuyển hóa tối ưu.
         </div>
       </div>
 
@@ -651,7 +651,7 @@
     <div class="hms-panel max-w-4xl w-full rounded-2xl p-5 border border-slate-700 shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
         <div>
-          <h2 class="text-base font-bold text-white">🎓 Hội Chẩn Ca Lâm Sàng &amp; Câu Hỏi Lượng Giá (Harvard Medical School • USMLE • IB/AP Neuro)</h2>
+          <h2 class="text-base font-bold text-white">🎓 Tình huống Lượng giá Sinh lý Giấc ngủ</h2>
           <p class="text-xs text-slate-400">Lượng giá kiến thức tích hợp từ Đa ký giấc ngủ (PSG), Chu trình C/S, Hệ Glymphatic đến Chẩn đoán hình ảnh fMRI</p>
         </div>
         <button id="btn-close-cases" onclick="toggleModal('modal-cases', false)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition">✕ Đóng</button>
@@ -666,7 +666,7 @@
   <!-- MAIN JAVASCRIPT ENGINE -->
   <script>
     // =========================================================================
-    // 1. GLOBAL NEURO-SLEEP STATE & CLINICAL PARAMETERS (AASM / HMS / Borbély)
+    // 1. GLOBAL NEURO-SLEEP STATE & CLINICAL PARAMETERS (AASM / BW / Borbély)
     // =========================================================================
     const NEURO_STATE = {
       mode: 'brain',            // Default to realistic 3D Brain Anatomy on load!
@@ -849,7 +849,7 @@
 
     const CLINICAL_CASES = [
       {
-        q: 'Ca Lâm Sàng 1 [Harvard Sleep Medicine & AASM]: Bệnh nhân nam 54 tuổi, BMI 33 kg/m², ngủ ngáy to và buồn ngủ ngày quá mức (Epworth = 16/24). Trên bản ghi Đa ký giấc ngủ (PSG), phát hiện các đợt ngừng dòng khí qua mũi-miệng kéo dài 25 giây, trong khi đai cảm biến ngực và bụng (RIP Belts) vẫn co kéo nghịch thường, kèm SpO₂ tụt xuống 81% và kết thúc bằng một đợt vi thức tỉnh (Micro-arousal) trên EEG. Chẩn đoán và cơ chế nào sau đây là chính xác?',
+        q: 'Ca Lâm Sàng 1 [AASM Lâm sàng]: Bệnh nhân nam 54 tuổi, BMI 33 kg/m², ngủ ngáy to và buồn ngủ ngày quá mức (Epworth = 16/24). Trên bản ghi Đa ký giấc ngủ (PSG), phát hiện các đợt ngừng dòng khí qua mũi-miệng kéo dài 25 giây, trong khi đai cảm biến ngực và bụng (RIP Belts) vẫn co kéo nghịch thường, kèm SpO₂ tụt xuống 81% và kết thúc bằng một đợt vi thức tỉnh (Micro-arousal) trên EEG. Chẩn đoán và cơ chế nào sau đây là chính xác?',
         options: [
           'Ngưng thở khi ngủ trung ương (CSA) do suy giảm trung khu hô hấp tại hành não',
           'Ngưng thở khi ngủ tắc nghẽn (OSA) do xẹp đường hô hấp trên (hầu họng) khi trương lực cơ giãn lúc ngủ dù nỗ lực cơ hô hấp vẫn còn',
@@ -3519,7 +3519,7 @@
       initThreeWorkspace();
       syncAllTelemetryAndCharts();
       showTooltip(
-        'Harvard NeuroSleep 3D Studio Sẵn Sàng',
+        'Mô hình 3D Sinh lý Giấc ngủ Sẵn Sàng',
         'AASM • Borbély C/S • Glymphatic • fMRI',
         'Sử dụng thanh Giai đoạn Thức–Ngủ (Wake, N1, N2, N3, REM) ở phía trên để quan sát đồng bộ sự biến đổi của 6 kênh Đa ký giấc ngủ (EEG/EOG/EMG/ECG/EDA), Giải phẫu não 3D tách lớp, Dòng chảy dọn rác Glymphatic qua kênh AQP4 và Bản đồ tưới máu não ASL-fMRI/PET.',
         'Kéo thanh trượt Tách lớp 3D ở đáy màn hình để mổ xẻ các nhân dưới vỏ'
@@ -3584,7 +3584,7 @@
   (function () {
     var params = new URLSearchParams(window.location.search);
     var mode = params.get('mode');
-    var compact = params.get('compact') === '1';
+    var compact = params.get('compact') !== '0';
     var stage = params.get('stage');
     if (compact) {
       document.body.classList.add('bw-compact');

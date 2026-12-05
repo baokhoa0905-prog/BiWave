@@ -12,6 +12,10 @@ import { evaluateSleepScheduleEducation } from "../src/features/cbti/sleep-restr
 import { buildSoundPrescription, frequencyToMusicalNote } from "../src/features/sound/sound-engine";
 import { analyzeStereoBinauralSpectrum, applyBinauralFrequencyShift, classifyBrainwaveBand, computeFullAcousticAnalysis, generateMonoSoundscape } from "../src/features/sound/dsp-hilbert";
 import { scoreNeutralReframe, selectMatchedNegativeThoughts } from "../src/features/cbti/cognitive-reframing";
+import { evaluateSleepInertia, summarizePvtSession } from "../src/features/lab/vigilance-engine";
+import { buildCaffeineNapPlan, computeAdaptiveEmaSol, simulateCaffeinePharmacokinetics } from "../src/features/lab/caffeine-pk";
+import { calculateResonanceBreathing, rankProtocolsMcdm } from "../src/features/lab/mcdm-protocols";
+import { assignResearchCohortArm, computePearsonCorrelation } from "../src/features/lab/research-stats";
 
 test("ISI scores moderate clinical insomnia (15-21) correctly", () => {
   const res = scoreIsi({ isi1: 3, isi2: 2, isi3: 2, isi4: 3, isi5: 2, isi6: 3, isi7: 2 });
@@ -140,4 +144,42 @@ test("Full Acoustic Analysis computes Bass/Mid/Treble bands, F0/Harmonics, and S
   assert.equal(full.bands.length, 6);
   assert.equal(full.harmonicsReport.harmonics.length, 5);
   assert.ok(full.spectrogram.leftDbFrames.length > 0);
+});
+
+test("PVT-B counts lapses (>500ms) and flags subjective-objective mismatch", () => {
+  const res = summarizePvtSession([
+    { trialIndex: 1, isiMs: 3000, rtMs: 280, isLapse: false, isFalseStart: false },
+    { trialIndex: 2, isiMs: 4000, rtMs: 560, isLapse: true, isFalseStart: false },
+    { trialIndex: 3, isiMs: 3500, rtMs: 620, isLapse: true, isFalseStart: false },
+    { trialIndex: 4, isiMs: 5000, rtMs: 540, isLapse: true, isFalseStart: false },
+  ], 7.5);
+  assert.equal(res.lapsesCount, 3);
+  assert.equal(res.vigilanceTier, "high_sleep_pressure");
+  assert.ok(evaluateSleepInertia(10, 9, 9500).inertiaIndex < 30);
+});
+
+test("Caffeine PK models exponential decay, smoking CYP1A2 induction, and EMA Caffeine Nap", () => {
+  const base = simulateCaffeinePharmacokinetics(
+    { weightKg: 60, age: 18, gender: "male", isSmoker: false, bedtimeHour: 23, sensitivity: "normal" },
+    [{ id: "1", name: "Phin", mg: 130, hourOfDay: 18 }]
+  );
+  assert.equal(base.exceedsBedtimeThreshold, true);
+  const emaSol = computeAdaptiveEmaSol([20, 15, 10], 12, 0.3);
+  assert.ok(emaSol >= 10 && emaSol <= 20);
+  const nap = buildCaffeineNapPlan({ weightKg: 60, age: 18, gender: "male", isSmoker: false, bedtimeHour: 23, sensitivity: "normal" }, "mild", 13.0, emaSol);
+  assert.equal(nap.safeToUseNow, true);
+});
+
+test("MCDM ranks 20 protocols by dot product and blocks contraindications", () => {
+  const ranked = rankProtocolsMcdm({ SOL: 1, WASO: 0, Anxiety: 0, Daytime_Fatigue: 10 }, ["after_15pm"]);
+  const caffNap = ranked.find((r) => r.protocol.id === "caffeine_nap");
+  assert.ok(caffNap && caffNap.blockedReason !== null);
+  const rb = calculateResonanceBreathing(170, "male");
+  assert.ok(rb.breathsPerMin >= 4.5 && rb.breathsPerMin <= 6.5);
+});
+
+test("Research stats computes Pearson r and deterministic A/B cohort arm", () => {
+  const corr = computePearsonCorrelation([10, 20, 40, 60], [95, 88, 76, 65], ["d1", "d2", "d3", "d4"]);
+  assert.ok(corr.r < -0.95);
+  assert.equal(assignResearchCohortArm("HS01"), assignResearchCohortArm("HS01"));
 });

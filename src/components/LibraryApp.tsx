@@ -1,78 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, ChevronDown, ChevronUp, ExternalLink, Search, Sparkles } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Search } from "lucide-react";
 import { AppShell, Card, PageHeading } from "./AppShell";
 import { LIBRARY_ARTICLES } from "@/data/library";
 
-const LAB_MODES = [
-  { id: "glymph", label: "3D Hệ Glymphatic (AQP4)" },
-  { id: "brain", label: "3D Giải phẫu Não & Công tắc Ngủ" },
-  { id: "fmri", label: "3D fMRI / PET Tưới máu não" },
-  { id: "psg", label: "3D Đa ký Giấc ngủ (PSG)" },
-] as const;
+/** Maps each library topic to its single focused 3D visual slice (no all-in-one clutter). */
+function getTopic3DVisual(articleId: string, title: string): { mode: "brain" | "glymph" | "fmri" | "psg"; caption: string } {
+  const lower = `${articleId} ${title}`.toLowerCase();
+  if (lower.includes("glymph") || lower.includes("rửa") || lower.includes("n3") || lower.includes("sâu")) {
+    return { mode: "glymph", caption: "Mô phỏng 3D Hệ Glymphatic (AQP4) & Thanh thải dịch kẽ" };
+  }
+  if (lower.includes("nhịp") || lower.includes("sinh học") || lower.includes("circadian") || lower.includes("melatonin")) {
+    return { mode: "fmri", caption: "Mô phỏng 3D Tưới máu não (CBF) giữa Thức và Ngủ sâu" };
+  }
+  if (lower.includes("đa ký") || lower.includes("psg") || lower.includes("giai đoạn") || lower.includes("rem")) {
+    return { mode: "psg", caption: "Mô phỏng 3D Tín hiệu Sinh lý Giấc ngủ (EEG · EOG · EMG)" };
+  }
+  return { mode: "brain", caption: "Mô phỏng 3D Giải phẫu Não & Công tắc Thức–Ngủ" };
+}
 
 export function LibraryApp() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(LIBRARY_ARTICLES[0].id);
-  const [show3DLab, setShow3DLab] = useState(true);
-  const [labMode, setLabMode] = useState<"glymph" | "brain" | "fmri" | "psg">("glymph");
   const [showFullText, setShowFullText] = useState(false);
 
   const filtered = LIBRARY_ARTICLES.filter((item) =>
     `${item.title} ${item.summary} ${item.category}`.toLowerCase().includes(query.toLowerCase())
   );
   const article = LIBRARY_ARTICLES.find((item) => item.id === active) ?? filtered[0];
+  const visual = article ? getTopic3DVisual(article.id, article.title) : null;
 
   return (
     <AppShell>
       <PageHeading
-        eyebrow="Thư viện Khoa học Giấc ngủ · Minh họa 3D"
-        title="Thư viện Kiến thức & Phòng Lab 3D"
-        description="Khám phá trực tiếp mô hình 3D Hệ Glymphatic, Giải phẫu Não, fMRI tưới máu não và Đa ký PSG kèm tóm tắt ngắn gọn."
+        eyebrow="Thư viện Giấc ngủ"
+        title="Kiến thức & Minh họa 3D theo từng chủ đề"
+        description="Chọn một chủ đề bên trái để xem mô hình 3D tương ứng và mở phần đọc sâu khi cần."
       />
-
-      {/* INTERACTIVE 3D NEURO-SLEEP LAB EXPLORER (OPTIONAL COLLAPSIBLE) */}
-      <Card style={{ marginBottom: 18 }}>
-        <div className="card-heading">
-          <div>
-            <div className="eyebrow">Phòng Lab 3D Tách Lớp · Nhấp dấu ? trong khung 3D để xem ghi chú</div>
-            <h3>Minh họa Khoa học Thần kinh Giấc ngủ 3D</h3>
-          </div>
-          <div className="bmsep-actions">
-            <button type="button" className="button button-secondary" onClick={() => setShow3DLab((v) => !v)}>
-              {show3DLab ? <><ChevronUp size={15} /> Thu gọn 3D</> : <><Sparkles size={15} /> Mở Lab 3D</>}
-            </button>
-            <a className="button button-primary" href={`/virtual/neurosleep-3d-embed.html?mode=${labMode}`} target="_blank" rel="noreferrer">
-              <ExternalLink size={14} /> Mở toàn trang
-            </a>
-          </div>
-        </div>
-
-        {show3DLab && (
-          <>
-            <div className="hotspot-bar" style={{ marginBottom: 10 }}>
-              {LAB_MODES.map((m) => (
-                <button
-                  type="button"
-                  key={m.id}
-                  className={`hotspot-chip ${labMode === m.id ? "selected" : ""}`}
-                  onClick={() => setLabMode(m.id)}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <div className="neuro-embed-frame">
-              <iframe
-                src={`/virtual/neurosleep-3d-embed.html?mode=${labMode}&compact=1`}
-                title="BiWave 3D NeuroSleep Lab"
-                allow="fullscreen"
-              />
-            </div>
-          </>
-        )}
-      </Card>
 
       <div className="library-layout">
         <Card className="library-list">
@@ -98,12 +63,27 @@ export function LibraryApp() {
           {!filtered.length && <div className="chart-empty">Không tìm thấy nội dung.</div>}
         </Card>
 
-        {article ? (
+        {article && visual ? (
           <Card className="article-card">
             <div className="article-symbol"><BookOpen size={22} /></div>
             <div className="eyebrow">{article.category}</div>
             <h2>{article.title}</h2>
             <p className="article-summary">{article.summary}</p>
+
+            {/* Focused single-topic 3D visual slice */}
+            <div style={{ marginBottom: 16 }}>
+              <small style={{ display: "block", marginBottom: 6, color: "#68645c", fontWeight: 600 }}>
+                {visual.caption} (bấm dấu ? ở góc khung 3D để xem ghi chú)
+              </small>
+              <div className="neuro-embed-frame" style={{ height: 420, minHeight: 360 }}>
+                <iframe
+                  key={visual.mode}
+                  src={`/virtual/neurosleep-3d-embed.html?mode=${visual.mode}&compact=1`}
+                  title={visual.caption}
+                  allow="fullscreen"
+                />
+              </div>
+            </div>
 
             <button
               type="button"

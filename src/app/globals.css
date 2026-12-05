@@ -501,3 +501,29 @@ h1,h2,h3,.brand-lockup strong,.page-heading h1,.welcome-copy h2,.assessment-intr
   .band-bars-grid{grid-template-columns:1fr}
   .neuro-embed-frame{height:400px}
 }
+
+
+/* === BiWave V4.0.0: Digital Behavioral Sleep Lab (PVT-B, Stroop, Caffeine PK, Red-Shift, Bedroom SVG) === */
+.red-shift-overlay{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:rgba(198,64,28,0.22);mix-blend-mode:multiply;
+}
+.pvt-stage{
+  width:100%;min-height:190px;border-radius:14px;border:2px solid #d9d0c3;
+  background:#1f2723;color:#f4efe6;display:grid;place-items:center;padding:24px;
+  text-align:center;font-size:15px;transition:background .12s ease,border-color .12s ease;
+}
+.pvt-stage.pvt-waiting{background:#18201c;border-color:#355c50}
+.pvt-stage.pvt-stimulus{background:#2b1414;border-color:#d6453a}
+.pvt-ms-readout{font-size:48px;font-family:var(--font-display),Georgia,serif;color:#ff6154;letter-spacing:0.02em}
+.stroop-box{
+  min-height:190px;border-radius:14px;border:1px solid #e6dfd5;background:#faf7f1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;
+}
+.stroop-word{font-size:38px;font-weight:800;letter-spacing:0.04em}
+.stroop-btn-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.caffeine-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;border-radius:10px;border:1px solid #e6dfd5;background:#fffdf9;font-size:13px;
+}
+.bedroom-svg{width:100%;height:auto;display:block;border-radius:14px}

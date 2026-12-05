@@ -100,9 +100,8 @@ export function ReportApp() {
   return (
     <AppShell>
       <PageHeading
-        eyebrow="BIWAVE SLEEP PROFILE · TWO-LAYER SCIENTIFIC REPORT"
-        title="Báo cáo Hồ sơ & Đặc điểm Giấc ngủ"
-        description="Bản tổng hợp phi chẩn đoán có cấu trúc (Non-diagnostic structured sleep profile) gồm 2 lớp đọc: Lớp Người dùng (5 biểu đồ khoa học) và Lớp Chuyên gia / Nghiên cứu."
+        eyebrow="Sleep Profile"
+        title="Kết quả & Xuất báo cáo Giấc ngủ"
         action={
           <div className="heading-buttons">
             <button className="button button-secondary" onClick={() => window.print()}>
@@ -117,7 +116,7 @@ export function ReportApp() {
 
       <Card className="report-cover">
         <div>
-          <div className="eyebrow">BIWAVE · SLEEP PROFILE (SLEEP PROFILE)</div>
+          <div className="eyebrow">Tổng hợp chỉ số</div>
           <h2>Hồ sơ giấc ngủ<br /><em>đa tầng thời gian</em></h2>
           <p>
             Tổng hợp từ {summary.nightsRecorded} đêm nhật ký, {synthesis.completedInstrumentsCount}/11 thang đo đã thực hiện và {data.assessmentRecords.length} bản ghi lịch sử.

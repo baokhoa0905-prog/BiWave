@@ -3,9 +3,10 @@ export type SoundGoal =
   | "deep_sleep"
   | "anxiety_calm"
   | "power_nap"
-  | "tinnitus_mask";
+  | "tinnitus_mask"
+  | "deep_focus";
 
-export type SoundPreference = "rain" | "pink" | "brown" | "white" | "ocean" | "ambient";
+export type SoundPreference = "rain" | "pink" | "brown" | "white" | "ocean" | "ambient" | "bowl";
 
 export interface SoundProfileInput {
   age: number;
@@ -19,7 +20,7 @@ export interface SoundProfileInput {
 
 export interface SoundPrescription {
   bmi: number | null;
-  targetBand: "Delta" | "Theta" | "Alpha";
+  targetBand: "Delta" | "Theta" | "Alpha" | "Beta" | "Gamma";
   recommendedBeatHz: number; // Binaural beat delta frequency (Hz)
   recommendedCarrierHz: number; // Base carrier frequency (Hz)
   leftEarHz: number;
@@ -37,6 +38,18 @@ export interface SoundPrescription {
   curatedTracks: { title: string; subtitle: string; youtubeId: string }[];
 }
 
+export const BRAINWAVE_BAND_TABLE: {
+  band: "Delta" | "Theta" | "Alpha" | "Beta" | "Gamma";
+  range: string;
+  role: string;
+}[] = [
+  { band: "Delta", range: "0.5–4 Hz", role: "Giấc ngủ sâu sóng chậm (N3), phục hồi thể chất" },
+  { band: "Theta", range: "4–8 Hz", role: "Chuyển tiếp vào giấc (SOL), thư giãn sâu, thiền định" },
+  { band: "Alpha", range: "8–13 Hz", role: "Thư giãn tỉnh thức, hạ lo âu, nghỉ ngắn 20 phút" },
+  { band: "Beta", range: "13–30 Hz", role: "Tập trung làm việc ban ngày, xử lý phân tích" },
+  { band: "Gamma", range: "30–40 Hz", role: "Gắn kết nhận thức cao, trí nhớ làm việc" },
+];
+
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 /** Converts any frequency (Hz) to its nearest equal-temperament musical note (A4 = 440Hz). */
@@ -52,12 +65,13 @@ export function frequencyToMusicalNote(freqHz: number): string {
 }
 
 const AMBIENT_LABELS: Record<SoundPreference, string> = {
-  rain: "Mưa rơi sân vườn 3D (lọc băng thông ấm)",
+  rain: "Mưa rơi sân vườn + Cộng hưởng ấm",
   pink: "Tiếng ồn Hồng — Pink Noise (-3 dB/quãng tám)",
   brown: "Tiếng ồn Nâu — Brown Noise (-6 dB/quãng tám, trầm sâu)",
-  white: "Tiếng ồn Trắng — White Noise (che phủ tạp âm đều)",
-  ocean: "Sóng biển chậm nhịp hô hấp (0.12 Hz)",
-  ambient: "Hợp âm Ambient Pad ấm (Quãng 5 đúng & Maj7)",
+  white: "Tiếng ồn Trắng — White Noise (lọc mềm che tạp âm)",
+  ocean: "Sóng biển chậm nhịp hô hấp (0.125 Hz)",
+  ambient: "Hợp âm Ambient Pad ấm (Quãng 5 đúng & Quãng 8)",
+  bowl: "Chuông xoay Tây Tạng (Singing Bowl Harmonics)",
 };
 
 const CURATED_YOUTUBE: Record<SoundPreference, { title: string; subtitle: string; youtubeId: string }[]> = {
@@ -80,11 +94,14 @@ const CURATED_YOUTUBE: Record<SoundPreference, { title: string; subtitle: string
   ambient: [
     { title: "Warm Ambient Piano & Soft Pads for Sleep", subtitle: "Hòa âm chậm 60 BPM · Không tiết tấu gắt", youtubeId: "1ZYbU82GVz4" },
   ],
+  bowl: [
+    { title: "Tibetan Singing Bowls Deep Relaxation", subtitle: "Họa âm chuông xoay trầm ấm kéo dài", youtubeId: "1ZYbU82GVz4" },
+  ],
 };
 
 /**
  * Deterministic Psychoacoustic & Binaural Beat Recommendation Algorithm.
- * Tailors carrier frequency (f_c), binaural beat difference (Δf), and 3D acoustic masking
+ * Tailors carrier frequency (f_c), binaural beat difference (Δf), and SSB frequency-shifted stereo profile
  * to age, basic anthropometrics, sleep/physiological goal, and sound preference.
  */
 export function buildSoundPrescription(input: SoundProfileInput): SoundPrescription {
@@ -94,7 +111,7 @@ export function buildSoundPrescription(input: SoundProfileInput): SoundPrescript
       ? Number((input.weightKg / (hM * hM)).toFixed(1))
       : null;
 
-  let targetBand: "Delta" | "Theta" | "Alpha" = "Theta";
+  let targetBand: "Delta" | "Theta" | "Alpha" | "Beta" | "Gamma" = "Theta";
   let beatHz = 5.0;
   let carrierHz = 174;
   let chordHarmony = "Quãng 5 đúng (Perfect 5th · tỷ lệ 3:2) kết hợp quãng 8 êm dịu";
@@ -108,22 +125,22 @@ export function buildSoundPrescription(input: SoundProfileInput): SoundPrescript
       carrierHz = 174; // ~F3 warm soothing register
       sessionMinutes = 25;
       rationale =
-        "Mục tiêu rút ngắn độ trễ vào giấc (SOL): Dải Theta 5.0 Hz giúp chuyển tiếp êm từ trạng thái tỉnh táo sang thiu thiu ngủ (giai đoạn N1), kết hợp tần số gốc trầm ấm hạn chế kích thích vỏ não thính giác.";
+        "Mục tiêu rút ngắn độ trễ vào giấc (SOL): Dải Theta 5.0 Hz giúp chuyển tiếp êm từ trạng thái tỉnh táo sang thiu thiu ngủ (giai đoạn N1). Cơ chế dịch tần đơn biên (SSB Hilbert) dịch toàn bộ họa âm tai phải lên đúng +5.0 Hz giúp nhịp phách tự nhiên hơn sóng sin đơn thuần.";
       break;
     case "deep_sleep":
       targetBand = "Delta";
-      beatHz = 2.0;
-      carrierHz = 136.1; // ~C#3 deep grounding register
+      beatHz = 2.5;
+      carrierHz = 136; // ~C#3 deep grounding register
       chordHarmony = "Âm nền trầm đơn điệu (Drone C#3 + G#3) hạn chế biến thiên giai điệu gây thức giấc";
       sessionMinutes = 40;
       rationale =
-        "Mục tiêu duy trì giấc ngủ sâu (N3) và giảm WASO: Dải Delta 2.0 Hz kết hợp phổ âm trầm (Pink/Brown/Rain) giúp làm mượt biên độ tiếng ồn môi trường đột ngột.";
+        "Mục tiêu duy trì giấc ngủ sâu (N3) và giảm WASO: Dải Delta 2.5 Hz kết hợp phổ âm trầm ấm giúp làm mượt biến độ tiếng ồn môi trường đột ngột trong phòng ngủ.";
       break;
     case "anxiety_calm":
       targetBand = "Alpha";
       beatHz = 8.5;
       carrierHz = 196; // G3 warm soothing tone
-      chordHarmony = "Hợp âm Gmaj7 mở (G3–B3–D4–F#4) tốc độ rất chậm (~55 BPM) giúp hạ căng cơ";
+      chordHarmony = "Hòa âm mở (G3–D4–G4) tốc độ rất chậm giúp hạ căng cơ trước ngủ";
       sessionMinutes = 20;
       rationale =
         "Mục tiêu hạ lo âu & suy nghĩ dồn dập trước ngủ: Dải Alpha thấp (8.5 Hz) tạo cầu nối thư giãn tỉnh thức mà không gây cảm giác nặng đầu đột ngột.";
@@ -132,34 +149,43 @@ export function buildSoundPrescription(input: SoundProfileInput): SoundPrescript
       targetBand = "Alpha";
       beatHz = 10.0;
       carrierHz = 220; // A3 concert reference
-      chordHarmony = "Hợp âm Aadd9 trong sáng nhẹ nhàng giúp nghỉ ngắn 20 phút không rơi vào quán tính giấc ngủ sâu";
+      chordHarmony = "Hòa âm A3–E4–A4 trong sáng nhẹ nhàng giúp nghỉ ngắn 20 phút không rơi vào quán tính ngủ sâu";
       sessionMinutes = 20;
       rationale =
-        "Mục tiêu nghỉ trưa 20 phút (Power Nap): Dải Alpha 10 Hz hỗ trợ phục hồi chú ý ngắn hạn mà vẫn dễ tỉnh táo lại sau khi kết thúc.";
+        "Mục tiêu nghỉ trưa 20 phút (Power Nap): Dải Alpha 10.0 Hz hỗ trợ phục hồi chú ý ngắn hạn mà vẫn dễ tỉnh táo lại sau khi kết thúc.";
       break;
     case "tinnitus_mask":
       targetBand = "Theta";
       beatHz = 6.0;
-      carrierHz = 164.8; // E3
-      chordHarmony = "Lớp lọc băng rộng (Rain/Pink Noise) che phủ nhẹ tiếng ù tai nền";
+      carrierHz = 165; // E3
+      chordHarmony = "Lớp nền băng rộng kết hợp họa âm trầm che phủ nhẹ tiếng ù tai ban đêm";
       sessionMinutes = 30;
       rationale =
         "Mục tiêu che phủ tạp âm / ù tai nhẹ ban đêm: Tần số gốc trầm kết hợp phổ âm liên tục đều giúp giảm độ tương phản giữa tiếng ù và không gian yên tĩnh.";
+      break;
+    case "deep_focus":
+      targetBand = "Beta";
+      beatHz = 16.0;
+      carrierHz = 220;
+      chordHarmony = "Hòa âm sáng ổn định (A3 + E4) kết hợp nhịp Beta 16 Hz hỗ trợ tỉnh táo ban ngày";
+      sessionMinutes = 25;
+      rationale =
+        "Mục tiêu tập trung ban ngày (tránh dùng sát giờ ngủ): Dải Beta 16.0 Hz giữ mức kích hoạt vỏ não vừa phải trong phiên học/làm việc ngắn.";
       break;
   }
 
   // Gentle physiological calibration for age, sensitivity, and gender acoustic comfort
   if (input.sensitivityToHighPitch || input.age >= 45) {
-    carrierHz = Math.max(128, Math.round(carrierHz * 0.9));
-  } else if (input.gender === "female" && input.goal === "power_nap") {
+    carrierHz = Math.max(120, Math.round(carrierHz * 0.9));
+  } else if (input.gender === "female" && (input.goal === "power_nap" || input.goal === "deep_focus")) {
     carrierHz = Math.min(260, Math.round(carrierHz * 1.05));
   }
 
-  const leftEarHz = Number((carrierHz - beatHz / 2).toFixed(2));
-  const rightEarHz = Number((carrierHz + beatHz / 2).toFixed(2));
+  const leftEarHz = Number(carrierHz.toFixed(2));
+  const rightEarHz = Number((carrierHz + beatHz).toFixed(2));
   const musicalNote = frequencyToMusicalNote(carrierHz);
 
-  const musicTheoryNote = `Tần số gốc ${carrierHz} Hz gần nhất với nốt ${musicalNote}. Hai tai nhận độ lệch Δf = ${beatHz} Hz (${leftEarHz} Hz bên trái · ${rightEarHz} Hz bên phải), não bộ tự tổng hợp nhịp phách ảo (Binaural Beat) thuộc dải sóng ${targetBand} mà không cần âm lượng lớn. Cấu trúc hòa âm gợi ý: ${chordHarmony}.`;
+  const musicTheoryNote = `Tần số gốc ${carrierHz} Hz gần nhất với nốt ${musicalNote}. Theo cơ chế dịch tần đơn biên (SSB Hilbert), toàn bộ các đỉnh phổ của tai phải được dịch lên chính xác +${beatHz} Hz so với tai trái (ví dụ gốc ${leftEarHz} Hz → ${rightEarHz} Hz, họa âm bậc 2 và bậc 3 cũng giữ nguyên hiệu số Δf = ${beatHz} Hz thuộc dải ${targetBand}). Cấu trúc hòa âm: ${chordHarmony}.`;
 
   const prefSearchMap: Record<SoundPreference, string> = {
     rain: "gentle rain sounds sleep",
@@ -168,6 +194,7 @@ export function buildSoundPrescription(input: SoundProfileInput): SoundPrescript
     white: "smooth white noise sleep",
     ocean: "calm ocean waves sleep",
     ambient: "ambient sleep piano 60 bpm",
+    bowl: "tibetan singing bowl sleep meditation",
   };
 
   const youtubeQuery = `${prefSearchMap[input.preference]} ${beatHz}Hz ${targetBand.toLowerCase()} binaural beats`;

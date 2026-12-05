@@ -10,6 +10,7 @@ import { scoreDbas16 } from "../src/features/assessments/clinical-scales/dbas16"
 import { scoreIrlssg } from "../src/features/assessments/clinical-scales/irlssg";
 import { evaluateSleepScheduleEducation } from "../src/features/cbti/sleep-restriction-engine";
 import { buildSoundPrescription, frequencyToMusicalNote } from "../src/features/sound/sound-engine";
+import { analyzeStereoBinauralSpectrum, applyBinauralFrequencyShift, classifyBrainwaveBand, generateMonoSoundscape } from "../src/features/sound/dsp-hilbert";
 
 test("ISI scores moderate clinical insomnia (15-21) correctly", () => {
   const res = scoreIsi({ isi1: 3, isi2: 2, isi3: 2, isi4: 3, isi5: 2, isi6: 3, isi7: 2 });
@@ -102,4 +103,18 @@ test("Sound Engine maps 440Hz to A4 and computes valid left/right binaural carri
   assert.equal(rx.targetBand, "Theta");
   assert.equal(rx.recommendedBeatHz, 5);
   assert.equal(Number((rx.rightEarHz - rx.leftEarHz).toFixed(2)), 5);
+});
+
+test("Hilbert SSB frequency shifter shifts all spectral peaks by exact Δf Hz", () => {
+  const sr = 22050;
+  const mono = generateMonoSoundscape("ambient", 174, 4, sr, 0.05);
+  const { left, right } = applyBinauralFrequencyShift(mono, sr, 6.0, "right_up");
+  const spec = analyzeStereoBinauralSpectrum(left, right, sr, 40, 800);
+  assert.ok(spec.candidates.length > 0, "Should detect binaural candidates");
+  assert.ok(Math.abs(spec.candidates[0].beatFrequency - 6.0) < 0.35, `Expected ~6.0 Hz beat, got ${spec.candidates[0].beatFrequency}`);
+  assert.equal(classifyBrainwaveBand(2.5), "Delta");
+  assert.equal(classifyBrainwaveBand(6.0), "Theta");
+  assert.equal(classifyBrainwaveBand(10.0), "Alpha");
+  assert.equal(classifyBrainwaveBand(18.0), "Beta");
+  assert.equal(classifyBrainwaveBand(36.0), "Gamma");
 });

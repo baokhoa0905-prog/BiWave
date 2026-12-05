@@ -296,3 +296,128 @@ h1,h2,h3,h4,.brand-lockup strong{font-family:var(--font-display),"Plus Jakarta S
   .garden-iframe-wrap{height:65vh;min-height:420px}
   .youtube-embed-wrap{padding-top:56.25%}
 }
+
+
+/* === BiWave V3.3.0: Warm Editorial Human Aesthetic (Fraunces Organic Serif + Be Vietnam Pro) & DSP Sound Verifier === */
+:root{
+  --bg:#f7f4ee;
+  --surface:#fffdf9;
+  --surface-soft:#f3eee6;
+  --ink:#222825;
+  --muted:#676f6a;
+  --line:#e6dfd5;
+  --navy:#232b27;
+  --navy-2:#2f3c36;
+  --blue:#355c50;
+  --blue-light:#ecf3f0;
+  --amber:#b67449;
+  --shadow:0 6px 24px rgba(34, 30, 24, 0.045);
+  --radius:16px;
+}
+
+body{
+  background:var(--bg)!important;
+  color:var(--ink)!important;
+  font-family:var(--font-body),"Be Vietnam Pro",system-ui,-apple-system,sans-serif!important;
+  font-size:14.5px!important;
+  line-height:1.65!important;
+}
+
+h1,h2,h3,.brand-lockup strong,.page-heading h1,.welcome-copy h2,.assessment-intro h2,.lesson-hero h2,.report-cover h2,.article-card h2{
+  font-family:var(--font-display),"Fraunces",Georgia,serif!important;
+  font-variation-settings:"SOFT" 75,"WONK" 1;
+  font-weight:600!important;
+  letter-spacing:-0.015em!important;
+}
+
+.page-heading h1{font-size:clamp(28px,3.1vw,36px)!important;line-height:1.2!important;color:#1f2723!important}
+.card h3,.sci8-heading h3,.bmsep-heading h3{font-size:19px!important;color:#242d28!important}
+.brand-lockup strong{font-size:22px!important;letter-spacing:-0.01em!important}
+.brand-lockup small{font-size:9.5px!important;letter-spacing:0.12em!important;color:#a9b6ae!important}
+
+/* Warm botanical-ink sidebar replacing sterile AI navy */
+.sidebar{background:#232b27!important;color:#dde4df!important;border-right:1px solid rgba(255,255,255,0.06)}
+.brand-mark{background:linear-gradient(145deg,#d8b992,#9c7450)!important;color:#221c16!important;box-shadow:0 6px 18px rgba(156,116,80,0.28)!important}
+.sidebar-label{color:#8e9d95!important;font-size:10px!important}
+.nav-link{color:#bcc7c0!important;font-size:13px!important;font-weight:500!important}
+.nav-link:hover{background:rgba(255,255,255,0.06)!important;color:#fffdf9!important}
+.nav-link.active{background:#32403a!important;color:#fffdf9!important;box-shadow:inset 0 0 0 1px rgba(232,208,175,0.2)!important}
+.nav-indicator{background:#dfb88c!important}
+.privacy-card{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.09)!important;color:#c7d4cc!important}
+.privacy-card strong{color:#f3efe8!important;font-size:11.5px!important}
+.privacy-card p{color:#a8b5ad!important;font-size:11px!important}
+.sidebar-footer{color:#96a59d!important;font-size:10.5px!important}
+
+/* Warm linen topbar & cards */
+.topbar{background:rgba(247,244,238,0.9)!important;border-bottom:1px solid var(--line)!important}
+.breadcrumb{font-size:12.5px!important;color:#747c76!important}
+.breadcrumb strong{color:#26302b!important}
+.topbar-chip{background:#fffdf9!important;border-color:var(--line)!important;font-size:11px!important;color:#55615b!important}
+.avatar{background:#e7dfd2!important;color:#394a42!important;font-family:var(--font-display),Georgia,serif!important;font-size:13px!important}
+
+.card,.metric-card{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+.eyebrow{font-size:11px!important;letter-spacing:0.06em!important;text-transform:none!important;font-weight:600!important;color:#7b6c5a!important}
+
+/* Calm editorial hero banners (no neon AI gradients) */
+.welcome-banner,.assessment-intro,.lesson-hero,.report-cover{
+  background:linear-gradient(122deg,#24302b 0%,#33453d 56%,#4c5a50 100%)!important;
+  box-shadow:0 14px 34px rgba(34,46,41,0.16)!important;
+}
+.welcome-copy h2 em,.assessment-intro h2 em,.report-cover h2 em{font-style:italic!important;color:#e7c89e!important}
+.welcome-copy p,.assessment-intro p,.lesson-hero>p,.report-cover p{font-size:13.5px!important;color:#d9e0db!important;line-height:1.7!important}
+.banner-kicker{color:#d8c4a6!important;font-size:10.5px!important;letter-spacing:0.1em!important}
+.banner-link{color:#f0dec2!important;font-size:12.5px!important}
+
+/* Tactile buttons & inputs */
+.button{font-size:13px!important;font-weight:600!important;padding:10px 16px!important;border-radius:10px!important}
+.button-primary{background:#355c50!important;color:#fffdf9!important;box-shadow:0 4px 12px rgba(53,92,80,0.22)!important}
+.button-primary:hover{background:#29493f!important}
+.button-secondary{background:#fffdf9!important;border-color:#ddd4c7!important;color:#38443e!important}
+.button-secondary:hover{background:#f3ede3!important}
+.field>span{font-size:12.5px!important;color:#45504a!important;font-weight:600!important}
+.field input,.field textarea,.field select{font-size:13.5px!important;border-color:#dfd7cb!important;background:#fffdf9!important;color:#222825!important}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#5f8578!important;box-shadow:0 0 0 3px rgba(53,92,80,0.12)!important}
+.field select{width:100%;padding:10px 11px;border:1px solid #dfd7cb;border-radius:9px;outline:none}
+.check-line{font-size:12.5px!important;color:#4f5953!important}
+.check-line input{accent-color:#355c50}
+.segmented{background:#efeae1!important}
+.segmented button{font-size:12px!important;color:#666d68!important}
+.segmented button.selected{background:#fffdf9!important;color:#28453c!important}
+
+/* Readable assessment & card copy (eliminate microscopic 8-9px text) */
+.metric-label,.quick-list b,.reflection-question b,.instrument-main b,.record-date b,.record-main b,.settings-stat,.app-footer{font-size:12.5px!important}
+.metric-hint,.quick-list small,.reflection-question small,.instrument-main span,.instrument-main small,.record-date small,.record-main small,.formula-list span,.inline-alert,.lesson-section p,.article-body,.article-summary{font-size:12.5px!important;line-height:1.65!important}
+.metric-value{font-family:var(--font-display),"Fraunces",Georgia,serif!important;font-size:26px!important;color:#24302b!important}
+.sci8-option{border-color:#e2dad0!important;background:#fffdf9!important;color:#434c47!important}
+.sci8-option:hover{border-color:#98b2a6!important;background:#f4f8f6!important}
+.sci8-option.selected{border-color:#355c50!important;background:#ecf3f0!important;box-shadow:inset 0 0 0 1px #355c50!important}
+.sci8-option.selected span{color:#204036!important}
+.hotspot-chip{border-color:#dfd7cb!important;background:#fffdf9!important;color:#444d48!important;font-size:12.5px!important}
+.hotspot-chip.selected{border-color:#355c50!important;background:#ecf3f0!important;color:#224238!important}
+.inline-alert.info{background:#f2f6f4!important;border-color:#d6e3dd!important;color:#355248!important}
+
+/* Sound Studio V3.3.0: Upload, Spectrum Verifier & Brainwave Table */
+.sound-metrics-strip{background:#f4f0e8!important;border-color:#e4dbcd!important}
+.sound-metrics-strip small{color:#6f665a!important;font-size:11.5px!important}
+.sound-metrics-strip strong{color:#23352f!important;font-size:14.5px!important}
+.sound-sliders input[type="range"]{accent-color:#355c50!important}
+.upload-audio-box{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;border:1px dashed #cfc5b6;background:#faf6ef}
+.upload-audio-box small{color:#6b645a;font-size:12px;line-height:1.5}
+.uploaded-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:#ecf3f0;border:1px solid #bfd5cb;color:#234439;font-size:12px;font-weight:600}
+.uploaded-pill button{border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:2px}
+.spectrum-verifier-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.spectrum-chart-box{display:flex;flex-direction:column;gap:8px}
+.spectrum-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#555d58}
+.spectrum-legend span{display:inline-flex;align-items:center;gap:6px}
+.spectrum-legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.spectrum-svg{width:100%;height:auto;display:block}
+.brainwave-table-wrap{overflow-x:auto;border:1px solid #e6dfd5;border-radius:11px;background:#fffdf9}
+.brainwave-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.brainwave-table th,.brainwave-table td{padding:9px 11px;text-align:left;border-bottom:1px solid #efe9df}
+.brainwave-table th{background:#f5f0e7;color:#4f4940;font-weight:600;font-size:11.5px}
+.brainwave-table tr:last-child td{border-bottom:0}
+.brainwave-table tr.active-band td{background:#edf4f1;color:#1f3f35;font-weight:600}
+
+@media (max-width:960px){
+  .spectrum-verifier-grid{grid-template-columns:1fr}
+}

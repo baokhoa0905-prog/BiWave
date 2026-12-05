@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShell, Card, PageHeading } from "./AppShell";
+import { AcousticSpectrumStudio } from "./AcousticSpectrumStudio";
 import {
   BRAINWAVE_BAND_TABLE,
   buildSoundPrescription,
@@ -27,13 +28,13 @@ import {
   type SoundProfileInput,
 } from "@/features/sound/sound-engine";
 import {
-  analyzeStereoBinauralSpectrum,
+  computeFullAcousticAnalysis,
   applyBinauralFrequencyShift,
   binauralAnalysisToCsv,
   classifyBrainwaveBand,
   encodeStereoPcmWav,
   generateMonoSoundscape,
-  type BinauralSpectrumAnalysis,
+  type FullAcousticAnalysis,
 } from "@/features/sound/dsp-hilbert";
 
 const GOAL_OPTIONS: { id: SoundGoal; label: string; detail: string }[] = [
@@ -57,28 +58,6 @@ const PREF_OPTIONS: { id: SoundPreference; label: string }[] = [
 
 type DspMechanism = "ssb_hilbert" | "classic_carrier";
 type ShiftLayout = "right_up" | "symmetric";
-
-function buildSvgPath(
-  freqs: number[],
-  dbs: number[],
-  width: number,
-  height: number,
-  minF: number,
-  maxF: number,
-  minDb: number,
-  maxDb: number
-): string {
-  if (freqs.length === 0) return "";
-  const step = Math.max(1, Math.floor(freqs.length / 260));
-  const parts: string[] = [];
-  for (let i = 0; i < freqs.length; i += step) {
-    const x = ((freqs[i] - minF) / (maxF - minF)) * width;
-    const clampedDb = Math.max(minDb, Math.min(maxDb, dbs[i]));
-    const y = height - ((clampedDb - minDb) / (maxDb - minDb)) * height;
-    parts.push(`${parts.length === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-  }
-  return parts.join(" ");
-}
 
 export function SoundStudioApp() {
   const [profile, setProfile] = useState<SoundProfileInput>({
@@ -106,7 +85,7 @@ export function SoundStudioApp() {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [analysis, setAnalysis] = useState<BinauralSpectrumAnalysis | null>(null);
+  const [analysis, setAnalysis] = useState<FullAcousticAnalysis | null>(null);
   const [activeYoutubeId, setActiveYoutubeId] = useState<string>(prescription.curatedTracks[0]?.youtubeId ?? "");
   const [statusMsg, setStatusMsg] = useState("");
 
@@ -210,7 +189,7 @@ export function SoundStudioApp() {
         const rendered = synthesizeStereoTrack(16);
         lastRenderedRef.current = rendered;
 
-        const spec = analyzeStereoBinauralSpectrum(rendered.left, rendered.right, rendered.sampleRate, 40, 1000);
+        const spec = computeFullAcousticAnalysis(rendered.left, rendered.right, rendered.sampleRate);
         setAnalysis(spec);
 
         const AudioCtx =
@@ -237,7 +216,7 @@ export function SoundStudioApp() {
         gainNodeRef.current = gain;
         setIsPlaying(true);
 
-        const topHit = spec.candidates[0];
+        const topHit = spec.welch.candidates[0];
         setStatusMsg(
           topHit
             ? `Đang phát Stereo (${mechanism === "ssb_hilbert" ? "SSB Hilbert Shift" : "Classic Carrier"}). Kiểm định phổ trực tiếp: Δf = ${topHit.beatFrequency} Hz (${topHit.band} · L ${topHit.leftFrequency} Hz / R ${topHit.rightFrequency} Hz).`
@@ -258,7 +237,7 @@ export function SoundStudioApp() {
       try {
         const rendered = synthesizeStereoTrack(24);
         lastRenderedRef.current = rendered;
-        const spec = analyzeStereoBinauralSpectrum(rendered.left, rendered.right, rendered.sampleRate, 40, 1000);
+        const spec = computeFullAcousticAnalysis(rendered.left, rendered.right, rendered.sampleRate);
         setAnalysis(spec);
 
         const wavBlob = encodeStereoPcmWav(rendered.left, rendered.right, rendered.sampleRate);
@@ -279,8 +258,8 @@ export function SoundStudioApp() {
   }
 
   function handleDownloadCsv() {
-    if (!analysis || analysis.candidates.length === 0) return;
-    const csv = binauralAnalysisToCsv(analysis.candidates);
+    if (!analysis || analysis.welch.candidates.length === 0) return;
+    const csv = binauralAnalysisToCsv(analysis.welch.candidates);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -705,96 +684,24 @@ export function SoundStudioApp() {
         </div>
       </div>
 
-      {/* LIVE WELCH PSD SPECTRUM & BINAURAL VERIFICATION (MIRRORS GOOGLE COLAB CELLS 4-9) */}
+      {/* 4-TAB ACOUSTIC ANALYSIS STUDIO (WELCH PSD, BASS/MID/TREBLE, F0/HARMONICS, STFT SPECTROGRAM) */}
       <Card style={{ marginTop: 18 }}>
         <div className="card-heading">
           <div>
-            <div className="eyebrow">Kiểm định phổ Stereo trực tiếp (Welch PSD · Tương đương Google Colab)</div>
-            <h3>Phân tích đỉnh phổ Tai trái vs. Tai phải</h3>
+            <div className="eyebrow">Phòng Phân tích Phổ Âm thanh Chuyên sâu</div>
+            <h3>Welch PSD · Bass/Mid/Treble (dB) · F0/Hài âm · Spectrogram</h3>
             <p>
-              Nhấn &ldquo;Nghe &amp; Kiểm định phổ ngay&rdquo; hoặc &ldquo;Tải file Stereo (.WAV)&rdquo; để kiểm tra ngay các cặp đỉnh tần số giữa 2 tai và xuất bảng CSV giống Google Colab.
+              Nhấn &ldquo;Nghe &amp; Kiểm định phổ ngay&rdquo; hoặc &ldquo;Tải file Stereo (.WAV)&rdquo; để chạy phân tích đa chiều ngay trên trình duyệt.
             </p>
           </div>
-          <div className="bmsep-actions">
-            {analysis && analysis.candidates.length > 0 && (
-              <button type="button" className="button button-secondary" onClick={handleDownloadCsv}>
-                <Download size={14} /> Xuất CSV kiểm định
-              </button>
-            )}
-            <Activity size={20} />
-          </div>
+          <Activity size={20} />
         </div>
 
         {analysis ? (
-          <div className="spectrum-verifier-grid">
-            <div className="spectrum-chart-box">
-              <div className="spectrum-legend">
-                <span><i style={{ background: "#355C50" }} /> Kênh Trái (Left Channel)</span>
-                <span><i style={{ background: "#B67449" }} /> Kênh Phải (Right Channel · +{beatHz} Hz)</span>
-              </div>
-              <svg viewBox="0 0 640 210" className="spectrum-svg" role="img" aria-label="Biểu đồ phổ tần số Stereo Left và Right">
-                <rect x="0" y="0" width="640" height="210" rx="10" fill="#FAF7F2" stroke="#E6DFD5" />
-                {[0.25, 0.5, 0.75].map((r) => (
-                  <line key={r} x1="0" y1={r * 190} x2="640" y2={r * 190} stroke="#ECE5DA" strokeDasharray="4 4" />
-                ))}
-                <path
-                  d={buildSvgPath(analysis.frequencies, analysis.leftDb, 640, 190, 40, 1000, -90, 5)}
-                  fill="none"
-                  stroke="#355C50"
-                  strokeWidth="2"
-                  opacity="0.9"
-                />
-                <path
-                  d={buildSvgPath(analysis.frequencies, analysis.rightDb, 640, 190, 40, 1000, -90, 5)}
-                  fill="none"
-                  stroke="#B67449"
-                  strokeWidth="1.8"
-                  strokeDasharray="4 2"
-                  opacity="0.92"
-                />
-                <text x="10" y="205" fontSize="11" fill="#6E6A63">40 Hz</text>
-                <text x="205" y="205" fontSize="11" fill="#6E6A63">350 Hz</text>
-                <text x="415" y="205" fontSize="11" fill="#6E6A63">680 Hz</text>
-                <text x="588" y="205" fontSize="11" fill="#6E6A63">1000 Hz</text>
-              </svg>
-            </div>
-
-            <div className="brainwave-table-wrap">
-              <table className="brainwave-table">
-                <thead>
-                  <tr>
-                    <th>Left (Hz)</th>
-                    <th>Right (Hz)</th>
-                    <th>Beat Δf (Hz)</th>
-                    <th>Left (dB)</th>
-                    <th>Right (dB)</th>
-                    <th>Brainwave</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {analysis.candidates.length === 0 ? (
-                    <tr>
-                      <td colSpan={6}>Chưa phát hiện cặp đỉnh nào nằm trong khoảng 0.5–40 Hz.</td>
-                    </tr>
-                  ) : (
-                    analysis.candidates.slice(0, 6).map((c, idx) => (
-                      <tr key={`${c.leftFrequency}-${c.rightFrequency}-${idx}`} className={idx === 0 ? "active-band" : ""}>
-                        <td>{c.leftFrequency.toFixed(2)}</td>
-                        <td>{c.rightFrequency.toFixed(2)}</td>
-                        <td><strong>{c.beatFrequency.toFixed(2)} Hz</strong></td>
-                        <td>{c.leftPowerDb.toFixed(1)}</td>
-                        <td>{c.rightPowerDb.toFixed(1)}</td>
-                        <td>{c.band}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <AcousticSpectrumStudio analysis={analysis} beatHz={beatHz} onDownloadCsv={handleDownloadCsv} />
         ) : (
           <div className="inline-alert info">
-            <Info size={15} /> Nhấn &ldquo;Nghe &amp; Kiểm định phổ ngay&rdquo; để xem biểu đồ mật độ phổ công suất (dB/Hz) của 2 tai và kiểm chứng từng đỉnh tần số cách nhau đúng Δf = {beatHz} Hz.
+            <Info size={15} /> Nhấn &ldquo;Nghe &amp; Kiểm định phổ ngay&rdquo; để mở 4 góc phân tích phổ: Welch PSD, phân bổ dải tần Bass/Mid/Treble (dB), tần số cơ bản F0/Hài âm và bản đồ nhiệt Spectrogram.
           </div>
         )}
       </Card>

@@ -4203,5 +4203,87 @@
 
     })();
   </script>
+
+<!-- biwave-garden-ux-v34: Non-overlapping optional ? toggle & clean open 3D viewport -->
+<style id="biwave-garden-ux-v34">
+  #nav-hint-banner { display: none !important; }
+  #station-panel-wrapper {
+    top: 112px !important;
+    bottom: 92px !important;
+    right: 16px !important;
+    width: min(340px, 90vw) !important;
+    z-index: 36 !important;
+  }
+  #station-panel-wrapper.bw-collapsed {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(10px) scale(0.97);
+  }
+  #bw-garden-help-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 92px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(45, 71, 57, 0.22);
+    background: rgba(255, 253, 246, 0.94);
+    color: #233329;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(24, 34, 28, 0.14);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform .15s ease, background .15s ease;
+  }
+  #bw-garden-help-fab:hover { transform: translateY(-1px); background: #ffffff; }
+  #bw-garden-help-fab .q-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #2d4739; color: #fffdf6;
+    display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+</style>
+<button id="bw-garden-help-fab" type="button" aria-label="Mở bảng thông tin trạm" title="Bật/tắt bảng tương tác của trạm hiện tại">
+  <span class="q-dot">?</span>
+  <span id="bw-fab-label">Mở trạm</span>
+</button>
+<script>
+  (function () {
+    function initCleanGardenDrawer() {
+      var wrap = document.getElementById('station-panel-wrapper');
+      var fab = document.getElementById('bw-garden-help-fab');
+      var fabLabel = document.getElementById('bw-fab-label');
+      var minBtn = document.getElementById('btn-minimize-panel');
+      if (!wrap || !fab) return;
+      // Start collapsed so 3D garden is 100% open & unobstructed
+      wrap.classList.add('bw-collapsed');
+      function syncLabel() {
+        var closed = wrap.classList.contains('bw-collapsed');
+        if (fabLabel) fabLabel.textContent = closed ? 'Mở trạm' : 'Ẩn bảng';
+      }
+      fab.addEventListener('click', function () {
+        wrap.classList.toggle('bw-collapsed');
+        syncLabel();
+      });
+      if (minBtn) {
+        minBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          wrap.classList.add('bw-collapsed');
+          syncLabel();
+        });
+      }
+      syncLabel();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCleanGardenDrawer);
+    } else {
+      initCleanGardenDrawer();
+    }
+  })();
+</script>
+
 </body>
 </html>

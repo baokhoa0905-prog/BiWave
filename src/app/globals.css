@@ -421,3 +421,83 @@ h1,h2,h3,.brand-lockup strong,.page-heading h1,.welcome-copy h2,.assessment-intr
 @media (max-width:960px){
   .spectrum-verifier-grid{grid-template-columns:1fr}
 }
+
+
+/* === BiWave V3.4.0: Optional ? Help Buttons, Interactive 3D Neuro Embeds, CBT Lab & 4-Tab Acoustic Studio === */
+.q-help-btn{
+  width:32px;height:32px;border-radius:50%;border:1px solid #d9d0c3;background:#fffdf9;
+  color:#4c5750;display:inline-grid;place-items:center;transition:.15s;flex:none;
+}
+.q-help-btn:hover,.q-help-btn.active{background:#ecf3f0;border-color:#355c50;color:#204036}
+
+.neuro-embed-frame{
+  border-radius:14px;overflow:hidden;border:1px solid #dfd7cb;background:#070b14;
+  height:520px;min-height:420px;margin-top:8px;
+}
+.neuro-embed-frame iframe{width:100%;height:100%;border:0;display:block}
+.interactive-mini-box{padding:14px;border-radius:12px;background:#f5f1ea;border:1px solid #e6dfd5}
+
+.collapsible-list{display:flex;flex-direction:column;gap:8px}
+.collapsible-item{border:1px solid #e7dfd4;border-radius:12px;background:#fffdf9;overflow:hidden}
+.collapsible-trigger{
+  width:100%;display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:10px;
+  padding:12px 14px;border:0;background:transparent;text-align:left;color:#242e29;font-size:13.5px;
+}
+.collapsible-trigger:hover{background:#f7f3ec}
+.collapsible-body{padding:0 16px 14px 54px;color:#555e58;font-size:13.5px;line-height:1.7}
+.collapsible-body p{margin:0}
+
+/* CBT Cognitive Reframing Lab */
+.cbt-lab-shell{margin-top:10px}
+.cbt-step-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.cbt-step-pills button{
+  border:1px solid #dfd7cb;background:#fffdf9;color:#535d57;border-radius:999px;
+  padding:6px 12px;font-size:12px;font-weight:600;
+}
+.cbt-step-pills button.active{background:#355c50;border-color:#355c50;color:#fffdf9}
+.cbt-step-pills button:disabled{opacity:.45;cursor:not-allowed}
+.cbt-done-badge{margin-left:auto;font-size:12px;font-weight:600;color:#355c50;background:#ecf3f0;padding:5px 10px;border-radius:999px}
+.cbt-lead{margin:0 0 10px;color:#4f5852;font-size:13.5px}
+.cbt-thought-list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding-right:4px}
+.cbt-thought-row{padding:12px 14px;border:1px solid #e5ddd1;border-radius:12px;background:#faf7f1}
+.cbt-thought-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#355c50}
+.cbt-distortion-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#efe7dc;color:#6c543c;font-size:11px;font-weight:600}
+.cbt-thought-quote{margin:6px 0 8px;font-size:13.5px;color:#222825;font-weight:500;line-height:1.55}
+.cbt-thought-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cbt-thought-controls input[type="range"]{flex:1;min-width:140px;accent-color:#355c50}
+.cbt-active-box{padding:12px 14px;border-radius:12px;background:#f5efe5;border:1px solid #e3d7c5;margin-bottom:10px}
+.cbt-socratic-card{padding:12px 14px;border-radius:12px;background:#fffdf9;border:1px solid #e6dfd5}
+.cbt-socratic-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cbt-socratic-q{margin:8px 0 0;font-size:14px;color:#22332c;font-weight:500}
+
+.neutrality-meter{margin-top:12px;padding:13px 15px;border-radius:12px;border:1px solid #dfd7cb;background:#faf7f1}
+.neutrality-meter.verdict-escaped{background:#edf6f1;border-color:#b8dac9}
+.neutrality-meter.verdict-improving{background:#fbf6ec;border-color:#e8d3ad}
+.neutrality-meter.verdict-still_trapped{background:#fdf2ef;border-color:#ecc6bc}
+.neutrality-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.neutrality-badge{font-size:12px;font-weight:700}
+.neutrality-bar{height:8px;border-radius:999px;background:rgba(0,0,0,0.08);overflow:hidden;margin:8px 0}
+.neutrality-fill{height:100%;background:#355c50;border-radius:999px;transition:width .25s ease}
+.neutrality-meter.verdict-still_trapped .neutrality-fill{background:#b85a47}
+.neutrality-meter.verdict-improving .neutrality-fill{background:#c28738}
+.neutrality-meter p{margin:4px 0 6px;font-size:13px}
+.neutrality-meter small{display:block;font-size:12px;color:#555d58;margin-top:3px}
+
+/* 4-Tab Acoustic Studio */
+.acoustic-studio-wrap{margin-top:8px}
+.acoustic-tabs-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.acoustic-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.band-bars-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.band-bar-card{padding:11px 13px;border-radius:11px;border:1px solid #e6dfd5;background:#faf7f2}
+.band-bar-head,.band-bar-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
+.band-bar-head span{color:#776f64;font-size:11.5px}
+.band-track{height:9px;border-radius:999px;background:#eae3d7;overflow:hidden;margin:7px 0}
+.band-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#355c50,#b67449)}
+.spectrogram-canvas-wrap{border-radius:12px;overflow:hidden;border:1px solid #dfd7cb;background:#141218}
+.spectrogram-canvas{width:100%;height:auto;display:block}
+.spectrogram-axes{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#faf7f2;font-size:12px;color:#5d574e;border-top:1px solid #e6dfd5}
+
+@media (max-width:780px){
+  .band-bars-grid{grid-template-columns:1fr}
+  .neuro-embed-frame{height:400px}
+}

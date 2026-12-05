@@ -10,7 +10,8 @@ import { scoreDbas16 } from "../src/features/assessments/clinical-scales/dbas16"
 import { scoreIrlssg } from "../src/features/assessments/clinical-scales/irlssg";
 import { evaluateSleepScheduleEducation } from "../src/features/cbti/sleep-restriction-engine";
 import { buildSoundPrescription, frequencyToMusicalNote } from "../src/features/sound/sound-engine";
-import { analyzeStereoBinauralSpectrum, applyBinauralFrequencyShift, classifyBrainwaveBand, generateMonoSoundscape } from "../src/features/sound/dsp-hilbert";
+import { analyzeStereoBinauralSpectrum, applyBinauralFrequencyShift, classifyBrainwaveBand, computeFullAcousticAnalysis, generateMonoSoundscape } from "../src/features/sound/dsp-hilbert";
+import { scoreNeutralReframe, selectMatchedNegativeThoughts } from "../src/features/cbti/cognitive-reframing";
 
 test("ISI scores moderate clinical insomnia (15-21) correctly", () => {
   const res = scoreIsi({ isi1: 3, isi2: 2, isi3: 2, isi4: 3, isi5: 2, isi6: 3, isi7: 2 });
@@ -117,4 +118,26 @@ test("Hilbert SSB frequency shifter shifts all spectral peaks by exact Δf Hz", 
   assert.equal(classifyBrainwaveBand(10.0), "Alpha");
   assert.equal(classifyBrainwaveBand(18.0), "Beta");
   assert.equal(classifyBrainwaveBand(36.0), "Gamma");
+});
+
+test("CBT Neutrality Scorer rewards balanced phrasing and flags catastrophic traps", () => {
+  const matched = selectMatchedNegativeThoughts(["clock_pressure", "racing_mind"]);
+  assert.ok(matched.length >= 6);
+  const trapped = scoreNeutralReframe("Ngày mai tôi chắc chắn thất bại và sức khỏe sẽ sụp đổ hoàn toàn!");
+  assert.equal(trapped.verdict, "still_trapped");
+  assert.ok(trapped.score < 50);
+
+  const balanced = scoreNeutralReframe("Đêm nay tôi có thể ngủ ít hơn một chút nhưng ngày mai vẫn xoay xở được và nghỉ ngơi bù tự nhiên.");
+  assert.equal(balanced.verdict, "escaped");
+  assert.ok(balanced.score >= 75);
+});
+
+test("Full Acoustic Analysis computes Bass/Mid/Treble bands, F0/Harmonics, and STFT Spectrogram", () => {
+  const sr = 22050;
+  const mono = generateMonoSoundscape("ambient", 174, 3, sr, 0.08);
+  const { left, right } = applyBinauralFrequencyShift(mono, sr, 5.0, "right_up");
+  const full = computeFullAcousticAnalysis(left, right, sr);
+  assert.equal(full.bands.length, 6);
+  assert.equal(full.harmonicsReport.harmonics.length, 5);
+  assert.ok(full.spectrogram.leftDbFrames.length > 0);
 });

@@ -1,0 +1,3615 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvard NeuroSleep 3D Studio — Đa Ký Giấc Ngủ (PSG), Giải Phẫu Não 3D, Chu Trình C/S, Hệ Glymphatic &amp; fMRI/PET</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .hms-panel {
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+    }
+    .hms-header {
+      background: linear-gradient(180deg, #1e1b4b 0%, #090d16 100%);
+      border-bottom: 1px solid #312e81;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #818cf8;
+      box-shadow: 0 0 16px rgba(79, 70, 229, 0.5);
+    }
+    .subtab-active {
+      background: #312e81;
+      color: #c7d2fe;
+      border-color: #6366f1;
+    }
+    #viewport-container {
+      position: relative;
+      width: 100%;
+      height: 530px;
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #060911 100%);
+      overflow: hidden;
+      border-radius: 0.75rem;
+      border: 1px solid #334155;
+    }
+    @media (min-width: 1024px) {
+      #viewport-container {
+        height: 600px;
+      }
+    }
+    .node-tooltip {
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#060911] text-slate-100">
+
+  <!-- TOP HARVARD MEDICAL SCHOOL NEURO-SLEEP STUDIO HEADER -->
+  <header class="hms-header sticky top-0 z-30 px-3 py-2.5 shadow-xl">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Title & Institutional Standard Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/30 font-mono-code font-bold text-white text-xs">
+          HMS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Harvard NeuroSleep 3D Studio: Thần Kinh Học &amp; Y Học Giấc Ngủ</h1>
+            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 rounded-full">AASM PSG • Kandel • Borbély C/S • Glymphatic AQP4 • ASL-fMRI</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Đa ký Giấc ngủ Lâm sàng (EEG/EOG/EMG/ECG/EDA) • Giải phẫu Não 3D Tách Lớp • Tương tác Adenosine–AQP4 &amp; Tưới máu não CBF</p>
+        </div>
+      </div>
+
+      <!-- 4 Multi-Scale Mode Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Chế độ mô phỏng thần kinh">
+        <button id="tab-psg" onclick="switchNeuroMode('psg')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>🩺</span> <span>1. Đa Ký Giấc Ngủ 3D (PSG Lab)</span>
+        </button>
+        <button id="tab-brain" onclick="switchNeuroMode('brain')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5 tab-active">
+          <span>🧠</span> <span>2. Giải Phẫu Não 3D &amp; Chu Trình C/S</span>
+        </button>
+        <button id="tab-glymph" onclick="switchNeuroMode('glymph')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>💧</span> <span>3. Hệ Glymphatic (AQP4) &amp; Adenosine</span>
+        </button>
+        <button id="tab-fmri" onclick="switchNeuroMode('fmri')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>🧲</span> <span>4. Chẩn Đoán fMRI / PET Tưới Máu Não</span>
+        </button>
+      </nav>
+
+      <!-- Reference Atlas & Case Exam Buttons -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-open-atlas" onclick="toggleModal('modal-atlas', true)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-950/90 hover:bg-indigo-900 text-indigo-200 border border-indigo-700/60 transition flex items-center gap-1">
+          <span>🗺️</span> <span class="hidden xl:inline">5 Sơ Đồ Chuẩn &amp; Atlas</span>
+        </button>
+        <button id="btn-open-cases" onclick="toggleModal('modal-cases', true)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-950/90 hover:bg-emerald-900 text-emerald-200 border border-emerald-700/60 transition flex items-center gap-1">
+          <span>🎓</span> <span class="hidden xl:inline">Ca Lâm Sàng HMS / USMLE</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL SLEEP STAGE SELECTOR BAR (Synchronizes all 4 3D Modes & All Physiological Monitors!) -->
+  <div class="bg-slate-900/95 border-b border-slate-800 px-3 py-2">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-mono-code uppercase tracking-wider text-indigo-300 font-semibold mr-1">Giai Đoạn Thức – Ngủ (AASM):</span>
+        <button id="stage-btn-W" onclick="setSleepStage('W')" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-600 text-white shadow">☀️ Wake (Thức: Beta/Alpha)</button>
+        <button id="stage-btn-N1" onclick="setSleepStage('N1')" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">🌙 N1 (Ru ngủ: Theta 4–7 Hz)</button>
+        <button id="stage-btn-N2" onclick="setSleepStage('N2')" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">🌀 N2 (Thoi ngủ Spindles &amp; K-Complex)</button>
+        <button id="stage-btn-N3" onclick="setSleepStage('N3')" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">🌊 N3 (Ngủ sâu SWS: Delta &amp; Glymphatic)</button>
+        <button id="stage-btn-REM" onclick="setSleepStage('REM')" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">👁️ REM (Mơ, Mắt nhanh &amp; Liệt cơ)</button>
+      </div>
+
+      <!-- Quick Vitals Telemetry Strip -->
+      <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-code">
+        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">EEG: <strong id="top-eeg-band">Alpha 10 Hz / Beta 22 Hz</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-emerald-300">HR: <strong id="top-hr-val">72 bpm</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-amber-300">EDA/GSR: <strong id="top-eda-val">8.4 µS</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-rose-300">CBF: <strong id="top-cbf-val">48.2 mL/100g/min</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+    <!-- LEFT / CENTER: 3D INTERACTIVE VIEWPORT & LIVE PSG / C-S / CBF MONITORS (8 COLUMNS) -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      <div id="viewport-container" class="shadow-2xl">
+        <canvas id="three-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- TOP-LEFT VIEWPORT OVERLAY: Rendering Style & Camera Controls -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="hms-panel px-2.5 py-1.5 rounded-lg flex flex-wrap items-center gap-1.5 pointer-events-auto shadow-lg">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400 mr-1">Hiển thị 3D:</span>
+            <button id="render-pbr" onclick="setRenderStyle('pbr')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-600 text-white">Giải Phẫu PBR</button>
+            <button id="render-lobe" onclick="setRenderStyle('lobe')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-pink-300 hover:bg-slate-700">Phân Thùy Màu</button>
+            <button id="render-clay" onclick="setRenderStyle('clay')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-amber-300 hover:bg-slate-700">Điêu Khắc Ecorché</button>
+            <button id="render-quad" onclick="setRenderStyle('quad')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-emerald-300 hover:bg-slate-700">Quad-Topo (Blender)</button>
+            <button id="render-xray" onclick="setRenderStyle('xray')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">X-Ray Xuyên Thấu</button>
+            <button id="render-wire" onclick="setRenderStyle('wire')" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Lưới Đa Giác (Mesh)</button>
+            <button id="btn-toggle-labels" onclick="toggle3DLabels()" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-cyan-300 border border-cyan-500/30">🏷️ Nhãn 3D: BẬT</button>
+          </div>
+
+          <div class="hms-panel px-2.5 py-1.5 rounded-lg flex flex-wrap items-center gap-1.5 pointer-events-auto shadow-lg">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-slate-400 mr-1">Góc Nhìn:</span>
+            <button id="cam-iso" onclick="setCameraView('iso')" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200">Phối Cảnh</button>
+            <button id="cam-sagittal" onclick="setCameraView('lateral')" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200">Mặt Bên (Sagittal)</button>
+            <button id="cam-superior" onclick="setCameraView('top')" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200">Đỉnh Đầu (10–20)</button>
+            <button id="cam-zoom" onclick="setCameraView('zoom')" class="px-2 py-0.5 rounded text-[11px] bg-amber-600/80 hover:bg-amber-500 text-white font-medium">🔍 Cận Cảnh Nhân Sâu</button>
+            <button id="btn-orbit-auto" onclick="toggleAutoOrbit()" class="px-2 py-0.5 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-indigo-300">⟳ Tự Xoay: TẮT</button>
+          </div>
+        </div>
+
+        <!-- TOP-LEFT HUD TELEMETRY CARD -->
+        <div class="absolute top-14 left-3 pointer-events-none">
+          <div class="hms-panel px-3 py-2 rounded-lg border-l-4 border-l-indigo-400 shadow-lg max-w-xs">
+            <div class="flex items-center justify-between gap-3">
+              <span id="hud-mode-title" class="text-[10px] font-mono-code uppercase tracking-wider text-indigo-300 font-bold">CHẾ ĐỘ 2: GIẢI PHẪU NÃO 3D CHÂN THỰC</span>
+              <span id="hud-stage-pill" class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-amber-500/20 text-amber-300">WAKE (Thức)</span>
+            </div>
+            <div id="hud-main-metric" class="text-sm font-mono-code font-bold text-white mt-1">
+              Vỏ não Gyri/Sulci • Thể chai • Đồi thị • Tiểu não
+            </div>
+            <div id="hud-sub-metric" class="text-[11px] font-mono-code text-emerald-300 mt-0.5">
+              Khoảng kẽ Glymphatic: 14% | Tưới máu PFC: 49.5 mL
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT BLENDER / ZBRUSH ANATOMY DISSECTION & TOPOLOGY HUD -->
+        <div class="absolute top-14 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
+          <div class="hms-panel px-2.5 py-1.5 rounded-lg border border-slate-700/80 shadow-lg text-[10px] font-mono-code text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="hud-topo-stats">Blender Sculpt Mesh • Verts: 54,820 | Tris: 108,400 | Wet Pia PBR</span>
+          </div>
+          <div class="hms-panel px-2 py-1.5 rounded-lg border border-indigo-500/40 shadow-lg flex flex-wrap items-center gap-1 pointer-events-auto">
+            <button id="btn-cut-sagittal" onclick="setBrainDissectionMode('sagittal')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-600 text-white shadow">🔪 Thiết Đồ Sagittal (Mở Bán Cầu)</button>
+            <button id="btn-cut-full" onclick="setBrainDissectionMode('full')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">🧠 Não Nguyên Khối 3D</button>
+            <button id="btn-cut-ecorche" onclick="setBrainDissectionMode('ecorche')" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">🗿 Đầu Cơ Ecorché + Não</button>
+            <button id="btn-cut-vascular" onclick="toggleCerebralVessels()" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-cyan-300 border border-cyan-500/40">🩸 Mạch Máu Não: BẬT</button>
+          </div>
+        </div>
+
+        <!-- 3D RAYCASTER INSPECTOR TOOLTIP -->
+        <div id="node-tooltip" class="node-tooltip opacity-0 absolute bottom-16 left-3 hms-panel p-3 rounded-lg border border-indigo-500/60 shadow-2xl max-w-md z-20">
+          <div class="flex items-center justify-between gap-2">
+            <span id="nt-title" class="text-xs font-bold text-indigo-300">Cấu trúc Thần kinh / Cảm biến PSG</span>
+            <span id="nt-badge" class="px-1.5 py-0.5 text-[10px] font-mono-code bg-indigo-950 text-indigo-200 rounded border border-indigo-700/50">3D Mesh</span>
+          </div>
+          <p id="nt-desc" class="text-[11px] text-slate-300 mt-1 leading-relaxed">Nhấp vào bất kỳ điện cực PSG (EEG, EOG, EMG, ECG, EDA), thùy não, nhân dưới vỏ, kênh AQP4 hoặc lát cắt fMRI để xem cơ chế sinh lý thần kinh chi tiết.</p>
+          <div id="nt-meta" class="mt-1.5 pt-1.5 border-t border-slate-700/80 text-[10px] font-mono-code text-amber-300"></div>
+        </div>
+
+        <!-- BOTTOM VIEWPORT BAR: Exploded Brain Slider / Time-of-Day Scrubber -->
+        <div class="absolute bottom-3 left-3 right-3 hms-panel px-3 py-2 rounded-lg flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-play-neuro" onclick="toggleSimulationPlay()" class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 shadow">
+              <span id="play-icon">▶</span> <span id="play-text">Chạy Mô Phỏng</span>
+            </button>
+            <button id="btn-reset-neuro" onclick="resetNeuroSimulation()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs">↺ Đặt lại</button>
+          </div>
+
+          <!-- Dynamic Context Slider: Exploded Brain Dissection (Image 4) or 24h Circadian Scrubber -->
+          <div class="flex-1 min-w-[200px] flex items-center gap-2">
+            <span id="main-slider-label" class="text-[11px] font-mono-code text-cyan-300 whitespace-nowrap">🔍 Tách Lớp Giải Phẫu Não 3D (Exploded View):</span>
+            <input id="main-context-slider" type="range" min="0" max="100" value="0" oninput="onMainSliderChange(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+            <span id="main-slider-val" class="text-[11px] font-mono-code text-white w-10 text-right">0%</span>
+          </div>
+
+          <div class="text-[11px] text-slate-400 hidden xl:block">
+            💡 <span class="text-slate-200">Click vật thể 3D:</span> Xem giải phẫu &amp; sinh lý • <span class="text-slate-200">Kéo chuột:</span> Xoay 360°
+          </div>
+        </div>
+      </div>
+
+      <!-- LOWER REAL-TIME BIOMEDICAL MONITORS (3 SYNCHRONIZED HIGH-RES CANVASES) -->
+      <div class="hms-panel rounded-xl p-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Monitor 1: Multi-Channel Polysomnography (EEG, EOG, EMG, ECG, EDA/GSR, Airflow) -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-1">📈 Đa Ký Giấc Ngủ Thời Gian Thực (6-Ch PSG)</span>
+            <span id="psg-epoch-badge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">Epoch 30s</span>
+          </div>
+          <div class="relative h-44 w-full">
+            <canvas id="canvas-psg-waves" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-1 flex flex-wrap justify-between text-[10px] font-mono-code text-slate-400">
+            <span class="text-cyan-400">EEG (C3/F4)</span>
+            <span class="text-amber-400">EOG (Mắt)</span>
+            <span class="text-rose-400">EMG (Cằm)</span>
+            <span class="text-emerald-400">ECG</span>
+            <span class="text-purple-400">EDA (µS)</span>
+          </div>
+        </div>
+
+        <!-- Monitor 2: Borbély Two-Process Model (Process S Adenosine vs Process C SCN) & Hypnogram -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-amber-300 flex items-center gap-1">⏳ Chu Trình C/S (Borbély) &amp; Hypnogram 8h</span>
+            <button id="btn-toggle-cs-hypno" onclick="toggleMiddleChartMode()" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white">Đổi: Hypnogram ⇄ C/S</button>
+          </div>
+          <div class="relative h-44 w-full">
+            <canvas id="canvas-cs-hypno" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-1 flex justify-between text-[10px] font-mono-code text-slate-400">
+            <span class="text-rose-400">■ Process S (Adenosine)</span>
+            <span class="text-cyan-400">■ Process C (SCN 24h)</span>
+          </div>
+        </div>
+
+        <!-- Monitor 3: Quantitative ASL-fMRI / PET Cerebral Blood Flow (Image 5: Pre-sleep W, N3, Post-sleep W) -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-rose-300 flex items-center gap-1">🧲 Bản Đồ Tưới Máu Não fMRI/PET (Hình 5)</span>
+            <span id="cbf-scale-badge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">0–50 mL/100g/min</span>
+          </div>
+          <div class="relative h-44 w-full">
+            <canvas id="canvas-fmri-cbf" class="w-full h-full block"></canvas>
+          </div>
+          <div class="mt-1 flex justify-between text-[10px] font-mono-code text-slate-400">
+            <span>Sagittal • Coronal • Axial</span>
+            <span class="text-amber-300" id="cbf-status-note">Giảm 35% ở N3 (Vỏ trán &amp; Đồi thị)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: CONTEXTUAL CLINICAL & MOLECULAR CONTROLS (4 COLUMNS) -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- SIDEBAR PANEL 1: CLINICAL PSG LAB & AUTONOMIC METRICS (Mode 1) -->
+      <div id="panel-psg" class="hms-panel rounded-xl p-3.5 hidden flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">🩺 Bảng Điều Khiển Đa Ký Giấc Ngủ (PSG)</h2>
+            <p class="text-[11px] text-slate-400">Hệ thống điện cực Quốc tế 10–20, EOG, EMG, ECG, Điện da (EDA/GSR) &amp; Hô hấp</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-mono-code bg-cyan-500/20 text-cyan-300 rounded border border-cyan-500/30">AASM v3.0</span>
+        </div>
+
+        <!-- Clinical PSG Quantitative Indices Table -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+          <div class="text-xs font-semibold text-slate-200 mb-2 flex items-center justify-between">
+            <span>Thông Số Lâm Sàng Đa Ký Giấc Ngủ Chuẩn</span>
+            <span id="psg-pathology-tag" class="text-[10px] font-mono-code text-emerald-400">Sinh lý bình thường</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono-code">
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Tần số EEG chủ đạo</div>
+              <div id="metric-eeg" class="font-bold text-cyan-300">Alpha 8–13 Hz</div>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Trương lực cơ cằm (EMG)</div>
+              <div id="metric-emg" class="font-bold text-rose-300">Cao (45 µV)</div>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Điện dẫn da (EDA / GSR)</div>
+              <div id="metric-eda" class="font-bold text-purple-300">8.4 µS (Tonic)</div>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Tim mạch (HR &amp; HRV)</div>
+              <div id="metric-hrv" class="font-bold text-emerald-300">72 bpm | LF/HF 1.8</div>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Chỉ số Ngưng-Giảm thở (AHI)</div>
+              <div id="metric-ahi" class="font-bold text-amber-300">1.8 / giờ (Chuẩn &lt;5)</div>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <div class="text-[10px] text-slate-400">Bão hòa Oxy (SpO₂) / Hiệu suất</div>
+              <div id="metric-spo2" class="font-bold text-blue-300">97.5% | SE: 91%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Clinical Sleep Disorder / Scenario Selector -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+          <label class="block text-xs font-semibold text-amber-300 mb-1.5">🔬 Giả Lập Bệnh Lý Giấc Ngủ Lâm Sàng (Harvard Sleep Clinic):</label>
+          <select id="select-psg-disorder" onchange="applyClinicalDisorder(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+            <option value="normal">✅ Người trưởng thành khỏe mạnh (Chu kỳ chuẩn 90 phút)</option>
+            <option value="osa">🫁 Ngưng thở khi ngủ tắc nghẽn (OSA: AHI = 42/h, tụt SpO₂ 81%)</option>
+            <option value="rbd">🥊 Rối loạn hành vi giấc ngủ REM (RBD: Mất liệt cơ cằm ở REM)</option>
+            <option value="narcolepsy">⚡ Chứng ngủ rũ Type 1 (Thiếu hụt Orexin/Hypocretin, SOREMP)</option>
+            <option value="eda_storm">💧 Bão Điện Da Giao Cảm ở Ngủ Sâu N3 (N3 Autonomic EDA Storm)</option>
+          </select>
+          <div id="psg-disorder-explain" class="mt-2 p-2 rounded bg-indigo-950/60 border border-indigo-700/50 text-[11px] text-indigo-200 leading-relaxed">
+            <strong>Chuẩn AASM:</strong> Tổ hợp 3 tín hiệu bắt buộc để phân loại giai đoạn ngủ là <strong>EEG</strong> (vùng trán F3/F4, trung tâm C3/C4, chẩm O1/O2), <strong>EOG</strong> (chuyển động nhãn cầu), và <strong>Submental EMG</strong> (điện cơ dưới cằm), kết hợp <strong>ECG</strong>, <strong>EDA/GSR</strong> (đo dẫn truyền mồ hôi giao cảm) và cảm biến hô hấp.
+          </div>
+        </div>
+
+        <!-- Electrode Montage Quick Inspector Buttons -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+          <div class="text-xs font-semibold text-slate-200 mb-1.5">Nhấp Để Kiểm Tra Từng Cảm Biến Trên Mô Hình 3D:</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-sens-eeg" onclick="focusPsgSensor('eeg')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 text-left border border-slate-700">🧠 Điện cực EEG 10–20</button>
+            <button id="btn-sens-eog" onclick="focusPsgSensor('eog')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 text-left border border-slate-700">👁️ Điện nhãn đồ (EOG)</button>
+            <button id="btn-sens-emg" onclick="focusPsgSensor('emg')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-rose-300 text-left border border-slate-700">顎 Điện cơ cằm (EMG)</button>
+            <button id="btn-sens-eda" onclick="focusPsgSensor('eda')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-purple-300 text-left border border-slate-700">🖐️ Điện da (EDA / GSR)</button>
+            <button id="btn-sens-ecg" onclick="focusPsgSensor('ecg')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 text-left border border-slate-700">❤️ Điện tâm đồ (ECG)</button>
+            <button id="btn-sens-resp" onclick="focusPsgSensor('resp')" class="px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300 text-left border border-slate-700">🫁 Lưu lượng &amp; SpO₂</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR PANEL 2: 3D EXPLODED BRAIN ANATOMY & FLIP-FLOP SWITCH (Mode 2) -->
+      <div id="panel-brain" class="hms-panel rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">🧠 Giải Phẫu Não 3D Tách Lớp &amp; Công Tắc Ngủ</h2>
+            <p class="text-[11px] text-slate-400">Đối chiếu trực tiếp Hình 3 (4 Thùy Đại Não) &amp; Hình 4 (Cấu trúc Dưới vỏ tách lớp)</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-mono-code bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">Saper Flip-Flop</span>
+        </div>
+
+        <!-- Realistic 3D Neuro-Anatomy Dissection Presets (Matching Reference Photos) -->
+        <div class="bg-slate-950/90 border border-indigo-500/40 rounded-lg p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-300">🔬 Chế Độ Giải Phẫu Thực Thể 3D (Sculpted Anatomy):</span>
+            <span class="text-[10px] font-mono-code text-emerald-300">Gyri/Sulci HD</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button id="side-cut-sagittal" onclick="setBrainDissectionMode('sagittal')" class="px-2 py-1.5 rounded bg-rose-600/90 text-white font-semibold text-left border border-rose-400">1. Thiết Đồ Sagittal (Lộ Thể Chai &amp; Đồi Thị)</button>
+            <button id="side-cut-cutaway" onclick="setBrainDissectionMode('cutaway')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-cyan-300 text-left border border-slate-700">2. Bán Cầu Trong Suốt (Lộ Nhân Sâu &amp; Mạch)</button>
+            <button id="side-cut-full" onclick="setBrainDissectionMode('full')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-pink-300 text-left border border-slate-700">3. Đại Não Nguyên Khối (2 Bán Cầu Gyri/Sulci)</button>
+            <button id="side-cut-ecorche" onclick="setBrainDissectionMode('ecorche')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 text-left border border-slate-700">4. Đầu Cơ Học Ecorché &amp; Hộp Sọ Mở</button>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-semibold text-cyan-300">Độ Tách Lớp Giải Phẫu 3D (Exploded Dissection):</span>
+              <span id="brain-explode-badge" class="text-xs font-mono-code font-bold text-white">0%</span>
+            </div>
+            <input id="slider-brain-explode" type="range" min="0" max="100" value="0" oninput="setBrainExplode(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+              <span>Khớp Giải Phẫu (0%)</span>
+              <span>Tách Vỏ Não (50%)</span>
+              <span>Tách Toàn Bộ Nhân Sâu (100%)</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-semibold text-amber-300">Độ Sâu Rãnh Vỏ Não (Sulcal Depth &amp; Gyri Folding):</span>
+              <span id="sulcal-depth-badge" class="text-xs font-mono-code font-bold text-amber-300">100%</span>
+            </div>
+            <input id="slider-sulcal-depth" type="range" min="30" max="150" value="100" oninput="setSulcalDepthScale(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Anatomical Structures Interactive Directory -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+          <div class="text-xs font-semibold text-slate-200 mb-1.5">Chọn Vùng Não Để Định Vị 3D &amp; Xem Hoạt Tính Khi Ngủ:</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <button id="anat-frontal" onclick="inspectBrainRegion('frontal')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-pink-300 border border-slate-700 text-left">1. Thùy Trán (PFC - Sóng Delta)</button>
+            <button id="anat-parietal" onclick="inspectBrainRegion('parietal')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 text-left">2. Thùy Đỉnh &amp; Thái Dương</button>
+            <button id="anat-occipital" onclick="inspectBrainRegion('occipital')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-purple-300 border border-slate-700 text-left">3. Thùy Chẩm (Sóng Alpha/PGO)</button>
+            <button id="anat-thalamus" onclick="inspectBrainRegion('thalamus')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 text-left">4. Đồi Thị (Thoi ngủ Spindles)</button>
+            <button id="anat-vlpo" onclick="inspectBrainRegion('vlpo')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 text-left">5. Nhân VLPO &amp; Đồng hồ SCN</button>
+            <button id="anat-hippo" onclick="inspectBrainRegion('hippo')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-blue-300 border border-slate-700 text-left">6. Hồi Hải Mã &amp; Hạnh Nhân</button>
+            <button id="anat-basal" onclick="inspectBrainRegion('basal')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-700 text-left">7. Nhân Đuôi, Bèo Nhạt &amp; Thể Chai</button>
+            <button id="anat-brainstem" onclick="inspectBrainRegion('brainstem')" class="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-rose-300 border border-slate-700 text-left">8. Thân Não ARAS (Pons/LC/Raphe)</button>
+          </div>
+        </div>
+
+        <!-- Neurotransmitter Balance Meter in Current Sleep Stage -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5">
+          <div class="text-xs font-semibold text-slate-200 mb-1.5">Mức Dẫn Truyền Thần Kinh Theo Giai Đoạn Hiện Tại:</div>
+          <div id="nt-bars-container" class="flex flex-col gap-1.5 text-[10px] font-mono-code">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR PANEL 3: GLYMPHATIC SYSTEM (AQP4) & ADENOSINE-CAFFEINE MOLECULAR DOCKING (Mode 3) -->
+      <div id="panel-glymph" class="hms-panel rounded-xl p-3.5 hidden flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">💧 Hệ Thống Glymphatic &amp; Thụ Thể Adenosine</h2>
+            <p class="text-[11px] text-slate-400">Mô phỏng Hình 1 &amp; 2 (Dòng đối lưu CSF–ISF qua AQP4) &amp; Đối kháng Caffeine</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-mono-code bg-emerald-500/20 text-emerald-300 rounded border border-emerald-500/30">Nedergaard Lab</span>
+        </div>
+
+        <!-- Sub-mode Switcher: Glymphatic Tissue 3D vs Adenosine A2A Receptor 3D -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-glymph-sub-tissue" onclick="setGlymphSubmode('tissue')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border subtab-active">
+            🌊 Vi Mạch Glymphatic &amp; AQP4
+          </button>
+          <button id="btn-glymph-sub-receptor" onclick="setGlymphSubmode('receptor')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300">
+            ⚛️ Thụ Thể Adenosine A₂A / Caffeine
+          </button>
+        </div>
+
+        <!-- Glymphatic Controls (Image 1 & 2) -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-2">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Mật độ kênh nước Aquaporin-4 (AQP4):</span>
+              <span id="aqp4-density-val" class="font-mono-code text-cyan-300 font-bold">100% (Phân cực chuẩn)</span>
+            </div>
+            <input id="slider-aqp4" type="range" min="10" max="100" value="100" oninput="updateGlymphaticParams()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Nồng độ Caffeine cạnh tranh thụ thể A₁/A₂A:</span>
+              <span id="caffeine-dose-val" class="font-mono-code text-amber-300 font-bold">0 mg (Không dùng)</span>
+            </div>
+            <input id="slider-caffeine" type="range" min="0" max="400" step="50" value="0" oninput="updateGlymphaticParams()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-900 p-2 rounded border border-slate-800 font-mono-code">
+            <div>
+              <div class="text-[10px] text-slate-400">Khoảng gian bào</div>
+              <div id="glymph-isf-vol" class="text-xs font-bold text-cyan-300">14.0% (Thức)</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Vận tốc dòng ISF</div>
+              <div id="glymph-flow-rate" class="text-xs font-bold text-emerald-400">1.0× Cơ sở</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Thải β-Amyloid</div>
+              <div id="glymph-abeta-clear" class="text-xs font-bold text-amber-300">Chậm (Tích tụ)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
+          <strong>Cơ chế Hình 1 &amp; 2 (Hệ Glymphatic):</strong> Khi chuyển sang giấc ngủ sâu sóng chậm (<strong>N3</strong>), nồng độ <em>Norepinephrine</em> từ nhân lục (Locus Coeruleus) giảm mạnh làm tế bào hình sao (Astrocytes) co nhỏ lại, giúp <strong>khoảng gian bào giãn rộng thêm ~60%</strong> (từ 14% lên ~23%). Nhịp đập động mạch (Arterial pulsation) đẩy dịch não tủy (CSF) từ khoang quanh động mạch đi qua kênh <strong>Aquaporin-4 (AQP4)</strong>, tạo dòng đối lưu (Convective bulk flow) cuốn trôi <strong>β-Amyloid</strong>, <strong>Tau</strong> và <strong>Adenosine</strong> về khoang quanh tĩnh mạch và xoang màng cứng.
+        </div>
+      </div>
+
+      <!-- SIDEBAR PANEL 4: QUANTITATIVE ASL-fMRI / PET CEREBRAL BLOOD FLOW (Mode 4 - Image 5) -->
+      <div id="panel-fmri" class="hms-panel rounded-xl p-3.5 hidden flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">🧲 Chẩn Đoán fMRI / PET Tưới Máu Não (Hình 5)</h2>
+            <p class="text-[11px] text-slate-400">Khảo sát 3 mặt phẳng (Sagittal, Coronal, Axial) ở Pre-sleep W, N3 &amp; Post-sleep W</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-mono-code bg-rose-500/20 text-rose-300 rounded border border-rose-500/30">ASL / H₂¹⁵O PET</span>
+        </div>
+
+        <!-- Direct Comparison State Selector Matching Image 5 -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="fmri-state-preW" onclick="setFmriState('preW')" class="px-2.5 py-2 rounded-lg border border-amber-500 bg-amber-950/60 text-left">
+            <div class="text-[10px] font-mono-code text-amber-300">Hình 5 Trái</div>
+            <div class="text-xs font-bold text-white">1. Pre-sleep Wake</div>
+          </button>
+          <button id="fmri-state-N3" onclick="setFmriState('N3')" class="px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-900 text-left">
+            <div class="text-[10px] font-mono-code text-cyan-300">Hình 5 Giữa</div>
+            <div class="text-xs font-bold text-white">2. N3 Slow-Wave Sleep</div>
+          </button>
+          <button id="fmri-state-postW" onclick="setFmriState('postW')" class="px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-900 text-left">
+            <div class="text-[10px] font-mono-code text-emerald-300">Hình 5 Phải</div>
+            <div class="text-xs font-bold text-white">3. Post-sleep Wake</div>
+          </button>
+          <button id="fmri-state-REM" onclick="setFmriState('REM')" class="px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-900 text-left">
+            <div class="text-[10px] font-mono-code text-purple-300">Đối chứng</div>
+            <div class="text-xs font-bold text-white">4. Phasic REM Sleep</div>
+          </button>
+        </div>
+
+        <!-- 3D Slice Plane Position Sliders -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-2">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Vị trí Lát Cắt Ngang 3D (Axial Z-Slice):</span>
+              <span id="fmri-slice-label" class="font-mono-code text-cyan-300">Z = +18 mm (Đồi thị &amp; Vỏ trán)</span>
+            </div>
+            <input id="slider-fmri-slice" type="range" min="-40" max="60" value="18" oninput="updateFmriSlice(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-900 p-2 rounded border border-slate-800 font-mono-code">
+            <div>
+              <div class="text-[10px] text-slate-400">CBF Vỏ Trán Trước</div>
+              <div id="cbf-pfc-val" class="text-xs font-bold text-rose-400">49.5 mL</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">CBF Đồi Thị / Hạch</div>
+              <div id="cbf-thal-val" class="text-xs font-bold text-amber-300">46.0 mL</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">CBF Hệ Viền / Chẩm</div>
+              <div id="cbf-limbic-val" class="text-xs font-bold text-emerald-300">44.2 mL</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fmri-clinical-notes" class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
+          <strong>Giải thích Hình 5 (Quantitative CBF: $\text{mL}\cdot 100\text{g}^{-1}\cdot\text{min}^{-1}$):</strong> Trước khi ngủ (<em>pre-sleep W</em>), lưu lượng máu não (CBF) ở mức rất cao (vùng đỏ–cam ~45–50 mL/100g/phút) do tích lũy cường độ synap sau 16 giờ thức. Trong giấc ngủ sâu sóng chậm (<em>N3 sleep</em>), hoạt động đồng bộ pha Down-state làm giảm tiêu thụ năng lượng và giảm tưới máu rõ rệt ở vỏ não trước trán (PFC), thùy đỉnh và đồi thị. Sau giấc ngủ (<em>post-sleep W</em>), mật độ synap được tái chuẩn hóa (Synaptic Homeostasis) giúp não tỉnh táo với mức chi phí chuyển hóa tối ưu.
+        </div>
+      </div>
+
+      <!-- PERSISTENT SLEEP ARCHITECTURE & PROCESS C/S CALCULATOR -->
+      <div class="hms-panel rounded-xl p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">⏱️ Mô Phỏng Thời Gian Thức Tích Lũy &amp; Áp Lực Ngủ</h3>
+          <span class="text-[10px] font-mono-code text-slate-400">Process S &amp; C</span>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-300">Số giờ đã thức liên tục (Wake Duration):</span>
+            <span id="wake-hours-label" class="font-mono-code text-amber-300 font-bold">16.0 giờ (23:00 Đêm)</span>
+          </div>
+          <input id="slider-wake-hours" type="range" min="0" max="36" step="1" value="16" oninput="updateWakeHours(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-950/90 p-2 rounded border border-slate-800 text-[11px] font-mono-code">
+          <div>
+            <div class="text-[10px] text-slate-400">Adenosine Ngoại bào</div>
+            <div id="calc-adeno-val" class="font-bold text-rose-400">Cao (82%)</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">Melatonin (SCN)</div>
+            <div id="calc-mela-val" class="font-bold text-cyan-300">Đỉnh (65 pg/mL)</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">Công suất Sóng SWA</div>
+            <div id="calc-swa-val" class="font-bold text-emerald-300">185% Chuẩn</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- MODAL 1: 5 HIGH-PRECISION SCIENTIFIC DIAGRAMS & HARVARD ATLAS COMPARISON -->
+  <div id="modal-atlas" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="hms-panel max-w-6xl w-full rounded-2xl p-5 border border-slate-700 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">🗺️ Bộ 5 Sơ Đồ Giải Phẫu – Sinh Lý Thần Kinh &amp; Chẩn Đoán Hình Ảnh Quốc Tế</h2>
+          <p class="text-xs text-slate-400">Tái tạo chuẩn xác 5 tư liệu tham khảo (Hệ Glymphatic 3 khối mô học, Kênh AQP4, 4 Thùy Đại Não, Tách lớp Hạch nền/Hệ viền 3D &amp; Bản đồ tưới máu não ASL-fMRI/PET)</p>
+        </div>
+        <button id="btn-close-atlas" onclick="toggleModal('modal-atlas', false)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition">✕ Đóng</button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Diagram 1: Glymphatic Macro & 3 Micro Cubes (Matching 2b202a6f.jpeg) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <canvas id="ref-canvas-1" width="420" height="260" class="w-full h-44 object-contain bg-slate-950 rounded-lg border border-slate-800"></canvas>
+          <h3 class="text-xs font-bold text-cyan-300">1. Hệ Thống Glymphatic Toàn Não &amp; 3 Khối Mô Học (A, B, C)</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed"><strong>(A) Peri-Arterial CSF Influx:</strong> Nhịp đập động mạch (A2) đẩy dịch não tủy đi dọc khoang quanh mạch (A1, A3). <strong>(B) Interstitial Solute Movement:</strong> Dòng dịch đi qua nhu mô (Neuropil B1, B2) và sợi chất trắng (B3). <strong>(C) Solute Drainage:</strong> Thoát lưu chất tan về xoang tĩnh mạch màng cứng (Sinus C1, C2).</p>
+        </div>
+
+        <!-- Diagram 2: Interstitial Solute & Fluid Clearance via AQP4 (Matching 7ce15e1b.jpeg) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <canvas id="ref-canvas-2" width="420" height="260" class="w-full h-44 object-contain bg-slate-950 rounded-lg border border-slate-800"></canvas>
+          <h3 class="text-xs font-bold text-emerald-300">2. Cơ Chế Dọn Dẹp Chất Tan Dịch Kẽ Qua Kênh Aquaporin-4 (AQP4)</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">Dòng CSF đi vào dọc động mạch (<em>Para-arterial CSF influx</em>), xuyên qua hàng rào kênh nước <strong>Aquaporin-4 (AQP4)</strong> trên chân tế bào thần kinh đệm (Glial/Astrocyte endfeet), tạo dòng đối lưu (<em>Convective bulk flow of ISF</em>) cuốn các hạt chất thải (β-Amyloid, Tau) sang tĩnh mạch (<em>Paravenous ISF clearance</em>) về hệ bạch huyết cổ.</p>
+        </div>
+
+        <!-- Diagram 3: The Cerebrum 4 Lobes, Gyri & Sulci (Matching b5022802.jpeg) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <canvas id="ref-canvas-3" width="420" height="260" class="w-full h-44 object-contain bg-slate-950 rounded-lg border border-slate-800"></canvas>
+          <h3 class="text-xs font-bold text-pink-300">3. Giải Phẫu Đại Não (The Cerebrum): 4 Thùy, Hồi (Gyrus) &amp; Rãnh (Sulcus)</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">Phân khu giải phẫu bề mặt vỏ đại não: <strong>Frontal Lobe</strong> (Hồng — phát sóng chậm Delta lớn nhất ở N3), <strong>Parietal Lobe</strong> (Xanh lục), <strong>Temporal Lobe</strong> (Xanh lam), <strong>Occipital Lobe</strong> (Tím — phát nhịp Alpha 8–13 Hz khi nhắm mắt thư giãn), cùng Bán cầu Trái/Phải.</p>
+        </div>
+
+        <!-- Diagram 4: 3D Exploded Deep Brain Structures (Matching fd4180fb.jpeg) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <canvas id="ref-canvas-4" width="420" height="260" class="w-full h-44 object-contain bg-slate-950 rounded-lg border border-slate-800"></canvas>
+          <h3 class="text-xs font-bold text-amber-300">4. Mô Hình 3D Tách Lớp Cấu Trúc Dưới Vỏ (Exploded Subcortical Atlas)</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">Tách lớp từ ngoài vào trong: Bán cầu phải/trái, Hồi đai (<em>Cingulate gyrus</em>), Thể chai (<em>Corpus callosum</em>), Não thất bên (<em>Lateral ventricle</em>), Nhân đuôi (<em>Caudate</em>), Bèo nhạt (<em>Globus pallidus</em>), Đồi thị (<em>Thalamus</em>), Hồi hải mã (<em>Hippocampus</em>), Não giữa, Cầu não (<em>Pons</em>) và Hành não (<em>Medulla</em>).</p>
+        </div>
+
+        <!-- Diagram 5: Quantitative Cerebral Blood Flow ASL-fMRI / PET (Matching 54bdb286.jpeg) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2 md:col-span-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <canvas id="ref-canvas-5" width="520" height="260" class="w-full h-44 object-contain bg-slate-950 rounded-lg border border-slate-800"></canvas>
+            <div>
+              <h3 class="text-xs font-bold text-rose-300 mb-1">5. Bản Đồ Định Lượng Tưới Máu Não (CBF: 0–50 mL·100g⁻¹·min⁻¹)</h3>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Chụp cắt lớp tưới máu não trên 3 mặt phẳng (Sagittal, Coronal, Axial) ở 3 trạng thái: <strong>pre-sleep W</strong> (lưu lượng máu vỏ não cao 45–50 mL/100g/phút sau một ngày thức dài), <strong>N3 sleep</strong> (giảm sâu lưu lượng máu tại vỏ trán trước, đồi thị và vùng đỉnh - chuyển màu vàng/xanh lục), và <strong>post-sleep W</strong> (tưới máu cân bằng trở lại sau khi giấc ngủ sâu hoàn tất quá trình tái chuẩn hóa khớp thần kinh - Synaptic Downscaling).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: HARVARD MEDICAL SCHOOL / USMLE / IBDP NEUROSCIENCE CLINICAL CASES -->
+  <div id="modal-cases" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="hms-panel max-w-4xl w-full rounded-2xl p-5 border border-slate-700 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">🎓 Hội Chẩn Ca Lâm Sàng &amp; Câu Hỏi Lượng Giá (Harvard Medical School • USMLE • IB/AP Neuro)</h2>
+          <p class="text-xs text-slate-400">Lượng giá kiến thức tích hợp từ Đa ký giấc ngủ (PSG), Chu trình C/S, Hệ Glymphatic đến Chẩn đoán hình ảnh fMRI</p>
+        </div>
+        <button id="btn-close-cases" onclick="toggleModal('modal-cases', false)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition">✕ Đóng</button>
+      </div>
+
+      <div id="quiz-cases-list" class="overflow-y-auto pr-1 flex flex-col gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN JAVASCRIPT ENGINE -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL NEURO-SLEEP STATE & CLINICAL PARAMETERS (AASM / HMS / Borbély)
+    // =========================================================================
+    const NEURO_STATE = {
+      mode: 'brain',            // Default to realistic 3D Brain Anatomy on load!
+      renderStyle: 'pbr',       // 'pbr' | 'lobe' | 'clay' | 'quad' | 'xray' | 'wire'
+      dissectionMode: 'sagittal', // 'sagittal' | 'cutaway' | 'full' | 'ecorche'
+      showVessels: true,
+      sulcalScale: 1.0,
+      showLabels: true,
+      autoOrbit: false,
+      isPlaying: true,
+      sleepStage: 'W',          // 'W' | 'N1' | 'N2' | 'N3' | 'REM'
+      disorder: 'normal',       // 'normal' | 'osa' | 'rbd' | 'narcolepsy' | 'eda_storm'
+      middleChartMode: 'cs',    // 'cs' (Borbély C/S) | 'hypno' (8h Hypnogram)
+
+      // Mode 2: 3D Exploded Brain Dissection (0..100%)
+      explodePct: 0,
+      selectedRegion: 'frontal',
+
+      // Mode 3: Glymphatic & Molecular parameters
+      glymphSubmode: 'tissue',  // 'tissue' | 'receptor'
+      aqp4Density: 100,         // 10..100%
+      caffeineMg: 0,            // 0..400 mg
+
+      // Mode 4: ASL-fMRI / PET CBF state
+      fmriState: 'preW',        // 'preW' | 'N3' | 'postW' | 'REM'
+      axialSliceZ: 18,          // -40..+60 mm
+
+      // Circadian & Homeostatic Wake Hours
+      wakeHours: 16
+    };
+
+    const STAGE_SPECS = {
+      W: {
+        name: 'WAKE (Thức tỉnh)',
+        eegBand: 'Beta (15–30 Hz) & Alpha Chẩm (8–13 Hz)',
+        eegFreq: 14,
+        eegAmp: 0.32,
+        eogDesc: 'Chớp mắt & chuyển động mắt tự chủ nhanh',
+        emgTone: 'Cao (45 µV - Trương lực cơ xương bình thường)',
+        emgAmp: 0.85,
+        edaDesc: '8.4 µS (Tonic cao, đáp ứng giao cảm với kích thích)',
+        hr: 72,
+        hrv: 'LF/HF = 1.8 (Giao cảm chiếm ưu thế nhẹ)',
+        isfVol: '14.0% (Hẹp do Norepinephrine cao)',
+        csfFlow: '1.0× Cơ sở (Thấp)',
+        abetaClear: 'Chậm (Tích lũy β-Amyloid & Adenosine)',
+        cbfPfc: 49.5,
+        cbfThal: 46.0,
+        cbfLimbic: 44.2,
+        nt: { orexin: 95, ne_5ht: 90, ach: 85, gaba_vlpo: 15, adenosine: 75 }
+      },
+      N1: {
+        name: 'NREM N1 (Ru ngủ / Chuyển giao)',
+        eegBand: 'Theta (4–7 Hz) & Sóng nhọn đỉnh (Vertex Waves)',
+        eegFreq: 6,
+        eegAmp: 0.48,
+        eogDesc: 'Chuyển động mắt lăn tròn chậm (Slow Rolling Eye Movements)',
+        emgTone: 'Giảm nhẹ (28 µV)',
+        emgAmp: 0.45,
+        edaDesc: '5.2 µS (Tonic giảm dần khi thư giãn)',
+        hr: 64,
+        hrv: 'LF/HF = 1.2 (Bắt đầu chuyển sang phó giao cảm)',
+        isfVol: '16.5% (Bắt đầu giãn nhẹ)',
+        csfFlow: '1.25× Cơ sở',
+        abetaClear: 'Trung bình thấp',
+        cbfPfc: 41.2,
+        cbfThal: 39.5,
+        cbfLimbic: 40.0,
+        nt: { orexin: 25, ne_5ht: 55, ach: 35, gaba_vlpo: 65, adenosine: 82 }
+      },
+      N2: {
+        name: 'NREM N2 (Ngủ nông — Chiếm ~50% tổng giấc ngủ)',
+        eegBand: 'Thoi ngủ (Sleep Spindles 12–14 Hz) & Phức hợp K (K-Complex)',
+        eegFreq: 5.5,
+        eegAmp: 0.65,
+        eogDesc: 'Không có chuyển động mắt (Yên tĩnh)',
+        emgTone: 'Thấp (18 µV)',
+        emgAmp: 0.28,
+        edaDesc: '4.5 µS (Xuất hiện một số đỉnh Phasic SCR tự phát)',
+        hr: 58,
+        hrv: 'LF/HF = 0.8 (Phó giao cảm phế vị tăng)',
+        isfVol: '19.2% (Giãn vừa)',
+        csfFlow: '1.6× Cơ sở',
+        abetaClear: 'Tăng cường vừa',
+        cbfPfc: 35.8,
+        cbfThal: 32.4,
+        cbfLimbic: 36.5,
+        nt: { orexin: 10, ne_5ht: 40, ach: 20, gaba_vlpo: 80, adenosine: 68 }
+      },
+      N3: {
+        name: 'NREM N3 (Ngủ sâu Sóng chậm SWS / Delta)',
+        eegBand: 'Sóng Chậm Delta (0.5–2 Hz, Biên độ >75 µV)',
+        eegFreq: 1.8,
+        eegAmp: 1.15,
+        eogDesc: 'Tĩnh lặng (Phản chiếu sóng Delta biên độ cao từ trán)',
+        emgTone: 'Rất thấp (12 µV)',
+        emgAmp: 0.18,
+        edaDesc: '11.8 µS (Bão điện da Phasic EDA Storms do giải phóng ức chế vỏ não!)',
+        hr: 52,
+        hrv: 'LF/HF = 0.45 (Ưu thế Phó giao cảm cực đại, huyết áp giảm 10–20%)',
+        isfVol: '23.0% (+60% Giãn rộng tối đa!)',
+        csfFlow: '2.4× Cực đại qua kênh AQP4',
+        abetaClear: 'Tối đa (Dọn sạch β-Amyloid, Tau & Adenosine)',
+        cbfPfc: 29.4,
+        cbfThal: 27.8,
+        cbfLimbic: 33.0,
+        nt: { orexin: 5, ne_5ht: 25, ach: 12, gaba_vlpo: 95, adenosine: 35 }
+      },
+      REM: {
+        name: 'REM Sleep (Ngủ Nghịch Thường / Mơ Sống Động)',
+        eegBand: 'Mất đồng bộ tần số hỗn hợp, Sóng Răng Cưa (Sawtooth 2–6 Hz)',
+        eegFreq: 11,
+        eegAmp: 0.36,
+        eogDesc: 'Chuyển động mắt nhanh liên hợp (Conjugate Rapid Eye Movements)',
+        emgTone: '0–2 µV (Liệt cơ hoàn toàn - Skeletal Muscle Atonia)',
+        emgAmp: 0.03,
+        edaDesc: '2.1 µS (Phẳng/Tắt điều nhiệt và giảm vã mồ hôi ở REM)',
+        hr: 76,
+        hrv: 'Biến thiên mạnh (Cơn bùng phát giao cảm Phasic REM)',
+        isfVol: '15.2% (Thu hẹp so với N3)',
+        csfFlow: '1.15× Cơ sở',
+        abetaClear: 'Thấp (Ưu tiên tái cấu trúc synap Hippocampus–Vỏ não)',
+        cbfPfc: 31.0,
+        cbfThal: 45.2,
+        cbfLimbic: 48.8,
+        nt: { orexin: 5, ne_5ht: 2, ach: 98, gaba_vlpo: 85, adenosine: 20 }
+      }
+    };
+
+    const BRAIN_REGIONS_DATA = {
+      frontal: {
+        title: 'Thùy Trán & Vỏ Não Trước Trán (Frontal Lobe / DLPFC & vmPFC)',
+        badge: 'Hình 3 & 5 | Sóng Chậm Delta',
+        desc: 'Trung tâm điều hành cấp cao, lập kế hoạch và chú ý. Trong giấc ngủ sâu N3, vỏ não trán phát ra các dao động chậm (Slow Oscillations <1 Hz) và sóng Delta biên độ lớn nhất (>75 µV), đồng thời lưu lượng máu não (CBF) giảm mạnh nhất (~35%). Trong giấc ngủ REM, vùng DLPFC vẫn bị ức chế khiến ta không nhận ra mình đang mơ.',
+        meta: 'Điện cực PSG: F3, F4 | Tưới máu N3: ~29.4 mL/100g/phút'
+      },
+      parietal: {
+        title: 'Thùy Đỉnh & Thùy Thái Dương (Parietal & Temporal Lobes)',
+        badge: 'Hình 3 | Cảm giác & Ngôn ngữ',
+        desc: 'Thùy đỉnh xử lý cảm giác thân thể và không gian (Precuneus/mạng lưới mặc định DMN giảm hoạt động mạnh trong N3). Thùy thái dương chứa vỏ não thính giác và bao bọc hồi hải mã cùng hạch hạnh nhân bên dưới.',
+        meta: 'Điện cực PSG: C3, C4, T3, T4 | Rãnh trung tâm (Central Sulcus)'
+      },
+      occipital: {
+        title: 'Thùy Chẩm (Occipital Lobe — Vỏ Não Thị Giác V1/V2)',
+        badge: 'Hình 3 | Nhịp Alpha & Sóng PGO',
+        desc: 'Khi bệnh nhân nằm nhắm mắt thư giãn trước khi ngủ (Wake), thùy chẩm phát ra nhịp sóng Alpha (8–13 Hz) rất đặc trưng tại điện cực O1/O2. Trong giấc ngủ REM, sóng Cầu não – Thể gối – Chẩm (PGO Waves) kích hoạt mạnh vùng thị giác liên hợp tạo ra hình ảnh giấc mơ sống động.',
+        meta: 'Điện cực PSG: O1-M2, O2-M1 | Nhịp Berger (Alpha 8–13 Hz)'
+      },
+      thalamus: {
+        title: 'Đồi Thị & Nhân Lưới Đồi Thị (Thalamus & Thalamic Reticular Nucleus - TRN)',
+        badge: 'Hình 4 | Máy Tạo Nhịp Thoi Ngủ',
+        desc: 'Cửa ngõ truyền dẫn mọi xung cảm giác (trừ khứu giác) lên vỏ não. Khi vào giấc ngủ N2, các neuron GABAergic tại Nhân lưới đồi thị (TRN) kích hoạt kênh Calci ngưỡng thấp loại T (CaV3), tạo ra Thoi ngủ (Sleep Spindles 11–16 Hz) giúp chặn kích thích ngoại vi và bảo vệ giấc ngủ.',
+        meta: 'Phối hợp Sóng chậm Vỏ não + Thoi ngủ Đồi thị + Gợn sóng Hải mã'
+      },
+      vlpo: {
+        title: 'Vùng Dưới Đồi: Nhân Trước Thị Bụng Bên (VLPO) & Nhân Trên Giao Thị (SCN)',
+        badge: 'Chu trình C/S & Công tắc Flip-Flop',
+        desc: 'SCN (Process C) là đồng hồ sinh học trung ương gồm ~20.000 neuron nhận ánh sáng từ võng mạc qua bó võng mạc-dưới đồi (RHT). VLPO được hoạt hóa bởi Adenosine tích lũy (Process S), tiết GABA và Galanin ức chế các nhân thức tỉnh (ARAS) để bật công tắc chuyển sang trạng thái ngủ.',
+        meta: 'Tổn thương VLPO gây mất ngủ nặng | Tổn thương Orexin gây Ngủ rũ'
+      },
+      hippo: {
+        title: 'Hồi Hải Mã (Hippocampus) & Hạch Hạnh Nhân (Amygdala)',
+        badge: 'Hình 4 | Trí Nhớ & Cảm Xúc REM',
+        desc: 'Trong giấc ngủ sâu N3, Hồi hải mã phát ra các xung gợn sóng tần số cao (Sharp-Wave Ripples 150–250 Hz) truyền bản ghi nhớ tạm thời về vỏ não mới (Neocortex) để lưu trữ dài hạn. Trong giấc ngủ REM, Hạch hạnh nhân (Amygdala) tăng tưới máu mạnh để xử lý ký ức cảm xúc.',
+        meta: 'Củng cố trí nhớ phụ thuộc giấc ngủ (Sleep-Dependent Memory Consolidation)'
+      },
+      basal: {
+        title: 'Hạch Nền (Nhân Đuôi Caudate, Bèo Nhạt Globus Pallidus), Thể Chai & Não Thất Bên',
+        badge: 'Hình 4 | Exploded Subcortical',
+        desc: 'Thể chai (Corpus Callosum) gồm ~200 triệu sợi trục nối liền 2 bán cầu giúp đồng bộ hóa sóng chậm N3. Đám rối mạch mạc (Choroid Plexus) trong Não thất bên sản xuất ~500 mL dịch não tủy (CSF) mỗi ngày cung cấp cho hệ thống dọn rác Glymphatic.',
+        meta: 'Thụ thể Adenosine A2A tập trung mật độ rất cao tại Thể vân (Striatum)'
+      },
+      brainstem: {
+        title: 'Thân Não (Midbrain, Pons, Medulla) & Hệ Lưới Hoạt Hóa Lên (ARAS)',
+        badge: 'Hình 4 | REM-On vs REM-Off',
+        desc: 'Chứa các nhân monoaminergic: Nhân lục (Locus Coeruleus - Norepinephrine), Nhân đường giữa (Raphe - Serotonin) tắt hoàn toàn trong REM (REM-Off). Ngược lại, nhân cầu não LDT/PPT tiết Acetylcholine hoạt động mạnh trong REM (REM-On) đồng thời kích hoạt nhân Sublaterodorsal (SLD) gây liệt cơ xương qua Glycine/GABA.',
+        meta: 'Thoái hóa nhân SLD ở Cầu não gây Rối loạn hành vi giấc ngủ REM (RBD)'
+      }
+    };
+
+    const CLINICAL_CASES = [
+      {
+        q: 'Ca Lâm Sàng 1 [Harvard Sleep Medicine & AASM]: Bệnh nhân nam 54 tuổi, BMI 33 kg/m², ngủ ngáy to và buồn ngủ ngày quá mức (Epworth = 16/24). Trên bản ghi Đa ký giấc ngủ (PSG), phát hiện các đợt ngừng dòng khí qua mũi-miệng kéo dài 25 giây, trong khi đai cảm biến ngực và bụng (RIP Belts) vẫn co kéo nghịch thường, kèm SpO₂ tụt xuống 81% và kết thúc bằng một đợt vi thức tỉnh (Micro-arousal) trên EEG. Chẩn đoán và cơ chế nào sau đây là chính xác?',
+        options: [
+          'Ngưng thở khi ngủ trung ương (CSA) do suy giảm trung khu hô hấp tại hành não',
+          'Ngưng thở khi ngủ tắc nghẽn (OSA) do xẹp đường hô hấp trên (hầu họng) khi trương lực cơ giãn lúc ngủ dù nỗ lực cơ hô hấp vẫn còn',
+          'Rối loạn hành vi giấc ngủ REM (RBD) do mất ức chế Glycine lên neuron vận động alpha',
+          'Cơn hoảng sợ ban đêm (Sleep Terror) xuất phát từ giai đoạn ngủ sâu N3'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Đặc trưng vàng trên PSG để phân biệt Ngưng thở tắc nghẽn (OSA) với Ngưng thở trung ương (CSA) là: dòng khí mũi-miệng ngừng hẳn (>90% trong ≥10 giây) NHƯNG đai ngực và đai bụng vẫn ghi nhận nỗ lực hô hấp gắng sức chống lại đường thở trên bị xẹp.'
+      },
+      {
+        q: 'Ca Lâm Sàng 2 [Hệ Thống Glymphatic — Xie & Nedergaard, Science]: Vì sao tốc độ thanh thải peptide β-Amyloid (Aβ) và protein Tau khỏi nhu mô não lại tăng gấp ~2 lần trong giấc ngủ sâu sóng chậm (N3) so với khi thức tỉnh?',
+        options: [
+          'Vì trong N3 lưu lượng máu động mạch não (CBF) tăng gấp đôi ở vỏ não trước trán',
+          'Vì trong N3 nồng độ Norepinephrine từ nhân lục (Locus Coeruleus) giảm mạnh, làm khoảng gian bào (Interstitial space) giãn rộng thêm ~60%, tạo thuận lợi cho dòng đối lưu CSF–ISF đi qua kênh nước Aquaporin-4 (AQP4) trên chân tế bào hình sao',
+          'Vì kênh AQP4 chỉ mở khi nồng độ Orexin và Histamine đạt đỉnh cao nhất',
+          'Vì trong N3 hàng rào máu não (Blood-Brain Barrier) bị phá vỡ hoàn toàn'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Nghiên cứu đột phá của Maiken Nedergaard chứng minh rằng khi thức, Norepinephrine giữ tế bào hình sao trương to làm hẹp khoảng gian bào (~14%). Khi vào giấc ngủ sâu N3, Norepinephrine giảm thấp giúp khoảng kẽ giãn lên ~23% (+60%), kết hợp nhịp đập động mạch và kênh AQP4 đẩy mạnh dòng đối lưu cuốn trôi β-Amyloid.'
+      },
+      {
+        q: 'Ca Lâm Sàng 3 [Chu Trình C/S & Dược Lý Thần Kinh]: Trong Mô hình Hai Quá trình của Borbély (Two-Process Model), phân tử Adenosine và hợp chất Caffeine tương tác với nhau theo cơ chế phân tử nào?',
+        options: [
+          'Caffeine kích thích trực tiếp nhân trên giao thị (SCN) tăng tiết Melatonin vào ban ngày',
+          'Adenosine tích lũy ngoại bào từ sự phân giải ATP trong suốt thời gian thức (Process S) gắn vào thụ thể A₁ và A₂A gây buồn ngủ; Caffeine là chất đối kháng cạnh tranh (Competitive Antagonist) khóa thụ thể A₁/A₂A nhưng không làm giảm lượng Adenosine thực tế',
+          'Caffeine là enzyme phân hủy trực tiếp phân tử Adenosine trong dịch não tủy',
+          'Adenosine chỉ được tiết ra trong giấc ngủ REM tại thùy chẩm'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Caffeine có cấu trúc vòng purine/xanthine tương đồng với Adenosine nên gắn chiếm chỗ tại thụ thể GPCR A₁ (ức chế các neuron thức tỉnh) và A₂A (kích thích các neuron tạo ngủ tại thể vân/VLPO). Khi Caffeine hết bán thải (t₁/₂ ~ 4–6h), toàn bộ lượng Adenosine tích lũy ập vào thụ thể gây hiện tượng "Caffeine crash".'
+      },
+      {
+        q: 'Ca Lâm Sàng 4 [Chẩn Đoán Hình Ảnh ASL-fMRI / PET & Điện Da EDA]: Khi quan sát bản đồ tưới máu não định lượng (CBF: Hình 5) và tín hiệu Điện dẫn da (EDA/GSR) trong giai đoạn ngủ sâu sóng chậm N3 so với khi thức, hiện tượng sinh lý nào sau đây diễn ra?',
+        options: [
+          'CBF tăng vọt toàn bộ vỏ não lên >60 mL/100g/phút và EMG cơ cằm tăng tối đa',
+          'CBF giảm rõ rệt (25–40%) tại vỏ não trước trán (PFC) và đồi thị do trạng thái siêu phân cực đồng bộ sóng chậm, đồng thời trên kênh EDA/GSR lại xuất hiện các đợt "Bão điện da" (Phasic EDA Storms) do giải phóng ức chế vỏ não lên trung khu giao cảm tiết mồ hôi',
+          'CBF tại đồi thị tăng gấp 3 lần còn nhịp tim tăng lên >110 bpm',
+          'Không có bất kỳ sự thay đổi tưới máu não nào giữa trạng thái Thức và Ngủ N3'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Như thể hiện trên ảnh chụp cắt lớp CBF (Hình 5), giấc ngủ N3 có mức tiêu thụ oxy/glucose và lưu lượng máu não thấp nhất ở vỏ não trán-đỉnh và đồi thị. Điểm thú vị trên PSG là dù huyết áp và nhịp tim giảm (ưu thế phó giao cảm tim mạch), kênh Điện da (EDA/GSR) lại ghi nhận nhiều đỉnh phản xạ dẫn truyền da tự phát nhất (N3 Storming) trước khi tắt hẳn trong giấc ngủ REM.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. THREE.JS 3D ENGINE & MULTI-SCALE SCENE BUILDERS
+    // =========================================================================
+    let scene, camera, renderer, raycaster, mouse;
+    let rootGroup, psgGroup, brainGroup, glymphGroup, fmriGroup;
+    let interactableMeshes = [];
+    let spriteLabels = [];
+    let hoveredMesh = null;
+    let clock = new THREE.Clock();
+
+    const camCtrl = {
+      theta: 0.55,
+      phi: 1.12,
+      radius: 15.5,
+      target: new THREE.Vector3(0, 0.5, 0),
+      targetTheta: 0.55,
+      targetPhi: 1.12,
+      targetRadius: 15.5,
+      targetLookAt: new THREE.Vector3(0, 0.5, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0
+    };
+
+    const psgRefs = {
+      electrodes: {},
+      chestBelt: null,
+      abdoBelt: null,
+      eyeLeft: null,
+      eyeRight: null,
+      edaGlow: null
+    };
+
+    const brainRefs = {
+      parts: [],
+      vlpoMesh: null,
+      scnMesh: null,
+      thalamusMesh: null,
+      arasMesh: null,
+      frontalMeshes: []
+    };
+
+    const glymphRefs = {
+      tissueSub: null,
+      receptorSub: null,
+      arteryMesh: null,
+      astrocytes: [],
+      csfParticles: [],
+      abetaParticles: [],
+      aqp4Channels: [],
+      adenosineLigand: null,
+      caffeineLigand: null
+    };
+
+    const fmriRefs = {
+      axialSlicePlane: null,
+      sliceCanvas: null,
+      sliceTex: null,
+      brainShell: null
+    };
+
+    function initThreeWorkspace() {
+      const container = document.getElementById('viewport-container');
+      const canvas = document.getElementById('three-canvas');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x060911, 0.016);
+
+      camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 200);
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      // Studio 3-Point Medical Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.15);
+      dirLight1.position.set(14, 20, 16);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x818cf8, 0.65);
+      dirLight2.position.set(-14, 10, -12);
+      scene.add(dirLight2);
+
+      const ptLight = new THREE.PointLight(0x38bdf8, 0.55, 35);
+      ptLight.position.set(0, 6, 10);
+      scene.add(ptLight);
+
+      const grid = new THREE.GridHelper(30, 30, 0x312e81, 0x111827);
+      grid.position.y = -3.6;
+      scene.add(grid);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      psgGroup = new THREE.Group();
+      brainGroup = new THREE.Group();
+      glymphGroup = new THREE.Group();
+      fmriGroup = new THREE.Group();
+
+      rootGroup.add(psgGroup);
+      rootGroup.add(brainGroup);
+      rootGroup.add(glymphGroup);
+      rootGroup.add(fmriGroup);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      buildPsgClinical3DScene();
+      buildExplodedBrain3DScene();
+      buildGlymphaticAndReceptor3DScene();
+      buildFmriScanner3DScene();
+
+      updateModeVisibility();
+      setCameraView('iso');
+      syncAllTelemetryAndCharts();
+      setupPointerControls(canvas, container);
+      drawReferenceAtlasCanvases();
+      renderClinicalCasesQuiz();
+
+      requestAnimationFrame(masterRenderLoop);
+    }
+
+    function registerMesh(mesh, title, badge, desc, meta, onClickFn) {
+      mesh.userData = { title, badge, desc, meta, onClickFn };
+      interactableMeshes.push(mesh);
+      return mesh;
+    }
+
+    function makeLabelSprite(text, borderHex = '#6366f1', scale = 1.85) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 280;
+      cvs.height = 64;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+      ctx.strokeStyle = borderHex;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(4, 8, 272, 48, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 21px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 140, 33);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(scale, scale * 0.23, 1);
+      spriteLabels.push(sp);
+      return sp;
+    }
+
+    // =========================================================================
+    // 2B. PROCEDURAL HIGH-RESOLUTION NEURO-SCULPTING & PBR TEXTURE ENGINE
+    //     (Models deep Gyri/Sulci, Arbor Vitae, Corpus Callosum Striae & Ecorché)
+    // =========================================================================
+    const NEURO_TEXTURES = {
+      cortexBump: null,
+      cerebellumBump: null,
+      callosumBump: null,
+      ecorcheBump: null
+    };
+
+    function initNeuroProceduralTextures() {
+      if (NEURO_TEXTURES.cortexBump) return;
+
+      // 1. High-resolution Cerebral Cortex Micro-Sulci & Pial Vessel Bump Texture
+      const cCvs = document.createElement('canvas');
+      cCvs.width = 512;
+      cCvs.height = 512;
+      const cCtx = cCvs.getContext('2d');
+      const imgData = cCtx.createImageData(512, 512);
+      const d = imgData.data;
+      for (let y = 0; y < 512; y++) {
+        for (let x = 0; x < 512; x++) {
+          const u = (x / 512) * Math.PI * 2;
+          const v = (y / 512) * Math.PI * 2;
+          const w1 = Math.sin(u * 6 + Math.cos(v * 5) * 1.6);
+          const w2 = Math.cos(v * 7 - Math.sin(u * 6) * 1.6);
+          const w3 = Math.sin((u + v) * 12 + Math.sin(u * 9 - v * 8));
+          const ridge = 1.0 - Math.pow(Math.abs(w1 * w2), 0.45);
+          const micro = 0.85 * ridge + 0.15 * (0.5 + 0.5 * w3);
+          const val = Math.max(0, Math.min(255, Math.floor(micro * 255)));
+          const idx = (y * 512 + x) * 4;
+          d[idx] = val;
+          d[idx + 1] = val;
+          d[idx + 2] = val;
+          d[idx + 3] = 255;
+        }
+      }
+      cCtx.putImageData(imgData, 0, 0);
+      NEURO_TEXTURES.cortexBump = new THREE.CanvasTexture(cCvs);
+      NEURO_TEXTURES.cortexBump.wrapS = NEURO_TEXTURES.cortexBump.wrapT = THREE.RepeatWrapping;
+
+      // 2. Cerebellar Horizontal Folia & Arbor Vitae Texture
+      const cbCvs = document.createElement('canvas');
+      cbCvs.width = 512;
+      cbCvs.height = 512;
+      const cbCtx = cbCvs.getContext('2d');
+      const cbImg = cbCtx.createImageData(512, 512);
+      const cbd = cbImg.data;
+      for (let y = 0; y < 512; y++) {
+        for (let x = 0; x < 512; x++) {
+          const u = x / 512;
+          const v = y / 512;
+          const folia = Math.abs(Math.sin(v * 140 + Math.sin(u * 18) * 1.8));
+          const groove = Math.pow(folia, 0.38);
+          const val = Math.floor(groove * 255);
+          const idx = (y * 512 + x) * 4;
+          cbd[idx] = val;
+          cbd[idx + 1] = val;
+          cbd[idx + 2] = val;
+          cbd[idx + 3] = 255;
+        }
+      }
+      cbCtx.putImageData(cbImg, 0, 0);
+      NEURO_TEXTURES.cerebellumBump = new THREE.CanvasTexture(cbCvs);
+      NEURO_TEXTURES.cerebellumBump.wrapS = NEURO_TEXTURES.cerebellumBump.wrapT = THREE.RepeatWrapping;
+
+      // 3. Ecorché Striated Muscle Fiber Bump Texture (Matching 8e476b4b.jpeg)
+      const ecCvs = document.createElement('canvas');
+      ecCvs.width = 256;
+      ecCvs.height = 256;
+      const ecCtx = ecCvs.getContext('2d');
+      const ecImg = ecCtx.createImageData(256, 256);
+      const ecd = ecImg.data;
+      for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+          const st = 0.5 + 0.5 * Math.sin((x * 0.55 + y * 0.25) + Math.sin(y * 0.12) * 2.0);
+          const val = Math.floor((0.35 + 0.65 * Math.pow(st, 0.6)) * 255);
+          const idx = (y * 256 + x) * 4;
+          ecd[idx] = val;
+          ecd[idx + 1] = val;
+          ecd[idx + 2] = val;
+          ecd[idx + 3] = 255;
+        }
+      }
+      ecCtx.putImageData(ecImg, 0, 0);
+      NEURO_TEXTURES.ecorcheBump = new THREE.CanvasTexture(ecCvs);
+      NEURO_TEXTURES.ecorcheBump.wrapS = NEURO_TEXTURES.ecorcheBump.wrapT = THREE.RepeatWrapping;
+    }
+
+    // Domain-Warped 3D Gyral & Sulcal Folding Function
+    // Produces realistic rounded meandering gyri separated by deep, narrow sulcal crevices!
+    function evaluateGyralFold(x, y, z) {
+      const wx = x * 2.15 + 0.28 * Math.sin(y * 3.6 + z * 2.9) + 0.14 * Math.cos(z * 5.8 - x * 4.2);
+      const wy = y * 2.15 + 0.28 * Math.sin(z * 3.8 + x * 2.7) + 0.14 * Math.cos(x * 5.4 + y * 4.5);
+      const wz = z * 2.15 + 0.28 * Math.sin(x * 3.3 - y * 3.1) + 0.14 * Math.cos(y * 5.9 - z * 4.1);
+
+      // Primary, secondary, and tertiary cortical sulci
+      const s1 = Math.abs(Math.sin(wx * 3.4 + wy * 1.9 - wz * 1.4));
+      const s2 = Math.abs(Math.cos(wy * 3.7 - wz * 2.8 + wx * 1.3));
+      const s3 = Math.abs(Math.sin(wz * 4.3 + wx * 2.6 + wy * 2.1));
+      const s4 = Math.abs(Math.sin((wx - wy + wz) * 5.2));
+
+      // Sharp V-shaped sulcal valleys (when s -> 0) and broad rounded gyral crowns
+      const r1 = 1.0 - Math.pow(1.0 - s1, 2.35);
+      const r2 = 1.0 - Math.pow(1.0 - s2, 2.35);
+      const r3 = 1.0 - Math.pow(1.0 - s3, 2.15);
+      const r4 = 1.0 - Math.pow(1.0 - s4, 1.95);
+
+      // Combine octaves so sulcal crevices interlock like real cerebral convolutions
+      const minSulcus = Math.min(r1, r2 * 0.95 + 0.05, r3 * 0.92 + 0.08);
+      const crownDetail = 0.62 * minSulcus + 0.26 * ((r1 + r2 + r3) / 3.0) + 0.12 * r4;
+      return Math.max(0.0, Math.min(1.0, crownDetail));
+    }
+
+    // Build a Sculpted Cerebral Lobe or Hemisphere Mesh with realistic anatomical proportions,
+    // Sylvian fissure, flat medial sagittal wall, and vertex-colored sulcal crevices
+    function createSculptedCorticalLobeGeometry(lobeKey, sideSign, sulcalIntensity = 1.0) {
+      // High-density mesh so every gyrus and sulcus is genuinely 3D sculpted geometry
+      const geom = new THREE.SphereBufferGeometry(1.0, 84, 64);
+      const pos = geom.attributes.position;
+      const count = pos.count;
+      const colors = new Float32Array(count * 3);
+      const basePositions = new Float32Array(count * 3);
+      const foldHeights = new Float32Array(count);
+
+      // Lobe specific coordinate shaping so the 4 lobes interlock into a true human brain
+      // (z > 0 is Anterior/Frontal, z < 0 is Posterior/Occipital, y > 0 is Superior, |x| is Lateral)
+      for (let i = 0; i < count; i++) {
+        let ux = pos.getX(i);
+        let uy = pos.getY(i);
+        let uz = pos.getZ(i);
+
+        let px = ux;
+        let py = uy;
+        let pz = uz;
+
+        if (lobeKey === 'frontal') {
+          // Frontal Lobe: large anterior vault, flat medial wall, orbital base, precentral gyrus back
+          px = ux * 1.18 + sideSign * 0.66;
+          py = uy * 1.15 + 0.62;
+          pz = uz * 1.38 + 1.08;
+          // Taper anterior frontal pole
+          if (uz > 0.2) {
+            const taper = 1.0 - 0.18 * (uz - 0.2);
+            px *= taper;
+            py *= (1.0 - 0.12 * (uz - 0.2));
+          }
+          // Flatten orbital base inferiorly
+          if (uy < -0.35) py += (-0.35 - uy) * 0.35;
+        } else if (lobeKey === 'parietal') {
+          // Superior-Posterior Parietal Lobe crown
+          px = ux * 1.22 + sideSign * 0.68;
+          py = uy * 1.08 + 0.92;
+          pz = uz * 1.15 - 0.52;
+        } else if (lobeKey === 'temporal') {
+          // Temporal Lobe projecting anteriorly-inferiorly below the deep Sylvian Fissure!
+          px = ux * 0.86 + sideSign * 1.28;
+          py = uy * 0.72 - 0.28 + uz * 0.16;
+          pz = uz * 1.48 + 0.18;
+          // Carve the superior Sylvian fissure slope
+          if (uy > 0.35) py -= (uy - 0.35) * 0.22;
+        } else if (lobeKey === 'occipital') {
+          // Occipital Pole tapering posteriorly above tentorium cerebelli
+          px = ux * 1.05 + sideSign * 0.58;
+          py = uy * 0.96 + 0.28;
+          pz = uz * 1.10 - 1.78;
+          if (uz < -0.2) {
+            const occTaper = 1.0 - 0.22 * (-0.2 - uz);
+            px *= occTaper;
+            py *= occTaper;
+          }
+        }
+
+        // Enforce flat Medial Sagittal Wall along the interhemispheric fissure (matching c0914f0c.jpeg!)
+        if (sideSign > 0 && px < 0.07) {
+          px = 0.05 + (px - 0.07) * 0.12;
+        } else if (sideSign < 0 && px > -0.07) {
+          px = -0.05 + (px + 0.07) * 0.12;
+        }
+
+        // Carve medial diencephalic cavity so Corpus Callosum & Thalamus are cleanly exposed on sagittal view
+        const medDist = Math.abs(px);
+        const coreR = Math.hypot(py - 0.22, (pz - 0.05) * 0.72);
+        if (medDist < 0.48 && coreR < 1.15 && lobeKey !== 'temporal') {
+          const pushOut = (1.15 - coreR) * 0.38;
+          px += sideSign * pushOut;
+        }
+
+        // Evaluate 3D Gyral & Sulcal Folding at global brain coordinate
+        const fold = evaluateGyralFold(px * 0.82, py * 0.82, pz * 0.78);
+        foldHeights[i] = fold;
+
+        // Normal displacement for deep sulcal grooves & rounded gyral ridges
+        const nLen = Math.hypot(ux, uy, uz) || 1.0;
+        const disp = (fold - 0.42) * 0.165 * sulcalIntensity;
+        // Slightly gentler displacement on flat medial surface so medial gyri look clean like c0914f0c.jpeg
+        const medFactor = Math.abs(px) < 0.14 ? 0.58 : 1.0;
+
+        const fx = px + (ux / nLen) * disp * medFactor;
+        const fy = py + (uy / nLen) * disp * medFactor;
+        const fz = pz + (uz / nLen) * disp * medFactor;
+
+        pos.setXYZ(i, fx, fy, fz);
+        basePositions[i * 3] = px;
+        basePositions[i * 3 + 1] = py;
+        basePositions[i * 3 + 2] = pz;
+      }
+
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.userData = { basePositions, foldHeights, lobeKey, sideSign };
+      colorizeCorticalGeometry(geom, NEURO_STATE.renderStyle);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // Dynamically re-colors cortical vertices for Wet Biological PBR (c0914f0c.jpeg),
+    // Lobe Atlas, Blender Pastel Face-Sets (aab0d06e.jpeg), or ZBrush Ecorché Clay (8e476b4b.jpeg)
+    function colorizeCorticalGeometry(geom, styleMode) {
+      if (!geom || !geom.userData || !geom.userData.foldHeights) return;
+      const colors = geom.attributes.color.array;
+      const folds = geom.userData.foldHeights;
+      const lobeKey = geom.userData.lobeKey;
+      const count = folds.length;
+
+      // Crown & Sulcus palettes
+      let crownRGB = [0.93, 0.69, 0.63]; // Wet pinkish-salmon living/preserved cortex (c0914f0c.jpeg)
+      let midRGB   = [0.82, 0.49, 0.45];
+      let sulcRGB  = [0.24, 0.06, 0.09]; // Deep vascular crimson-brown sulcal crevice
+
+      if (styleMode === 'pbr' || styleMode === 'xray' || styleMode === 'wire') {
+        // Subtle anatomical regional tinting on realistic wet biological cortex
+        if (lobeKey === 'frontal') {
+          crownRGB = [0.94, 0.68, 0.62];
+          midRGB   = [0.83, 0.48, 0.44];
+        } else if (lobeKey === 'parietal') {
+          crownRGB = [0.92, 0.71, 0.65];
+          midRGB   = [0.80, 0.50, 0.46];
+        } else if (lobeKey === 'temporal') {
+          crownRGB = [0.90, 0.65, 0.59];
+          midRGB   = [0.78, 0.46, 0.42];
+        } else if (lobeKey === 'occipital') {
+          crownRGB = [0.89, 0.67, 0.63];
+          midRGB   = [0.76, 0.45, 0.43];
+        }
+      } else if (styleMode === 'lobe') {
+        // Classic Neuro-Atlas Lobe Colors with realistic dark sulcal AO grooves
+        const map = {
+          frontal:   { c: [0.95, 0.36, 0.62], m: [0.75, 0.18, 0.45], s: [0.22, 0.04, 0.12] },
+          parietal:  { c: [0.22, 0.84, 0.48], m: [0.12, 0.62, 0.32], s: [0.04, 0.18, 0.09] },
+          temporal:  { c: [0.25, 0.75, 0.96], m: [0.10, 0.52, 0.78], s: [0.04, 0.14, 0.25] },
+          occipital: { c: [0.64, 0.42, 0.96], m: [0.45, 0.24, 0.78], s: [0.14, 0.06, 0.26] }
+        };
+        const pal = map[lobeKey] || map.frontal;
+        crownRGB = pal.c;
+        midRGB = pal.m;
+        sulcRGB = pal.s;
+      } else if (styleMode === 'quad') {
+        // Blender 2.8+ Pastel Sculpt Face-Set Colors (Matching aab0d06e.jpeg!)
+        const map = {
+          frontal:   { c: [0.88, 0.58, 0.74], m: [0.72, 0.42, 0.58], s: [0.25, 0.14, 0.20] },
+          parietal:  { c: [0.58, 0.76, 0.88], m: [0.42, 0.58, 0.72], s: [0.14, 0.20, 0.26] },
+          temporal:  { c: [0.62, 0.84, 0.68], m: [0.45, 0.68, 0.52], s: [0.15, 0.24, 0.18] },
+          occipital: { c: [0.86, 0.78, 0.56], m: [0.68, 0.60, 0.40], s: [0.24, 0.20, 0.12] }
+        };
+        const pal = map[lobeKey] || map.frontal;
+        crownRGB = pal.c;
+        midRGB = pal.m;
+        sulcRGB = pal.s;
+      } else if (styleMode === 'clay') {
+        // ZBrush Ecorché Striated Muscle / Clay MatCap (Matching 8e476b4b.jpeg!)
+        crownRGB = [0.76, 0.46, 0.38];
+        midRGB   = [0.58, 0.30, 0.24];
+        sulcRGB  = [0.22, 0.08, 0.06];
+      }
+
+      for (let i = 0; i < count; i++) {
+        const f = folds[i];
+        let r, g, b;
+        if (f < 0.36) {
+          const t = f / 0.36;
+          r = sulcRGB[0] + (midRGB[0] - sulcRGB[0]) * t;
+          g = sulcRGB[1] + (midRGB[1] - sulcRGB[1]) * t;
+          b = sulcRGB[2] + (midRGB[2] - sulcRGB[2]) * t;
+        } else {
+          const t = (f - 0.36) / 0.64;
+          r = midRGB[0] + (crownRGB[0] - midRGB[0]) * t;
+          g = midRGB[1] + (crownRGB[1] - midRGB[1]) * t;
+          b = midRGB[2] + (crownRGB[2] - midRGB[2]) * t;
+        }
+        colors[i * 3]     = r;
+        colors[i * 3 + 1] = g;
+        colors[i * 3 + 2] = b;
+      }
+      geom.attributes.color.needsUpdate = true;
+    }
+
+    // Build Sculpted Cerebellum with Fine Horizontal Folia & Sagittal Arbor Vitae (c0914f0c.jpeg)
+    function createSculptedCerebellumGeometry() {
+      const geom = new THREE.SphereBufferGeometry(1.0, 88, 68);
+      const pos = geom.attributes.position;
+      const count = pos.count;
+      const colors = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        const ux = pos.getX(i);
+        const uy = pos.getY(i);
+        const uz = pos.getZ(i);
+
+        // Bi-hemispheric cerebellar envelope + central vermis indentation
+        const absX = Math.abs(ux);
+        const vermisIndent = Math.exp(-absX * absX * 14.0) * 0.14;
+        let px = ux * 1.48;
+        let py = uy * (0.86 - vermisIndent);
+        let pz = uz * (0.98 - vermisIndent * 1.2);
+
+        // Flatten anterior tentorial notch facing Pons/4th ventricle
+        if (uz > 0.25) pz -= (uz - 0.25) * 0.35;
+
+        // Characteristic tight horizontal Cerebellar Folia grooves
+        const foliaWave = Math.abs(Math.sin(py * 38.0 + 1.8 * Math.cos(px * 4.5) + 0.8 * Math.sin(pz * 6.0)));
+        const foliaRidge = 1.0 - Math.pow(1.0 - foliaWave, 2.4);
+        const disp = (foliaRidge - 0.4) * 0.065;
+
+        const nLen = Math.hypot(ux, uy, uz) || 1.0;
+        pos.setXYZ(i, px + (ux / nLen) * disp, py + (uy / nLen) * disp, pz + (uz / nLen) * disp);
+
+        // Arbor Vitae ("Tree of Life") white matter pattern near medial sagittal plane (|px| < 0.22)
+        const isMedialCut = Math.abs(px) < 0.20;
+        const arborBranch = Math.sin(py * 16.0 + pz * 12.0) * Math.cos(pz * 14.0 - py * 9.0);
+        if (isMedialCut && arborBranch > 0.18) {
+          // Cream-ivory myelinated Arbor Vitae branches on sagittal cut!
+          colors[i * 3]     = 0.95;
+          colors[i * 3 + 1] = 0.89;
+          colors[i * 3 + 2] = 0.78;
+        } else {
+          // Reddish-taupe / chestnut cerebellar cortex with dark folia fissures (c0914f0c.jpeg)
+          colors[i * 3]     = 0.32 + 0.50 * foliaRidge;
+          colors[i * 3 + 1] = 0.15 + 0.36 * foliaRidge;
+          colors[i * 3 + 2] = 0.16 + 0.33 * foliaRidge;
+        }
+      }
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // Build Sculpted Brainstem: Midbrain, Bulging Pons with Transverse Fibers, Medulla Oblongata
+    function createSculptedBrainstemGeometry() {
+      const geom = new THREE.CylinderBufferGeometry(0.46, 0.32, 2.75, 56, 64);
+      const pos = geom.attributes.position;
+      const count = pos.count;
+      const colors = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        let x = pos.getX(i);
+        let y = pos.getY(i); // -1.375 (Medulla inferior) to +1.375 (Midbrain superior)
+        let z = pos.getZ(i);
+
+        const yn = y / 1.375; // -1 to +1
+        const angle = Math.atan2(x, z);
+
+        // 1. Bulging Anterior Belly of the Pons (yn in [-0.15, +0.55], z > 0)
+        const ponsEnv = Math.exp(-Math.pow((yn - 0.20) / 0.36, 2));
+        if (z > -0.1) {
+          const forwardBulge = ponsEnv * Math.max(0, Math.cos(angle * 0.85)) * 0.46;
+          z += forwardBulge;
+          x *= (1.0 + ponsEnv * 0.38);
+          // Transverse Pontocerebellar Fiber striations across the Pons
+          const stria = Math.sin(y * 48.0 + Math.cos(x * 8.0) * 1.5) * 0.016 * ponsEnv;
+          z += stria;
+        }
+
+        // 2. Midbrain Cerebral Peduncles (yn > 0.55) & Posterior Tectum (Colliculi)
+        if (yn > 0.50) {
+          const mbFactor = (yn - 0.50) / 0.50;
+          x *= (1.0 + mbFactor * 0.25);
+          // Interpeduncular fossa indentation anteriorly
+          if (z > 0 && Math.abs(x) < 0.18) {
+            z -= (0.18 - Math.abs(x)) * 0.45 * mbFactor;
+          }
+        }
+
+        // 3. Medulla Oblongata (yn < -0.25): Paired Pyramids & Lateral Olives + Anterior Median Fissure
+        if (yn < -0.22) {
+          const medFactor = Math.min(1.0, (-0.22 - yn) / 0.78);
+          // Anterior median fissure groove
+          if (z > 0 && Math.abs(x) < 0.09) {
+            z -= (0.09 - Math.abs(x)) * 0.55 * medFactor;
+          }
+          // Olivary prominence laterally
+          const oliveEnv = Math.exp(-Math.pow((yn + 0.52) / 0.22, 2)) * Math.exp(-Math.pow((Math.abs(x) - 0.28) / 0.12, 2));
+          if (z > -0.05) {
+            x += Math.sign(x) * oliveEnv * 0.11;
+            z += oliveEnv * 0.09;
+          }
+        }
+
+        // Slight anatomical tilt (brainstem slopes anteriorly as it ascends)
+        z += yn * 0.34;
+
+        pos.setXYZ(i, x, y, z);
+
+        // Realistic ivory-salmon myelinated brainstem coloration with darker pontine/medullary grooves
+        const grooveShade = 0.88 + 0.12 * Math.sin(y * 36.0);
+        colors[i * 3]     = Math.min(1, (0.91 - 0.06 * ponsEnv) * grooveShade);
+        colors[i * 3 + 1] = Math.min(1, (0.76 - 0.08 * ponsEnv) * grooveShade);
+        colors[i * 3 + 2] = Math.min(1, (0.68 - 0.09 * ponsEnv) * grooveShade);
+      }
+
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // Build Sculpted Corpus Callosum (Rostrum, Genu, Body, Splenium) matching c0914f0c.jpeg
+    function createSculptedCorpusCallosumGeometry() {
+      const curvePts = [
+        new THREE.Vector3(0, -0.02, 1.05),  // Rostrum
+        new THREE.Vector3(0, 0.22, 1.38),   // Genu (thick anterior knee)
+        new THREE.Vector3(0, 0.62, 1.02),   // Anterior Body
+        new THREE.Vector3(0, 0.82, 0.25),   // Mid-Body (Truncus)
+        new THREE.Vector3(0, 0.74, -0.52),  // Isthmus
+        new THREE.Vector3(0, 0.36, -1.18)   // Splenium (thick posterior bulb)
+      ];
+      const curve = new THREE.CatmullRomCurve3(curvePts);
+      const geom = new THREE.TubeBufferGeometry(curve, 64, 0.23, 24, false);
+      const pos = geom.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i);
+        let y = pos.getY(i);
+        let z = pos.getZ(i);
+        // Widen mediolaterally and thicken at Genu (z > 0.9) and Splenium (z < -0.8)
+        x *= 2.15;
+        if (z > 0.85 || z < -0.75) {
+          y *= 1.08;
+        }
+        // Subtle transverse callosal striae
+        y += Math.sin(z * 28.0) * 0.012;
+        pos.setXYZ(i, x, y, z);
+      }
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // Build Sculpted Ecorché Head, Face, Cranium & Neck Muscles (Matching 8e476b4b.jpeg & aab0d06e.jpeg)
+    function createSculptedEcorcheHeadGeometry() {
+      const geom = new THREE.SphereBufferGeometry(1.0, 72, 56);
+      const pos = geom.attributes.position;
+      const count = pos.count;
+      const colors = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        let ux = pos.getX(i);
+        let uy = pos.getY(i);
+        let uz = pos.getZ(i);
+
+        // Anatomical head & neck proportions (z > 0 is face, z < 0 is occiput, y > 0 is cranium, y < 0 is jaw/neck)
+        let x = ux * 2.15;
+        let y = uy * 2.55;
+        let z = uz * 2.48;
+
+        // Cranial vault expansion superiorly
+        if (uy > 0.0) {
+          x *= (1.0 + 0.08 * Math.sin(uy * Math.PI));
+          z *= (1.0 + 0.06 * Math.sin(uy * Math.PI));
+        }
+        // Facial plane, brow ridge, nose bridge, cheekbones (zygomatic), jaw (mandible) & neck
+        if (uy < 0.15 && uz > 0.15) {
+          // Orbital sockets indentation
+          const eyeDistL = Math.hypot(ux - 0.30, uy - 0.02);
+          const eyeDistR = Math.hypot(ux + 0.30, uy - 0.02);
+          if (eyeDistL < 0.22) z -= (0.22 - eyeDistL) * 1.15;
+          if (eyeDistR < 0.22) z -= (0.22 - eyeDistR) * 1.15;
+
+          // Nasal bridge & tip projection
+          if (Math.abs(ux) < 0.16 && uy < 0.04 && uy > -0.36) {
+            z += (0.16 - Math.abs(ux)) * 2.2 * (1.0 - Math.abs(uy + 0.16) * 2.5);
+          }
+          // Zygomatic arch prominence
+          if (Math.abs(ux) > 0.38 && uy < -0.02 && uy > -0.35) {
+            x += Math.sign(ux) * 0.18;
+          }
+        }
+        // Taper mandible & sculpt cylindrical muscular neck inferiorly (Sternocleidomastoid)
+        if (uy < -0.35) {
+          const neckT = Math.min(1.0, (-0.35 - uy) / 0.65);
+          x *= (1.0 - 0.38 * neckT);
+          z *= (1.0 - 0.32 * neckT);
+          y -= neckT * 0.55;
+        }
+
+        // Ecorché muscle fiber bundle ridges (Temporalis, Frontalis, Masseter, Sternocleidomastoid)
+        const fiber = Math.sin(x * 14.0 + y * 9.0) * Math.cos(y * 12.0 - z * 8.0) * 0.032;
+        pos.setXYZ(i, x + ux * fiber, y + uy * fiber, z + uz * fiber);
+
+        // Colorize: Tendon/Galea Aponeurotica & Cranial Bone vs Striated Ecorché Muscle Bundles (8e476b4b.jpeg)
+        const isCranialDome = uy > 0.42 || (Math.abs(ux) < 0.22 && uy > 0.15 && uz > 0.45);
+        const fShade = 0.85 + 0.15 * Math.sin(x * 18.0 + y * 14.0);
+        if (isCranialDome) {
+          // Pale ivory cranial bone / galea aponeurotica
+          colors[i * 3]     = 0.86 * fShade;
+          colors[i * 3 + 1] = 0.78 * fShade;
+          colors[i * 3 + 2] = 0.70 * fShade;
+        } else {
+          // Rich terracotta-crimson ecorché muscle fibers
+          colors[i * 3]     = 0.74 * fShade;
+          colors[i * 3 + 1] = 0.36 * fShade;
+          colors[i * 3 + 2] = 0.31 * fShade;
+        }
+      }
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // =========================================================================
+    // 3. MODE 1 BUILDER: 3D CLINICAL POLYSOMNOGRAPHY (PSG) PATIENT & SENSORS
+    //    (Upgraded with Sculpted Ecorché Head/Neck + Visible 3D Convoluted Brain!)
+    // =========================================================================
+    function buildPsgClinical3DScene() {
+      initNeuroProceduralTextures();
+      psgGroup.clear();
+
+      // Sleep Lab Bed & Pillow
+      const bedMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.7, 15.5), bedMat);
+      bed.position.set(0, -3.1, -0.5);
+      psgGroup.add(bed);
+
+      const pillow = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 0.65, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+      );
+      pillow.position.set(0, -2.55, -4.1);
+      psgGroup.add(pillow);
+
+      // Sculpted Anatomical Ecorché Head positioned supine on the pillow (facing +Y)
+      const ecorcheHeadGeom = createSculptedEcorcheHeadGeometry();
+      const headMat = new THREE.MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.38,
+        clearcoat: 0.25,
+        bumpMap: NEURO_TEXTURES.ecorcheBump,
+        bumpScale: 0.025,
+        transparent: true,
+        opacity: 0.58,
+        depthWrite: false
+      });
+      const head = new THREE.Mesh(ecorcheHeadGeom, headMat);
+      head.scale.set(0.86, 0.86, 0.86);
+      head.rotation.x = -Math.PI / 2; // Supine: face looking up (+Y), crown toward -Z
+      head.position.set(0, -0.55, -3.6);
+      psgGroup.add(head);
+
+      // Realistic Convoluted 3D Brain visible INSIDE the translucent PSG Patient Head!
+      const innerBrainGroup = new THREE.Group();
+      innerBrainGroup.position.set(0, -0.55, -3.75);
+      innerBrainGroup.rotation.x = -Math.PI / 2;
+      innerBrainGroup.scale.set(0.58, 0.58, 0.58);
+      ['frontal', 'parietal', 'temporal', 'occipital'].forEach(lk => {
+        [-1, 1].forEach(sSign => {
+          const g = createSculptedCorticalLobeGeometry(lk, sSign, 0.9);
+          const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({
+            vertexColors: true,
+            roughness: 0.3,
+            clearcoat: 0.85,
+            bumpMap: NEURO_TEXTURES.cortexBump,
+            bumpScale: 0.03
+          }));
+          innerBrainGroup.add(m);
+        });
+      });
+      psgGroup.add(innerBrainGroup);
+
+      // Eyes (animate during REM!)
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), eyeMat);
+      eyeL.position.set(0.62, 0.85, -2.15);
+      psgRefs.eyeLeft = eyeL;
+      psgGroup.add(eyeL);
+
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), eyeMat);
+      eyeR.position.set(-0.62, 0.85, -2.15);
+      psgRefs.eyeRight = eyeR;
+      psgGroup.add(eyeR);
+
+      // Torso
+      const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.1, 1.95, 6.2, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
+      );
+      torso.rotation.x = Math.PI / 2;
+      torso.position.set(0, -1.75, 1.4);
+      psgGroup.add(torso);
+
+      // Right Arm & Hand with Index/Middle Finger Sensors (EDA/GSR + SpO2 Oximeter)
+      const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xdba885, roughness: 0.38, clearcoat: 0.15 });
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.40, 4.6, 16), skinMat);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(-2.75, -1.9, 1.8);
+      psgGroup.add(arm);
+
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.32, 1.25), skinMat);
+      hand.position.set(-2.75, -1.9, 4.4);
+      psgGroup.add(hand);
+
+      // --- 1. EEG 10-20 ELECTRODES (F3, F4, C3, C4, O1, O2) ---
+      const eegSpecs = [
+        { id: 'F3', pos: [0.75, 1.25, -2.9], desc: 'Điện cực Trán Trái (F3-M2): Đặt ngay trên hồi trán của vỏ não 3D bên dưới, ghi nhận rõ nhất sóng chậm Delta (0.5–2 Hz, >75 µV) ở N3 và K-complex ở N2.' },
+        { id: 'F4', pos: [-0.75, 1.25, -2.9], desc: 'Điện cực Trán Phải (F4-M1): Chuẩn AASM để đánh giá hoạt tính sóng chậm SWA (Slow-Wave Activity) phản ánh áp lực ngủ nội cân bằng Process S.' },
+        { id: 'C3', pos: [0.95, 1.40, -3.7], desc: 'Điện cực Trung Tâm Trái (C3-M2): Đặt trên rãnh trung tâm (Rolando), tối ưu để phát hiện Thoi ngủ (Sleep Spindles 11–16 Hz do đồi thị phát nhịp) ở N2.' },
+        { id: 'C4', pos: [-0.95, 1.40, -3.7], desc: 'Điện cực Trung Tâm Phải (C4-M1): Ghi hoạt động điện vỏ não vận động – cảm giác qua các chu kỳ NREM và REM.' },
+        { id: 'O1', pos: [0.65, 0.95, -4.9], desc: 'Điện cực Chẩm Trái (O1-M2): Đặt trên thùy chẩm, ghi nhận Nhịp Alpha (8–13 Hz) khi nhắm mắt thư giãn lúc thức và sự biến mất nhịp Alpha khi vào N1.' },
+        { id: 'O2', pos: [-0.65, 0.95, -4.9], desc: 'Điện cực Chẩm Phải (O2-M1): Ghi nhận sóng thị giác chẩm và sóng PGO (Ponto-Geniculo-Occipital) trong giấc ngủ REM.' }
+      ];
+
+      const goldCupMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.2 });
+      eegSpecs.forEach(es => {
+        const el = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), goldCupMat.clone());
+        el.position.set(...es.pos);
+        psgGroup.add(el);
+        psgRefs.electrodes[es.id] = el;
+
+        const sp = makeLabelSprite(`EEG ${es.id}`, '#38bdf8', 1.2);
+        sp.position.set(es.pos[0] * 1.35, es.pos[1] + 0.45, es.pos[2]);
+        psgGroup.add(sp);
+
+        registerMesh(el, `Điện Cực Não Đồ EEG ${es.id} (Hệ Quốc Tế 10–20)`, 'Trở kháng < 5 kΩ', es.desc, 'Tần số lấy mẫu chuẩn AASM: 500 Hz | Bộ lọc: 0.3–35 Hz', null);
+      });
+
+      // --- 2. EOG ELECTRODES (Left & Right Outer Canthus) ---
+      const eogMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6 });
+      const eogL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), eogMat);
+      eogL.position.set(1.12, 0.75, -2.25);
+      psgGroup.add(eogL);
+      const eogR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), eogMat);
+      eogR.position.set(-1.12, 0.75, -2.25);
+      psgGroup.add(eogR);
+      psgRefs.electrodes.EOG = eogL;
+
+      const eogSp = makeLabelSprite('EOG (Điện nhãn đồ)', '#f59e0b', 1.6);
+      eogSp.position.set(2.1, 1.1, -2.1);
+      psgGroup.add(eogSp);
+
+      registerMesh(eogL, 'Điện Nhãn Đồ (EOG: E1-M2 & E2-M2)', 'Lưỡng cực Giác mạc – Võng mạc', 'Đo hiệu điện thế lưỡng cực của nhãn cầu (giác mạc mang điện dương so với võng mạc mang điện âm). Giúp phân biệt mắt lăn chậm ở N1 với chuyển động mắt nhanh liên hợp (Rapid Eye Movements) đặc trưng của giấc ngủ REM.', 'Đặt cách khóe mắt ngoài 1 cm trên/dưới mặt phẳng ngang', null);
+
+      // --- 3. SUBMENTAL CHIN EMG ELECTRODES ---
+      const emgMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.6 });
+      const chinEmg = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 16), emgMat);
+      chinEmg.position.set(0, -0.35, -1.65);
+      psgGroup.add(chinEmg);
+      psgRefs.electrodes.EMG = chinEmg;
+
+      const emgSp = makeLabelSprite('Chin EMG (Điện cơ cằm)', '#f43f5e', 1.75);
+      emgSp.position.set(1.9, -0.3, -1.3);
+      psgGroup.add(emgSp);
+
+      registerMesh(chinEmg, 'Điện Cơ Dưới Cằm (Submental Chin EMG)', 'Trương lực cơ xương', 'Tiêu chuẩn bắt buộc để xác định sự mất trương lực cơ hoàn toàn (REM Atonia) trong giấc ngủ REM. Trong bệnh Rối loạn hành vi giấc ngủ REM (RBD), trương lực cơ cằm tăng cao bất thường khiến bệnh nhân cử động theo giấc mơ.', 'Tần số lọc: 10–100 Hz', null);
+
+      // --- 4. NASAL AIRFLOW CANNULA & THORACOABDOMINAL RIP BELTS ---
+      const nasalSensor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.09, 1.3, 12),
+        new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x2563eb, emissiveIntensity: 0.5 })
+      );
+      nasalSensor.rotation.z = Math.PI / 2;
+      nasalSensor.position.set(0, 0.15, -1.62);
+      psgGroup.add(nasalSensor);
+      psgRefs.electrodes.RESP = nasalSensor;
+
+      registerMesh(nasalSensor, 'Cảm Biến Áp Suất Mũi & Nhiệt Điện Trở Mũi–Miệng', 'Airflow Sensor', 'Đo lưu lượng khí hít vào/thở ra để phát hiện cơn Ngưng thở (Apnea: giảm ≥90% biên độ trong ≥10s) và Giảm thở (Hypopnea: giảm ≥30% biên độ kèm giảm SpO₂ ≥3% hoặc vi thức tỉnh).', 'Tiêu chuẩn chẩn đoán OSA của AASM', null);
+
+      const beltMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+      const chestBelt = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.12, 12, 32), beltMat);
+      chestBelt.position.set(0, -1.75, 0.1);
+      psgRefs.chestBelt = chestBelt;
+      psgGroup.add(chestBelt);
+
+      const abdoBelt = new THREE.Mesh(new THREE.TorusGeometry(2.04, 0.12, 12, 32), beltMat.clone());
+      abdoBelt.position.set(0, -1.75, 2.1);
+      psgRefs.abdoBelt = abdoBelt;
+      psgGroup.add(abdoBelt);
+
+      registerMesh(chestBelt, 'Đai Cảm Biến Cảm Ứng Thể Tích Ngực – Bụng (RIP Belts)', 'Nỗ lực hô hấp', 'Ghi nhận chuyển động giãn nở lồng ngực và ổ bụng. Nếu dòng khí mũi ngừng nhưng đai ngực/bụng vẫn co kéo ngược pha nhau → Ngưng thở tắc nghẽn (OSA).', 'Respiratory Inductance Plethysmography', null);
+
+      // --- 5. ECG LEAD II ELECTRODES (Chest) ---
+      const ecgMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.7 });
+      const ecgMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 18), ecgMat);
+      ecgMesh.position.set(-0.95, 0.32, 0.8);
+      psgGroup.add(ecgMesh);
+      psgRefs.electrodes.ECG = ecgMesh;
+
+      const ecgSp = makeLabelSprite('ECG Lead II (Điện tim)', '#10b981', 1.75);
+      ecgSp.position.set(-1.6, 0.95, 0.8);
+      psgGroup.add(ecgSp);
+
+      registerMesh(ecgMesh, 'Điện Tâm Đồ (ECG Chuyển Đạo II) & Biến Thiên Nhịp Tim (HRV)', 'Autonomic Cardiac', 'Theo dõi tần số tim, loạn nhịp liên quan ngưng thở khi ngủ và tỷ số LF/HF đánh giá cân bằng Giao cảm / Phó giao cảm.', 'Ngủ sâu N3: Ưu thế phế vị (HF cao) | REM: Dao động giao cảm mạnh', null);
+
+      // --- 6. ELECTRODERMAL ACTIVITY (EDA / GSR) & PULSE OXIMETER (SpO2) ON FINGERS ---
+      const edaMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x9333ea, emissiveIntensity: 0.8 });
+      const edaSensor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.55), edaMat);
+      edaSensor.position.set(-2.55, -1.75, 4.95);
+      psgRefs.edaGlow = edaSensor;
+      psgRefs.electrodes.EDA = edaSensor;
+      psgGroup.add(edaSensor);
+
+      const edaSp = makeLabelSprite('EDA / GSR (Điện da µS) & SpO₂', '#a855f7', 2.2);
+      edaSp.position.set(-2.75, -0.85, 4.95);
+      psgGroup.add(edaSp);
+
+      registerMesh(edaSensor, 'Cảm Biến Điện Dẫn Da (EDA / GSR) & Bão Hòa Oxy Mạch Đập (SpO₂)', 'Hoạt tính Giao cảm Tuyến mồ hôi', 'Đo độ dẫn điện của da (đơn vị microSiemens µS) do hệ thần kinh giao cảm kích thích tuyến mồ hôi ngoại tiết (Eccrine glands). Đặc biệt: các cơn "Bão điện da" (Phasic EDA Storms) đạt tần suất cao nhất trong giấc ngủ sâu N3 nhưng biến mất trong giấc ngủ REM!', 'Tonic SCL: 2–20 µS | Phasic SCRs: Đỉnh bùng phát ở N3', null);
+
+      // Bedside PSG Acquisition Headbox
+      const headbox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 2.2, 1.2),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.3 })
+      );
+      headbox.position.set(3.8, -1.2, -2.5);
+      psgGroup.add(headbox);
+
+      const hbSp = makeLabelSprite('Bộ Khuếch Đại Đa Ký PSG 32-Ch', '#38bdf8', 2.2);
+      hbSp.position.set(3.8, 0.4, -2.5);
+      psgGroup.add(hbSp);
+    }
+
+    // =========================================================================
+    // 4. MODE 2 BUILDER: ULTRA-REALISTIC SCULPTED 3D BRAIN ANATOMY & SUBCORTICAL
+    //    SLEEP NUCLEI (Modelled directly after c0914f0c.jpeg, 504c558b.jpeg,
+    //    aab0d06e.jpeg & 8e476b4b.jpeg)
+    // =========================================================================
+    function buildExplodedBrain3DScene() {
+      initNeuroProceduralTextures();
+      brainGroup.clear();
+      brainRefs.parts = [];
+      brainRefs.frontalMeshes = [];
+      brainRefs.corticalMeshes = [];
+      brainRefs.rightHemisphereMeshes = [];
+      brainRefs.leftHemisphereMeshes = [];
+      brainRefs.quadWireMeshes = [];
+      brainRefs.ecorcheShell = null;
+      brainRefs.vascularGroup = null;
+
+      // Helper to register & position sculpted anatomical meshes
+      const addSculptedBrainPart = (geom, matOptions, basePos, explodeVec, regionKey, labelText, scaleVec = [1, 1, 1], labelOffset = [0, 1.25, 0]) => {
+        const mat = new THREE.MeshPhysicalMaterial(Object.assign({
+          roughness: 0.32,
+          metalness: 0.04,
+          clearcoat: 0.86,
+          clearcoatRoughness: 0.14,
+          transparent: true,
+          opacity: 1.0
+        }, matOptions));
+
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.set(...basePos);
+        mesh.scale.set(...scaleVec);
+        mesh.userData.basePos = new THREE.Vector3(...basePos);
+        mesh.userData.explodeVec = new THREE.Vector3(...explodeVec);
+        mesh.userData.regionKey = regionKey;
+        mesh.userData.baseColor = matOptions.color || 0xeab0a2;
+
+        // Attach subtle quad-wireframe overlay child for Blender Quad-Topo mode (aab0d06e.jpeg)
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0x0f172a,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.22
+        });
+        const wireOverlay = new THREE.Mesh(geom, wireMat);
+        wireOverlay.visible = (NEURO_STATE.renderStyle === 'quad');
+        mesh.add(wireOverlay);
+        brainRefs.quadWireMeshes.push(wireOverlay);
+
+        const rData = BRAIN_REGIONS_DATA[regionKey] || BRAIN_REGIONS_DATA.frontal;
+        registerMesh(mesh, rData.title, rData.badge, rData.desc, rData.meta, () => inspectBrainRegion(regionKey));
+
+        if (labelText) {
+          const hexStr = '#' + (matOptions.labelColor || matOptions.color || 0xf43f5e).toString(16).padStart(6, '0');
+          const sp = makeLabelSprite(labelText, hexStr, 1.65);
+          sp.position.set(...labelOffset);
+          mesh.add(sp);
+        }
+
+        brainGroup.add(mesh);
+        brainRefs.parts.push(mesh);
+        return mesh;
+      };
+
+      // --- A. SCULPTED CEREBRAL CORTEX: LEFT (+X) & RIGHT (-X) HEMISPHERES ---
+      // With deep meandering Gyri & Sulci, Sylvian fissure, and flat medial sagittal surface!
+      const lobeSpecs = [
+        { key: 'frontal',   name: 'Frontal Lobe (Thùy Trán)',     exp: [3.2, 1.1, 2.2],  lblOff: [0.8, 1.85, 1.4], lblCol: 0xec4899 },
+        { key: 'parietal',  name: 'Parietal Lobe (Thùy Đỉnh)',    exp: [3.4, 1.8, -0.6], lblOff: [0.8, 1.95, -0.6], lblCol: 0x22c55e },
+        { key: 'temporal',  name: 'Temporal Lobe (Thái Dương)',   exp: [4.2, -0.8, 0.5], lblOff: [1.5, -0.9, 0.4], lblCol: 0x38bdf8 },
+        { key: 'occipital', name: 'Occipital Lobe (Thùy Chẩm)',   exp: [2.8, 0.4, -2.8], lblOff: [0.6, 1.1, -2.3], lblCol: 0xa855f7 }
+      ];
+
+      lobeSpecs.forEach(ls => {
+        // Left Hemisphere (+X) - Intact in Sagittal Cutaway View so its medial & lateral gyri are visible!
+        const geomL = createSculptedCorticalLobeGeometry(ls.key, +1, NEURO_STATE.sulcalScale);
+        const meshL = addSculptedBrainPart(
+          geomL,
+          {
+            vertexColors: true,
+            bumpMap: NEURO_TEXTURES.cortexBump,
+            bumpScale: 0.042,
+            labelColor: ls.lblCol
+          },
+          [0, 0.35, 0],
+          ls.exp,
+          ls.key === 'temporal' ? 'parietal' : ls.key,
+          ls.name,
+          [1, 1, 1],
+          ls.lblOff
+        );
+        brainRefs.corticalMeshes.push(meshL);
+        brainRefs.leftHemisphereMeshes.push(meshL);
+
+        // Right Hemisphere (-X) - Can be hidden (Sagittal Cutaway like c0914f0c.jpeg), translucent (504c558b.jpeg), or full!
+        const geomR = createSculptedCorticalLobeGeometry(ls.key, -1, NEURO_STATE.sulcalScale);
+        const meshR = addSculptedBrainPart(
+          geomR,
+          {
+            vertexColors: true,
+            bumpMap: NEURO_TEXTURES.cortexBump,
+            bumpScale: 0.042,
+            labelColor: ls.lblCol
+          },
+          [0, 0.35, 0],
+          [-ls.exp[0], ls.exp[1], ls.exp[2]],
+          ls.key === 'temporal' ? 'parietal' : ls.key,
+          null
+        );
+        brainRefs.corticalMeshes.push(meshR);
+        brainRefs.rightHemisphereMeshes.push(meshR);
+
+        if (ls.key === 'frontal') {
+          brainRefs.frontalMeshes.push(meshL, meshR);
+        }
+      });
+
+      // --- B. MEDIAL & SUBCORTICAL STRUCTURES (Matching c0914f0c.jpeg & 504c558b.jpeg!) ---
+      // 1. Golden-Ochre C-Shaped Corpus Callosum (Rostrum, Genu, Body, Splenium)
+      const ccGeom = createSculptedCorpusCallosumGeometry();
+      const ccMesh = addSculptedBrainPart(
+        ccGeom,
+        {
+          color: 0xd99b43, // Rich golden-ochre myelinated fibers like c0914f0c.jpeg!
+          roughness: 0.34,
+          clearcoat: 0.75,
+          bumpMap: NEURO_TEXTURES.cerebellumBump,
+          bumpScale: 0.018,
+          labelColor: 0xf59e0b
+        },
+        [0, 0.58, 0.08],
+        [0, 2.7, 0.2],
+        'basal',
+        'Corpus Callosum (Thể Chai)',
+        [1, 1, 1],
+        [0, 1.22, 0.2]
+      );
+
+      // 2. Arching Fornix & Septum Pellucidum beneath Corpus Callosum (c0914f0c.jpeg)
+      const fornixCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.05, 0.68),
+        new THREE.Vector3(0, 0.44, 0.42),
+        new THREE.Vector3(0, 0.56, -0.15),
+        new THREE.Vector3(0, 0.22, -0.72)
+      ]);
+      const fornixGeom = new THREE.TubeBufferGeometry(fornixCurve, 44, 0.11, 18, false);
+      addSculptedBrainPart(
+        fornixGeom,
+        { color: 0xebd3a7, roughness: 0.35, clearcoat: 0.7 },
+        [0, 0.48, 0.05],
+        [0, 2.0, 0.1],
+        'basal',
+        null
+      );
+
+      // 3. Thalamus (Dual Egg-Shaped Relay + Brown Interthalamic Adhesion / Massa Intermedia)
+      const thalGeom = new THREE.SphereBufferGeometry(0.58, 40, 32);
+      const thalPos = thalGeom.attributes.position;
+      for (let i = 0; i < thalPos.count; i++) {
+        const x = thalPos.getX(i) * 0.76;
+        const y = thalPos.getY(i) * 0.84;
+        const z = thalPos.getZ(i) * 1.28;
+        const bump = Math.sin(x * 12 + y * 10) * 0.015;
+        thalPos.setXYZ(i, x + bump, y + bump, z);
+      }
+      thalGeom.computeVertexNormals();
+
+      const thalL = addSculptedBrainPart(
+        thalGeom,
+        { color: 0xd48c78, roughness: 0.32, clearcoat: 0.82, labelColor: 0xf59e0b },
+        [0.32, 0.38, -0.08],
+        [0.95, 0.3, -0.5],
+        'thalamus',
+        'Thalamus (Đồi Thị - Thoi ngủ)',
+        [1, 1, 1],
+        [-0.2, 0.85, 0]
+      );
+      const thalR = addSculptedBrainPart(
+        thalGeom.clone(),
+        { color: 0xd48c78, roughness: 0.32, clearcoat: 0.82 },
+        [-0.32, 0.38, -0.08],
+        [-0.95, 0.3, -0.5],
+        'thalamus',
+        null
+      );
+      brainRefs.thalamusMesh = thalL;
+
+      // Massa Intermedia (Brown oval interthalamic adhesion visible in c0914f0c.jpeg!)
+      const massaGeom = new THREE.CylinderBufferGeometry(0.16, 0.16, 0.68, 24);
+      massaGeom.rotateZ(Math.PI / 2);
+      addSculptedBrainPart(
+        massaGeom,
+        { color: 0x854d3d, roughness: 0.4, clearcoat: 0.6 },
+        [0, 0.44, 0.02],
+        [0, 0.35, -0.4],
+        'thalamus',
+        null
+      );
+
+      // 4. Hypothalamus (VLPO & SCN), Pituitary Gland & Ivory Optic Chiasm (CN II) (c0914f0c.jpeg!)
+      const hypoGroupGeom = new THREE.ConeBufferGeometry(0.42, 0.72, 32);
+      hypoGroupGeom.rotateX(Math.PI * 0.88);
+      const vlpo = addSculptedBrainPart(
+        hypoGroupGeom,
+        { color: 0xde8776, roughness: 0.3, clearcoat: 0.85, labelColor: 0x06b6d4 },
+        [0, -0.15, 0.58],
+        [0, -0.6, 1.85],
+        'vlpo',
+        'Hypothalamus (VLPO & SCN) + Chiasm',
+        [0.85, 1.0, 1.15],
+        [0, -0.85, 0.65]
+      );
+      brainRefs.vlpoMesh = vlpo;
+
+      // White-Ivory Optic Chiasm & Optic Tracts projecting anteriorly (Iconic feature in c0914f0c.jpeg!)
+      const opticCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.32, 0.02, 0.25),
+        new THREE.Vector3(0.0, -0.26, 0.88),
+        new THREE.Vector3(0.0, -0.34, 1.42)
+      ]);
+      const opticGeom = new THREE.TubeBufferGeometry(opticCurve, 28, 0.11, 16, false);
+      addSculptedBrainPart(
+        opticGeom,
+        { color: 0xf8fafc, roughness: 0.25, clearcoat: 0.9 },
+        [0, 0.0, 0.0],
+        [0, -0.6, 2.0],
+        'vlpo',
+        null
+      );
+
+      // Pituitary Gland (Hypophysis) suspended on Infundibular Stalk
+      const pitGeom = new THREE.SphereBufferGeometry(0.21, 24, 24);
+      addSculptedBrainPart(
+        pitGeom,
+        { color: 0xd9776c, roughness: 0.32, clearcoat: 0.85 },
+        [0, -0.58, 0.78],
+        [0, -0.95, 2.05],
+        'vlpo',
+        null,
+        [0.9, 0.8, 1.15]
+      );
+
+      // 5. Sculpted C-Shaped Hippocampus (Seahorse) & Amygdala (504c558b.jpeg)
+      const hippoCurveL = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.78, -0.48, 0.48),  // Amygdala / Pes Hippocampi
+        new THREE.Vector3(0.95, -0.35, -0.05), // Body of Hippocampus
+        new THREE.Vector3(0.82, 0.08, -0.58),  // Tail ascending toward Fornix
+        new THREE.Vector3(0.45, 0.42, -0.45)
+      ]);
+      const hippoGeomL = new THREE.TubeBufferGeometry(hippoCurveL, 42, 0.17, 20, false);
+      addSculptedBrainPart(
+        hippoGeomL,
+        { color: 0x0ea5e9, roughness: 0.3, clearcoat: 0.8, labelColor: 0x38bdf8 },
+        [0, 0.15, 0],
+        [1.7, -1.1, -0.3],
+        'hippo',
+        'Hippocampus & Amygdala',
+        [1, 1, 1],
+        [0.9, -0.65, 0.2]
+      );
+
+      const hippoCurveR = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.78, -0.48, 0.48),
+        new THREE.Vector3(-0.95, -0.35, -0.05),
+        new THREE.Vector3(-0.82, 0.08, -0.58),
+        new THREE.Vector3(-0.45, 0.42, -0.45)
+      ]);
+      const hippoGeomR = new THREE.TubeBufferGeometry(hippoCurveR, 42, 0.17, 20, false);
+      const hippoR = addSculptedBrainPart(
+        hippoGeomR,
+        { color: 0x0ea5e9, roughness: 0.3, clearcoat: 0.8 },
+        [0, 0.15, 0],
+        [-1.7, -1.1, -0.3],
+        'hippo',
+        null
+      );
+      brainRefs.rightHemisphereMeshes.push(hippoR);
+
+      // Almond-shaped Amygdala at anterior tip of Hippocampus
+      const amygGeom = new THREE.SphereBufferGeometry(0.24, 24, 24);
+      addSculptedBrainPart(
+        amygGeom,
+        { color: 0x38bdf8, roughness: 0.3, clearcoat: 0.85 },
+        [0.78, -0.32, 0.62],
+        [1.8, -1.1, 0.4],
+        'hippo',
+        null,
+        [0.85, 0.9, 1.25]
+      );
+
+      // 6. Sculpted Cerebellum (Tiểu Não) with Fine Horizontal Folia & Arbor Vitae (c0914f0c.jpeg & 504c558b.jpeg)
+      const cerebGeom = createSculptedCerebellumGeometry();
+      addSculptedBrainPart(
+        cerebGeom,
+        {
+          vertexColors: true,
+          roughness: 0.38,
+          clearcoat: 0.72,
+          bumpMap: NEURO_TEXTURES.cerebellumBump,
+          bumpScale: 0.045,
+          labelColor: 0xd97706
+        },
+        [0, -1.05, -1.48],
+        [0, -1.5, -2.9],
+        'brainstem',
+        'Cerebellum (Tiểu Não & Arbor Vitae)',
+        [1.0, 1.0, 1.0],
+        [0, -1.05, -1.2]
+      );
+
+      // 7. Sculpted Brainstem: Midbrain, Bulging Pons, Medulla Oblongata & ARAS (c0914f0c.jpeg & 504c558b.jpeg)
+      const stemGeom = createSculptedBrainstemGeometry();
+      const stem = addSculptedBrainPart(
+        stemGeom,
+        {
+          vertexColors: true,
+          roughness: 0.32,
+          clearcoat: 0.84,
+          bumpMap: NEURO_TEXTURES.cortexBump,
+          bumpScale: 0.018,
+          labelColor: 0xf97316
+        },
+        [0, -1.28, -0.22],
+        [0, -1.8, -0.8],
+        'brainstem',
+        'Pons, Medulla & ARAS',
+        [1, 1, 1],
+        [0, -1.45, 0.85]
+      );
+      brainRefs.arasMesh = stem;
+
+      // --- C. CEREBRAL ARTERIAL & VENOUS NETWORK ON BRAINSTEM & CORTEX (Matching 504c558b.jpeg!) ---
+      const vascGroup = new THREE.Group();
+      brainRefs.vascularGroup = vascGroup;
+      brainGroup.add(vascGroup);
+
+      const artMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.22, clearcoat: 0.9 });
+      const veinMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.22, clearcoat: 0.9 });
+
+      const vesselCurves = [
+        // Basilar Artery ascending ventral Pons & bifurcating into Posterior Cerebral Arteries
+        { mat: artMat, r: 0.055, pts: [[0, -2.55, -0.25], [0, -1.75, 0.05], [0, -1.02, 0.36], [0, -0.45, 0.42]] },
+        // Left & Right Vertebral Arteries
+        { mat: artMat, r: 0.042, pts: [[0.24, -2.65, -0.42], [0.14, -2.15, -0.18], [0, -1.75, 0.05]] },
+        { mat: artMat, r: 0.042, pts: [[-0.24, -2.65, -0.42], [-0.14, -2.15, -0.18], [0, -1.75, 0.05]] },
+        // Anterior Cerebral Artery arching around Corpus Callosum Genu (Pericallosal artery)
+        { mat: artMat, r: 0.038, pts: [[0.04, -0.35, 0.72], [0.05, 0.25, 1.48], [0.05, 0.88, 1.05], [0.05, 1.28, 0.15], [0.05, 1.15, -0.85]] },
+        // Brainstem & Cerebellar Veins (Blue vascular plexus seen in 504c558b.jpeg!)
+        { mat: veinMat, r: 0.045, pts: [[0.18, -2.58, -0.32], [0.26, -1.65, 0.12], [0.34, -0.88, 0.28], [0.55, -0.15, 0.15]] },
+        { mat: veinMat, r: 0.042, pts: [[-0.16, -2.58, -0.32], [-0.24, -1.55, 0.10], [-0.32, -0.82, 0.24]] },
+        // Great Cerebral Vein of Galen & Straight Sinus behind Splenium
+        { mat: veinMat, r: 0.052, pts: [[0.0, 0.55, -0.35], [0.0, 0.68, -1.18], [0.0, 0.35, -1.85], [0.0, -0.15, -2.45]] }
+      ];
+
+      vesselCurves.forEach(vc => {
+        const c = new THREE.CatmullRomCurve3(vc.pts.map(p => new THREE.Vector3(...p)));
+        const m = new THREE.Mesh(new THREE.TubeBufferGeometry(c, 32, vc.r, 12, false), vc.mat);
+        vascGroup.add(m);
+      });
+
+      // --- D. SCULPTED ECORCHÉ HEAD & CRANIAL SHELL AROUND THE BRAIN (Matching 8e476b4b.jpeg & aab0d06e.jpeg) ---
+      const ecorcheGeom = createSculptedEcorcheHeadGeometry();
+      const ecorcheMat = new THREE.MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.42,
+        clearcoat: 0.22,
+        bumpMap: NEURO_TEXTURES.ecorcheBump,
+        bumpScale: 0.03,
+        transparent: true,
+        opacity: 0.36,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const ecorcheMesh = new THREE.Mesh(ecorcheGeom, ecorcheMat);
+      ecorcheMesh.position.set(0, -0.15, 0.08);
+      ecorcheMesh.scale.set(1.06, 1.06, 1.06);
+      ecorcheMesh.visible = (NEURO_STATE.dissectionMode === 'ecorche');
+      brainRefs.ecorcheShell = ecorcheMesh;
+      brainGroup.add(ecorcheMesh);
+
+      applyBrainDissectionState();
+    }
+
+    function applyBrainDissectionState() {
+      const dm = NEURO_STATE.dissectionMode;
+      // Right hemisphere visibility: hidden in 'sagittal' so medial face & Corpus Callosum shine like c0914f0c.jpeg!
+      if (brainRefs.rightHemisphereMeshes) {
+        brainRefs.rightHemisphereMeshes.forEach(m => {
+          if (dm === 'sagittal') {
+            m.visible = false;
+          } else if (dm === 'cutaway') {
+            m.visible = true;
+            m.material.transparent = true;
+            m.material.opacity = 0.24;
+            m.material.depthWrite = false;
+          } else {
+            m.visible = true;
+            m.material.opacity = NEURO_STATE.renderStyle === 'xray' ? 0.38 : 1.0;
+            m.material.depthWrite = NEURO_STATE.renderStyle !== 'xray';
+          }
+        });
+      }
+      if (brainRefs.ecorcheShell) {
+        brainRefs.ecorcheShell.visible = (dm === 'ecorche');
+      }
+      if (brainRefs.vascularGroup) {
+        brainRefs.vascularGroup.visible = NEURO_STATE.showVessels;
+      }
+
+      // Update top-right & sidebar dissection buttons
+      ['sagittal', 'full', 'ecorche', 'cutaway'].forEach(k => {
+        const bTop = document.getElementById(`btn-cut-${k}`);
+        if (bTop) {
+          bTop.className = k === dm
+            ? 'px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-600 text-white shadow'
+            : 'px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700';
+        }
+        const bSide = document.getElementById(`side-cut-${k}`);
+        if (bSide) {
+          bSide.className = k === dm
+            ? 'px-2 py-1.5 rounded bg-rose-600/90 text-white font-semibold text-left border border-rose-400'
+            : 'px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-200 text-left border border-slate-700';
+        }
+      });
+    }
+
+    function setBrainDissectionMode(dm) {
+      NEURO_STATE.dissectionMode = dm;
+      if (NEURO_STATE.mode !== 'brain') {
+        switchNeuroMode('brain');
+      }
+      applyBrainDissectionState();
+      if (dm === 'sagittal') {
+        // Angle camera to showcase the iconic Medial Sagittal & 3/4 Cutaway view (c0914f0c.jpeg & 504c558b.jpeg)
+        camCtrl.targetTheta = -0.95;
+        camCtrl.targetPhi = 1.32;
+        camCtrl.targetRadius = 9.4;
+        camCtrl.targetLookAt.set(0, -0.1, 0);
+      } else if (dm === 'ecorche') {
+        camCtrl.targetTheta = 0.52;
+        camCtrl.targetPhi = 1.25;
+        camCtrl.targetRadius = 11.8;
+        camCtrl.targetLookAt.set(0, -0.2, 0.1);
+      } else {
+        camCtrl.targetTheta = 0.58;
+        camCtrl.targetPhi = 1.18;
+        camCtrl.targetRadius = 10.2;
+        camCtrl.targetLookAt.set(0, 0.1, 0);
+      }
+    }
+
+    function toggleCerebralVessels() {
+      NEURO_STATE.showVessels = !NEURO_STATE.showVessels;
+      const b = document.getElementById('btn-cut-vascular');
+      if (b) b.textContent = NEURO_STATE.showVessels ? '🩸 Mạch Máu Não: BẬT' : '🩸 Mạch Máu Não: TẮT';
+      if (brainRefs.vascularGroup) brainRefs.vascularGroup.visible = NEURO_STATE.showVessels;
+    }
+
+    function setSulcalDepthScale(val) {
+      NEURO_STATE.sulcalScale = Number(val) / 100;
+      const b = document.getElementById('sulcal-depth-badge');
+      if (b) b.textContent = `${val}%`;
+      buildExplodedBrain3DScene();
+      setBrainExplode(NEURO_STATE.explodePct);
+    }
+
+    // =========================================================================
+    // 5. MODE 3 BUILDER: 3D GLYMPHATIC SYSTEM (AQP4) & ADENOSINE A2A RECEPTOR
+    //    (Directly modelled after Image 1 2b202a6f.jpeg & Image 2 7ce15e1b.jpeg)
+    // =========================================================================
+    function buildGlymphaticAndReceptor3DScene() {
+      glymphGroup.clear();
+      glymphRefs.astrocytes = [];
+      glymphRefs.csfParticles = [];
+      glymphRefs.abetaParticles = [];
+      glymphRefs.aqp4Channels = [];
+
+      const tissueSub = new THREE.Group();
+      const receptorSub = new THREE.Group();
+      glymphRefs.tissueSub = tissueSub;
+      glymphRefs.receptorSub = receptorSub;
+      glymphGroup.add(tissueSub);
+      glymphGroup.add(receptorSub);
+
+      // --- SUB-SCENE 3A: GLYMPHATIC CONVECTIVE CLEARANCE (Image 1 & Image 2) ---
+      // Left: Penetrating Artery (Red) + Peri-arterial CSF space (Light Blue)
+      const arteryMat = new THREE.MeshPhysicalMaterial({ color: 0xe11d48, roughness: 0.25, clearcoat: 0.6 });
+      const artery = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 7.2, 24), arteryMat);
+      artery.position.set(-5.2, 0, 0);
+      glymphRefs.arteryMesh = artery;
+      tissueSub.add(artery);
+
+      const periArtShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.18, 1.18, 7.2, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.26, depthWrite: false })
+      );
+      periArtShell.position.set(-5.2, 0, 0);
+      tissueSub.add(periArtShell);
+
+      const artSp = makeLabelSprite('Động mạch & Khoang CSF Quanh mạch', '#f43f5e', 2.5);
+      artSp.position.set(-5.2, 4.1, 0);
+      tissueSub.add(artSp);
+
+      registerMesh(artery, 'Động Mạch Xuyên & Khoang Quanh Động Mạch (Peri-Arterial CSF Influx)', 'Hình 1A & Hình 2', 'Nhịp đập của thành động mạch (Arterial Pulsation) đóng vai trò như bơm cơ học đẩy dịch não tủy (CSF) đi dọc khoang Virchow-Robin quanh động mạch để tiến vào nhu mô não.', 'Tăng hiệu quả bơm trong giấc ngủ sâu sóng chậm N3', null);
+
+      // Right: Paravenous Drainage Vein (Blue) to Cervical Lymphatics (Image 2)
+      const veinMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.25, clearcoat: 0.6 });
+      const vein = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 7.2, 24), veinMat);
+      vein.position.set(5.2, 0, 0);
+      tissueSub.add(vein);
+
+      const periVeinShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.20, 1.20, 7.2, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.26, depthWrite: false })
+      );
+      periVeinShell.position.set(5.2, 0, 0);
+      tissueSub.add(periVeinShell);
+
+      const veinSp = makeLabelSprite('Tĩnh mạch & Thoát lưu Dịch kẽ (ISF)', '#3b82f6', 2.5);
+      veinSp.position.set(5.2, 4.1, 0);
+      tissueSub.add(veinSp);
+
+      registerMesh(vein, 'Khoang Quanh Tĩnh Mạch & Thoát Lưu Bạch Huyết Cổ (Paravenous ISF Clearance)', 'Hình 1C & Hình 2', 'Thu gom dịch kẽ (ISF) mang theo các protein độc hại (β-Amyloid, Tau, α-Synuclein) và Lactate để đổ về xoang tĩnh mạch màng cứng và hạch bạch huyết cổ sâu.', 'Giảm hoạt động ở người mất ngủ mạn tính hoặc bệnh Alzheimer', null);
+
+      // Aquaporin-4 (AQP4) Water Channels lining Astrocyte Endfeet along both vessels (Green rings like Image 2!)
+      const aqp4Mat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.75 });
+      for (let i = -3; i <= 3; i++) {
+        const chL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.45, 16), aqp4Mat);
+        chL.rotation.z = Math.PI / 2;
+        chL.position.set(-3.85, i * 0.95, 0);
+        tissueSub.add(chL);
+        glymphRefs.aqp4Channels.push(chL);
+
+        const chR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.45, 16), aqp4Mat);
+        chR.rotation.z = Math.PI / 2;
+        chR.position.set(3.85, i * 0.95, 0);
+        tissueSub.add(chR);
+        glymphRefs.aqp4Channels.push(chR);
+
+        registerMesh(chL, 'Kênh Nước Aquaporin-4 (AQP4) Trên Chân Tế Bào Hình Sao', 'Astrocyte Endfeet', 'Protein kênh nước phân cực mật độ cao tại chân tận cùng của tế bào hình sao (Astrocytes), cho phép dòng CSF đi xuyên từ khoang quanh động mạch vào khoảng gian bào nhu mô não.', 'Xóa gen AQP4 làm giảm >65% tốc độ dọn sạch β-Amyloid', null);
+      }
+
+      const aqpSp = makeLabelSprite('Kênh Nước Aquaporin-4 (AQP4)', '#10b981', 2.2);
+      aqpSp.position.set(-3.4, -3.5, 0);
+      tissueSub.add(aqpSp);
+
+      // Brain Parenchyma Glial Cells (Astrocytes) & Neurons in the Middle (Shrink in N3 to expand ISF by 60%!)
+      const astroMat = new THREE.MeshPhysicalMaterial({ color: 0xa855f7, roughness: 0.35, transparent: true, opacity: 0.85 });
+      const astroCoords = [
+        [-1.8, 1.4, -0.4], [0.0, 1.5, 0.3], [1.8, 1.3, -0.3],
+        [-1.7, -1.3, 0.3], [0.0, -1.4, -0.4], [1.7, -1.3, 0.2]
+      ];
+      astroCoords.forEach((ac, idx) => {
+        const ag = new THREE.Group();
+        ag.position.set(...ac);
+        const soma = new THREE.Mesh(new THREE.SphereGeometry(0.78, 22, 22), astroMat.clone());
+        ag.add(soma);
+        tissueSub.add(ag);
+        glymphRefs.astrocytes.push(ag);
+
+        registerMesh(soma, `Tế Bào Thần Kinh Đệm Hình Sao (Astrocyte #${idx + 1})`, 'Co giãn khoảng gian bào', 'Khi thức, Norepinephrine kích thích làm tế bào hình sao trương to (khoảng gian bào chỉ chiếm 14%). Khi ngủ sâu N3, Norepinephrine giảm giúp tế bào hình sao thu nhỏ thể tích, mở rộng kênh gian bào thêm 60% (lên 23%) để dịch CSF cuốn trôi chất thải.', 'Điều hòa bởi Norepinephrine (Locus Coeruleus)', null);
+      });
+
+      // Flowing Convective CSF Droplets (Cyan) & Beta-Amyloid Solutes (Gold/Amber like Image 2!)
+      const csfMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85 });
+      for (let i = 0; i < 32; i++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), csfMat);
+        p.position.set((Math.random() - 0.5) * 7.2, (Math.random() - 0.5) * 4.8, (Math.random() - 0.5) * 1.6);
+        tissueSub.add(p);
+        glymphRefs.csfParticles.push(p);
+      }
+
+      const abetaMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.85 });
+      for (let i = 0; i < 24; i++) {
+        const ab = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18), abetaMat);
+        ab.position.set((Math.random() - 0.5) * 6.8, (Math.random() - 0.5) * 4.2, (Math.random() - 0.5) * 1.6);
+        tissueSub.add(ab);
+        glymphRefs.abetaParticles.push(ab);
+        registerMesh(ab, 'Chất Tan Dịch Kẽ: Peptide β-Amyloid (Aβ₄₂) & Protein Tau', 'Chất thải Chuyển hóa Thần kinh', 'Sản phẩm phụ sinh ra trong quá trình hoạt động synap khi thức. Nếu không được dòng đối lưu Glymphatic cuốn trôi qua khoang quanh tĩnh mạch trong giấc ngủ sâu N3, chúng sẽ kết tụ thành mảng lão suy gây bệnh Alzheimer.', 'Tốc độ thanh thải tăng gấp 2 lần ở N3', null);
+      }
+
+      // --- SUB-SCENE 3B: ATOMIC 3D ADENOSINE A2A GPCR RECEPTOR & CAFFEINE ANTAGONISM ---
+      receptorSub.visible = false;
+      // 7-Transmembrane Alpha-Helices of Adenosine A2A Receptor (GPCR)
+      const tmMat = new THREE.MeshPhysicalMaterial({ color: 0x6366f1, roughness: 0.25, metalness: 0.15, clearcoat: 0.6, transparent: true, opacity: 0.88 });
+      for (let h = 0; h < 7; h++) {
+        const ang = (h / 7) * Math.PI * 2;
+        const hx = Math.cos(ang) * 1.55;
+        const hz = Math.sin(ang) * 1.55;
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 4.2, 20), tmMat);
+        cyl.position.set(hx, -0.3, hz);
+        cyl.rotation.z = (Math.random() - 0.5) * 0.15;
+        receptorSub.add(cyl);
+        registerMesh(cyl, `Xoắn Alpha Xuyên Màng TM${h + 1} — Thụ Thể Adenosine A₂A (GPCR)`, '7-TM G-Protein Receptor', 'Thụ thể gắn G-protein nằm trên màng neuron vùng thể vân và nhân trước thị bụng bên (VLPO). Khi Adenosine gắn vào khe hoạt động, nó kích hoạt thác truyền tín hiệu cAMP gây ức chế sự tỉnh táo và phát động cơn buồn ngủ (Process S).', 'PDB: 3EML / 2YDO', null);
+      }
+
+      const recSp = makeLabelSprite('Thụ thể GPCR Adenosine A₁ / A₂A', '#818cf8', 2.6);
+      recSp.position.set(0, -2.9, 0);
+      receptorSub.add(recSp);
+
+      // Adenosine Molecule (Purine ring + Ribose)
+      const adenoGroup = new THREE.Group();
+      adenoGroup.position.set(0, 1.3, 0);
+      glymphRefs.adenosineLigand = adenoGroup;
+      receptorSub.add(adenoGroup);
+
+      const purineMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.5 }));
+      adenoGroup.add(purineMesh);
+      const riboseMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+      riboseMesh.position.set(0.65, 0.45, 0);
+      adenoGroup.add(riboseMesh);
+      const adenoSp = makeLabelSprite('Phân tử Adenosine (Áp lực ngủ S)', '#f43f5e', 2.4);
+      adenoSp.position.set(0, 1.25, 0);
+      adenoGroup.add(adenoSp);
+
+      // Caffeine Molecule (1,3,7-Trimethylxanthine - Competitive Antagonist)
+      const caffGroup = new THREE.Group();
+      caffGroup.position.set(3.2, 2.8, 0);
+      glymphRefs.caffeineLigand = caffGroup;
+      receptorSub.add(caffGroup);
+
+      const xanthineMesh = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6 }));
+      caffGroup.add(xanthineMesh);
+      const caffSp = makeLabelSprite('Caffeine (Đối kháng cạnh tranh)', '#f59e0b', 2.4);
+      caffSp.position.set(0, 1.2, 0);
+      caffGroup.add(caffSp);
+    }
+
+    // =========================================================================
+    // 6. MODE 4 BUILDER: 3D MRI / PET GANTRY & VOLUMETRIC CBF SLICE EXPLORER
+    //    (Directly reproducing Image 5 54bdb286.jpeg)
+    // =========================================================================
+    function buildFmriScanner3DScene() {
+      fmriGroup.clear();
+
+      // 3.0 Tesla MRI Superconducting Magnet Bore Ring
+      const boreGeom = new THREE.TorusGeometry(4.2, 0.85, 24, 48);
+      const boreMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.2 });
+      const bore = new THREE.Mesh(boreGeom, boreMat);
+      bore.position.set(0, 0.4, -2.2);
+      fmriGroup.add(bore);
+
+      const boreTrim = new THREE.Mesh(
+        new THREE.TorusGeometry(3.45, 0.12, 16, 48),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 })
+      );
+      boreTrim.position.set(0, 0.4, -1.4);
+      fmriGroup.add(boreTrim);
+
+      // Realistic Sculpted Translucent 3D Brain Volume inside the 3.0T MRI Scanner Field
+      const brainVol = new THREE.Group();
+      brainVol.position.set(0, 0.25, 0);
+      ['frontal', 'parietal', 'temporal', 'occipital'].forEach(lk => {
+        [-1, 1].forEach(sSign => {
+          const g = createSculptedCorticalLobeGeometry(lk, sSign, 0.95);
+          const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({
+            color: 0x60a5fa,
+            transparent: true,
+            opacity: 0.28,
+            roughness: 0.15,
+            clearcoat: 0.8,
+            depthWrite: false
+          }));
+          brainVol.add(m);
+        });
+      });
+      fmriRefs.brainShell = brainVol;
+      fmriGroup.add(brainVol);
+
+      // Dynamic Axial CBF Heatmap Slice Plane inside the 3D Brain
+      const sliceCvs = document.createElement('canvas');
+      sliceCvs.width = 256;
+      sliceCvs.height = 256;
+      fmriRefs.sliceCanvas = sliceCvs;
+      fmriRefs.sliceTex = new THREE.CanvasTexture(sliceCvs);
+
+      const slicePlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.5, 4.8),
+        new THREE.MeshBasicMaterial({ map: fmriRefs.sliceTex, transparent: true, side: THREE.DoubleSide })
+      );
+      slicePlane.rotation.x = -Math.PI / 2;
+      slicePlane.position.set(0, 0.65, 0);
+      fmriRefs.axialSlicePlane = slicePlane;
+      fmriGroup.add(slicePlane);
+
+      registerMesh(slicePlane, 'Lát Cắt Ngang Bản Đồ Tưới Máu Não Định Lượng (ASL-fMRI / H₂¹⁵O PET)', '0–50 mL·100g⁻¹·min⁻¹', 'Hiển thị lưu lượng máu não cục bộ (rCBF) trực tiếp trong không gian 3D. So sánh giữa Thức trước ngủ (Pre-sleep W), Ngủ sâu sóng chậm (N3 sleep - giảm tưới máu rõ ở vỏ trán & đồi thị) và Thức sau ngủ (Post-sleep W).', 'Kéo thanh trượt Z-Slice để di chuyển mặt phẳng cắt lớp', null);
+
+      const mriSp = makeLabelSprite('Máy Cộng Hưởng Từ 3.0T ASL-fMRI / PET', '#38bdf8', 2.8);
+      mriSp.position.set(0, 4.1, -1.4);
+      fmriGroup.add(mriSp);
+
+      render3DFmriSliceTexture();
+    }
+
+    function render3DFmriSliceTexture() {
+      if (!fmriRefs.sliceCanvas) return;
+      const ctx = fmriRefs.sliceCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+
+      drawBrainSliceHeatmap(ctx, 128, 128, 105, 118, NEURO_STATE.fmriState, 'axial');
+      if (fmriRefs.sliceTex) fmriRefs.sliceTex.needsUpdate = true;
+    }
+
+    // Helper that renders authentic quantitative CBF heatmaps (0-50 mL/100g/min) matching Image 5!
+    function drawBrainSliceHeatmap(ctx, cx, cy, rx, ry, stateKey, planeType) {
+      ctx.save();
+      // Outer Skull & Structural MRI Grey Rim
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Determine perfusion intensity (0.0 to 1.0) based on stateKey (preW, N3, postW, REM)
+      const isPreW = stateKey === 'preW';
+      const isN3 = stateKey === 'N3';
+      const isPostW = stateKey === 'postW';
+      const isREM = stateKey === 'REM';
+
+      // Draw pixelated neuroimaging voxel grid inside the brain ellipse (matching Image 5!)
+      const step = 6;
+      for (let x = cx - rx + 8; x < cx + rx - 8; x += step) {
+        for (let y = cy - ry + 8; y < cy + ry - 8; y += step) {
+          const nx = (x - cx) / (rx - 8);
+          const ny = (y - cy) / (ry - 8);
+          const distSq = nx * nx + ny * ny;
+          if (distSq > 0.96) continue;
+
+          // Ventricular butterfly cavity in center (white/grey CSF on structural background)
+          if (Math.abs(nx) < 0.22 && Math.abs(ny) < 0.28) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(x, y, step - 0.5, step - 0.5);
+            continue;
+          }
+
+          // Cortical ribbon vs subcortical white matter
+          const isCortex = distSq > 0.45;
+          const isFrontal = ny < -0.2;
+          const isThalamic = distSq > 0.08 && distSq < 0.32;
+
+          let cbfNorm = isCortex ? 0.78 : 0.42;
+          if (isPreW) {
+            cbfNorm += isFrontal ? 0.20 : 0.14;
+          } else if (isN3) {
+            // Marked reduction in Frontal Cortex & Thalamus during N3 (Image 5 middle!)
+            cbfNorm -= isFrontal ? 0.34 : (isThalamic ? 0.30 : 0.18);
+          } else if (isPostW) {
+            cbfNorm += 0.06;
+          } else if (isREM) {
+            cbfNorm += isThalamic ? 0.24 : (isFrontal ? -0.25 : 0.15);
+          }
+
+          // Deterministic anatomical texture modulation
+          const wave = Math.sin(nx * 9.5) * Math.cos(ny * 9.5) * 0.08;
+          const v = Math.max(0.08, Math.min(0.99, cbfNorm + wave));
+
+          // Colormap matching Image 5 colorbar (0 Blue -> Cyan -> Yellow -> Orange -> 50 Dark Red)
+          let color = '#1d4ed8';
+          if (v > 0.84) color = '#b91c1c';
+          else if (v > 0.70) color = '#ea580c';
+          else if (v > 0.55) color = '#facc15';
+          else if (v > 0.38) color = '#38bdf8';
+          else color = '#2563eb';
+
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, step - 0.5, step - 0.5);
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. MASTER REAL-TIME RENDER LOOP & 2D OSCILLOSCOPE / C-S / fMRI CHARTS
+    // =========================================================================
+    function masterRenderLoop() {
+      requestAnimationFrame(masterRenderLoop);
+      const dt = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      if (NEURO_STATE.autoOrbit && !camCtrl.isDragging) {
+        camCtrl.targetTheta += dt * 0.32;
+      }
+      camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * 0.12;
+      camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * 0.12;
+      camCtrl.radius += (camCtrl.targetRadius - camCtrl.radius) * 0.12;
+      camCtrl.target.lerp(camCtrl.targetLookAt, 0.12);
+
+      camera.position.x = camCtrl.target.x + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta);
+      camera.position.y = camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi);
+      camera.position.z = camCtrl.target.z + camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta);
+      camera.lookAt(camCtrl.target);
+
+      // Animate 3D Elements in Active Mode
+      if (NEURO_STATE.isPlaying) {
+        animatePsg3DPatient(elapsed);
+        animateBrain3DActivity(elapsed);
+        animateGlymphatic3DParticles(dt, elapsed);
+      }
+
+      renderer.render(scene, camera);
+
+      // Update Live 6-Channel PSG Oscilloscope
+      if (NEURO_STATE.isPlaying) {
+        drawLivePsgOscilloscope(elapsed);
+      }
+    }
+
+    function animatePsg3DPatient(elapsed) {
+      if (!psgGroup.visible) return;
+      // Respiratory chest & abdominal belt motion (paradoxical in OSA!)
+      if (psgRefs.chestBelt && psgRefs.abdoBelt) {
+        const isOsa = NEURO_STATE.disorder === 'osa';
+        const respWave = Math.sin(elapsed * 2.4) * 0.04;
+        psgRefs.chestBelt.scale.set(1 + respWave, 1 + respWave, 1);
+        const abdoScale = isOsa ? (1 - respWave * 1.4) : (1 + respWave);
+        psgRefs.abdoBelt.scale.set(abdoScale, abdoScale, 1);
+      }
+      // Conjugate Rapid Eye Movements in REM!
+      if (psgRefs.eyeLeft && psgRefs.eyeRight) {
+        let eyeShift = 0;
+        if (NEURO_STATE.sleepStage === 'REM') {
+          eyeShift = Math.sin(elapsed * 14.0) * 0.14;
+        } else if (NEURO_STATE.sleepStage === 'N1') {
+          eyeShift = Math.sin(elapsed * 1.5) * 0.08;
+        }
+        psgRefs.eyeLeft.position.x = 0.62 + eyeShift;
+        psgRefs.eyeRight.position.x = -0.62 + eyeShift;
+      }
+    }
+
+    function animateBrain3DActivity(elapsed) {
+      if (!brainGroup.visible) return;
+      // Pulse Frontal Cortex with slow-wave Delta during N3, Thalamus during N2, Limbic/Pons during REM
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.5);
+      brainRefs.frontalMeshes.forEach(m => {
+        if (NEURO_STATE.sleepStage === 'N3') {
+          m.material.emissive.setHex(0x38bdf8);
+          m.material.emissiveIntensity = 0.45 * pulse;
+        } else {
+          m.material.emissive.setHex(0x000000);
+          m.material.emissiveIntensity = 0;
+        }
+      });
+      if (brainRefs.thalamusMesh) {
+        brainRefs.thalamusMesh.material.emissive.setHex(0xf59e0b);
+        brainRefs.thalamusMesh.material.emissiveIntensity = NEURO_STATE.sleepStage === 'N2' ? 0.6 * pulse : 0.1;
+      }
+    }
+
+    function animateGlymphatic3DParticles(dt, elapsed) {
+      if (!glymphGroup.visible) return;
+      // Arterial pulsation (Image 1A)
+      if (glymphRefs.arteryMesh) {
+        const beat = 1.0 + Math.sin(elapsed * 6.5) * 0.06;
+        glymphRefs.arteryMesh.scale.set(beat, 1, beat);
+      }
+
+      // Astrocyte shrinkage in N3 expands interstitial space by +60%!
+      const isN3 = NEURO_STATE.sleepStage === 'N3';
+      const targetScale = isN3 ? 0.68 : 1.05;
+      glymphRefs.astrocytes.forEach(ag => {
+        ag.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.08);
+      });
+
+      // Convective CSF & Beta-Amyloid clearance speed proportional to N3 & AQP4 density
+      const aqpFactor = NEURO_STATE.aqp4Density / 100;
+      const stageFactor = isN3 ? 2.4 : (NEURO_STATE.sleepStage === 'N2' ? 1.5 : 0.65);
+      const speed = dt * 2.2 * stageFactor * aqpFactor;
+
+      glymphRefs.csfParticles.forEach(p => {
+        p.position.x += speed;
+        if (p.position.x > 4.6) p.position.x = -4.6;
+      });
+      glymphRefs.abetaParticles.forEach(ab => {
+        ab.position.x += speed * 0.85;
+        ab.rotation.y += dt * 1.5;
+        if (ab.position.x > 4.6) ab.position.x = -4.2;
+      });
+
+      // Receptor submode: Caffeine vs Adenosine docking
+      if (glymphRefs.adenosineLigand && glymphRefs.caffeineLigand) {
+        const hasCaff = NEURO_STATE.caffeineMg >= 100;
+        const targetAdenoPos = hasCaff ? new THREE.Vector3(-2.6, 2.6, 0) : new THREE.Vector3(0, 0.85, 0);
+        const targetCaffPos = hasCaff ? new THREE.Vector3(0, 0.85, 0) : new THREE.Vector3(3.2, 2.8, 0);
+        glymphRefs.adenosineLigand.position.lerp(targetAdenoPos, 0.1);
+        glymphRefs.caffeineLigand.position.lerp(targetCaffPos, 0.1);
+      }
+    }
+
+    // =========================================================================
+    // 8. 2D BIOMEDICAL MONITORS (6-Ch PSG, Borbély C/S & Hypnogram, Tri-Planar CBF)
+    // =========================================================================
+    function drawLivePsgOscilloscope(t) {
+      const cvs = document.getElementById('canvas-psg-waves');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const w = cvs.width = cvs.clientWidth * 2;
+      const h = cvs.height = cvs.clientHeight * 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const st = STAGE_SPECS[NEURO_STATE.sleepStage];
+      const channels = [
+        { name: 'EEG', color: '#38bdf8', yBase: h * 0.13 },
+        { name: 'EOG', color: '#fbbf24', yBase: h * 0.31 },
+        { name: 'EMG', color: '#fb7185', yBase: h * 0.49 },
+        { name: 'ECG', color: '#34d399', yBase: h * 0.67 },
+        { name: 'EDA', color: '#c084fc', yBase: h * 0.85 }
+      ];
+
+      channels.forEach(ch => {
+        ctx.fillStyle = ch.color;
+        ctx.font = 'bold 16px "JetBrains Mono", monospace';
+        ctx.fillText(ch.name, 6, ch.yBase + 5);
+
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+
+        for (let px = 48; px < w - 6; px += 3) {
+          const xNorm = (px - 48) / (w - 54);
+          const phase = xNorm * 10 + t * 2.2;
+          let dy = 0;
+
+          if (ch.name === 'EEG') {
+            if (NEURO_STATE.sleepStage === 'N2' && xNorm > 0.35 && xNorm < 0.55) {
+              // Sleep Spindle (13 Hz burst)
+              dy = Math.sin(phase * 14) * 14 * Math.sin((xNorm - 0.35) * Math.PI * 5);
+            } else if (NEURO_STATE.sleepStage === 'N2' && xNorm > 0.72 && xNorm < 0.80) {
+              // K-Complex biphasic wave
+              dy = Math.sin((xNorm - 0.72) * Math.PI * 25) * 22;
+            } else {
+              dy = (Math.sin(phase * st.eegFreq) + 0.4 * Math.cos(phase * st.eegFreq * 1.7)) * 16 * st.eegAmp;
+            }
+          } else if (ch.name === 'EOG') {
+            if (NEURO_STATE.sleepStage === 'REM') {
+              dy = Math.sin(phase * 4.5) * 15 * (Math.sin(phase * 1.2) > 0.2 ? 1 : 0.15);
+            } else if (NEURO_STATE.sleepStage === 'N1') {
+              dy = Math.sin(phase * 0.9) * 12;
+            } else {
+              dy = Math.sin(phase * 1.2) * 3;
+            }
+          } else if (ch.name === 'EMG') {
+            const emgGain = (NEURO_STATE.sleepStage === 'REM' && NEURO_STATE.disorder === 'rbd') ? 0.95 : st.emgAmp;
+            dy = Math.sin(px * 1.9 + t * 35) * Math.cos(px * 0.7) * 16 * emgGain;
+          } else if (ch.name === 'ECG') {
+            const beatPeriod = (px + t * 90) % 68;
+            dy = beatPeriod < 5 ? -18 * Math.sin((beatPeriod / 5) * Math.PI) : 1.5 * Math.sin(beatPeriod * 0.2);
+          } else if (ch.name === 'EDA') {
+            // Electrodermal Activity (GSR): Phasic storms in N3 or eda_storm disorder!
+            const hasStorm = NEURO_STATE.sleepStage === 'N3' || NEURO_STATE.disorder === 'eda_storm';
+            dy = hasStorm
+              ? -Math.abs(Math.sin(phase * 1.4)) * 16
+              : (NEURO_STATE.sleepStage === 'REM' ? 0 : -Math.sin(phase * 0.5) * 4);
+          }
+
+          const py = ch.yBase + dy;
+          if (px === 48) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function drawMiddleChart() {
+      const cvs = document.getElementById('canvas-cs-hypno');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const w = cvs.width = cvs.clientWidth * 2;
+      const h = cvs.height = cvs.clientHeight * 2;
+      ctx.clearRect(0, 0, w, h);
+
+      if (NEURO_STATE.middleChartMode === 'cs') {
+        // Borbély Two-Process Model: Process S (Adenosine homeostatic pressure) & Process C (SCN Circadian rhythm)
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(36, 14, w - 48, h - 38);
+
+        // Draw Process S (Red curve: exponential rise during 16h wake, exponential decay during 8h sleep)
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let hr = 0; hr <= 24; hr += 0.5) {
+          const px = 36 + (hr / 24) * (w - 48);
+          const sVal = hr <= 16
+            ? 0.20 + 0.72 * (1 - Math.exp(-hr / 7.5))
+            : 0.92 * Math.exp(-(hr - 16) / 3.8);
+          const py = h - 24 - sVal * (h - 44);
+          if (hr === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Draw Process C (Cyan sinusoidal circadian threshold)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let hr = 0; hr <= 24; hr += 0.5) {
+          const px = 36 + (hr / 24) * (w - 48);
+          const cVal = 0.45 + 0.28 * Math.sin(((hr - 4) / 24) * Math.PI * 2);
+          const py = h - 24 - cVal * (h - 44);
+          if (hr === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Marker for current wakeHours
+        const curH = Math.min(24, NEURO_STATE.wakeHours);
+        const mx = 36 + (curH / 24) * (w - 48);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(mx, 14);
+        ctx.lineTo(mx, h - 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // 8-Hour Clinical Hypnogram (5 ultradian 90-min cycles: N3 dominant early night, REM dominant late night)
+        const stagesY = { W: 28, REM: 65, N1: 105, N2: 145, N3: 185 };
+        Object.entries(stagesY).forEach(([k, yv]) => {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '16px "JetBrains Mono", monospace';
+          ctx.fillText(k, 6, yv + 5);
+        });
+
+        const hypnoSeq = ['W', 'N1', 'N2', 'N3', 'N3', 'N2', 'REM', 'N2', 'N3', 'N2', 'REM', 'N2', 'N2', 'REM', 'REM', 'N1', 'W'];
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        hypnoSeq.forEach((stKey, idx) => {
+          const x1 = 46 + (idx / hypnoSeq.length) * (w - 58);
+          const x2 = 46 + ((idx + 1) / hypnoSeq.length) * (w - 58);
+          const y = stagesY[stKey];
+          if (idx === 0) ctx.moveTo(x1, y);
+          else ctx.lineTo(x1, y);
+          ctx.lineTo(x2, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    function drawFmriComparisonMonitor() {
+      const cvs = document.getElementById('canvas-fmri-cbf');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const w = cvs.width = cvs.clientWidth * 2;
+      const h = cvs.height = cvs.clientHeight * 2;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw 3 side-by-side CBF Brain Maps matching Image 5: pre-sleep W | N3 sleep | post-sleep W
+      const cols = [
+        { key: 'preW', label: 'pre-sleep W', x: w * 0.17 },
+        { key: 'N3', label: 'N3 sleep', x: w * 0.49 },
+        { key: 'postW', label: 'post-sleep W', x: w * 0.80 }
+      ];
+
+      cols.forEach(c => {
+        drawBrainSliceHeatmap(ctx, c.x, h * 0.44, w * 0.12, h * 0.34, c.key, 'axial');
+        ctx.fillStyle = NEURO_STATE.fmriState === c.key ? '#fbbf24' : '#cbd5e1';
+        ctx.font = 'bold 16px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.label, c.x, h - 10);
+      });
+
+      // Colorbar on right edge (0 to 50 mL/100g/min matching Image 5)
+      const grad = ctx.createLinearGradient(0, 18, 0, h - 28);
+      grad.addColorStop(0, '#b91c1c');
+      grad.addColorStop(0.3, '#facc15');
+      grad.addColorStop(0.7, '#38bdf8');
+      grad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(w - 16, 18, 10, h - 46);
+    }
+
+    // =========================================================================
+    // 9. UI INTERACTION CONTROLLERS & SYNCHRONIZATION
+    // =========================================================================
+    function switchNeuroMode(mode) {
+      NEURO_STATE.mode = mode;
+      ['psg', 'brain', 'glymph', 'fmri'].forEach(m => {
+        const tBtn = document.getElementById(`tab-${m}`);
+        const pBox = document.getElementById(`panel-${m}`);
+        if (tBtn) {
+          if (m === mode) tBtn.classList.add('tab-active');
+          else tBtn.classList.remove('tab-active');
+        }
+        if (pBox) {
+          if (m === mode) {
+            pBox.classList.remove('hidden');
+            pBox.classList.add('flex');
+          } else {
+            pBox.classList.add('hidden');
+            pBox.classList.remove('flex');
+          }
+        }
+      });
+
+      updateModeVisibility();
+      setCameraView('iso');
+      syncAllTelemetryAndCharts();
+    }
+
+    function updateModeVisibility() {
+      if (!psgGroup) return;
+      psgGroup.visible = NEURO_STATE.mode === 'psg';
+      brainGroup.visible = NEURO_STATE.mode === 'brain';
+      glymphGroup.visible = NEURO_STATE.mode === 'glymph';
+      fmriGroup.visible = NEURO_STATE.mode === 'fmri';
+    }
+
+    function setSleepStage(stKey) {
+      NEURO_STATE.sleepStage = stKey;
+      ['W', 'N1', 'N2', 'N3', 'REM'].forEach(k => {
+        const b = document.getElementById(`stage-btn-${k}`);
+        if (b) {
+          b.className = k === stKey
+            ? 'px-2.5 py-1 rounded text-xs font-semibold bg-amber-600 text-white shadow'
+            : 'px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+
+      // Automatically sync fMRI state when user switches sleep stage
+      if (stKey === 'N3') NEURO_STATE.fmriState = 'N3';
+      else if (stKey === 'REM') NEURO_STATE.fmriState = 'REM';
+      else if (stKey === 'W') NEURO_STATE.fmriState = 'preW';
+
+      render3DFmriSliceTexture();
+      syncAllTelemetryAndCharts();
+    }
+
+    function setRenderStyle(style) {
+      NEURO_STATE.renderStyle = style;
+      ['pbr', 'lobe', 'clay', 'quad', 'xray', 'wire'].forEach(s => {
+        const b = document.getElementById(`render-${s}`);
+        if (b) {
+          b.className = s === style
+            ? 'px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-600 text-white shadow'
+            : 'px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+
+      // Re-colorize sculpted cortical geometries according to selected anatomical shader
+      if (brainRefs.corticalMeshes) {
+        brainRefs.corticalMeshes.forEach(m => {
+          colorizeCorticalGeometry(m.geometry, style);
+        });
+      }
+      if (brainRefs.quadWireMeshes) {
+        brainRefs.quadWireMeshes.forEach(w => {
+          w.visible = (style === 'quad');
+        });
+      }
+
+      rootGroup.traverse(obj => {
+        if (obj.isMesh && obj.material && obj !== fmriRefs.axialSlicePlane && (!brainRefs.quadWireMeshes || !brainRefs.quadWireMeshes.includes(obj))) {
+          obj.material.wireframe = (style === 'wire');
+          if (style === 'xray') {
+            obj.material.transparent = true;
+            obj.material.opacity = 0.36;
+            obj.material.depthWrite = false;
+          } else if (obj !== brainRefs.ecorcheShell) {
+            obj.material.opacity = 1.0;
+            obj.material.depthWrite = true;
+          }
+        }
+      });
+      applyBrainDissectionState();
+    }
+
+    function toggle3DLabels() {
+      NEURO_STATE.showLabels = !NEURO_STATE.showLabels;
+      const btn = document.getElementById('btn-toggle-labels');
+      if (btn) btn.textContent = NEURO_STATE.showLabels ? '🏷️ Nhãn 3D: BẬT' : '🏷️ Nhãn 3D: TẮT';
+      spriteLabels.forEach(sp => { sp.visible = NEURO_STATE.showLabels; });
+    }
+
+    function setCameraView(view) {
+      const isBrain = NEURO_STATE.mode === 'brain';
+      if (view === 'iso') {
+        if (isBrain && NEURO_STATE.dissectionMode === 'sagittal') {
+          // Showcase the Medial Sagittal Dissection (Corpus Callosum, Thalamus, Cerebellum, Pons) like c0914f0c.jpeg!
+          camCtrl.targetTheta = -1.05;
+          camCtrl.targetPhi = 1.30;
+          camCtrl.targetRadius = 9.2;
+          camCtrl.targetLookAt.set(0, -0.15, 0);
+        } else {
+          camCtrl.targetTheta = 0.58;
+          camCtrl.targetPhi = 1.16;
+          camCtrl.targetRadius = isBrain ? 10.0 : 14.8;
+          camCtrl.targetLookAt.set(0, isBrain ? -0.1 : 0.2, 0);
+        }
+      } else if (view === 'lateral') {
+        camCtrl.targetTheta = isBrain ? -Math.PI / 2 : Math.PI / 2;
+        camCtrl.targetPhi = 1.42;
+        camCtrl.targetRadius = isBrain ? 8.8 : 13.5;
+        camCtrl.targetLookAt.set(0, -0.1, 0);
+      } else if (view === 'top') {
+        camCtrl.targetTheta = 0.0;
+        camCtrl.targetPhi = 0.18;
+        camCtrl.targetRadius = isBrain ? 10.5 : 15.5;
+        camCtrl.targetLookAt.set(0, 0, isBrain ? 0 : -1.0);
+      } else if (view === 'zoom') {
+        camCtrl.targetTheta = -0.88;
+        camCtrl.targetPhi = 1.28;
+        camCtrl.targetRadius = 6.8;
+        camCtrl.targetLookAt.set(0, -0.15, 0.05);
+      }
+    }
+
+    function toggleAutoOrbit() {
+      NEURO_STATE.autoOrbit = !NEURO_STATE.autoOrbit;
+      const b = document.getElementById('btn-orbit-auto');
+      if (b) b.textContent = NEURO_STATE.autoOrbit ? '⟳ Tự Xoay: BẬT' : '⟳ Tự Xoay: TẮT';
+    }
+
+    function toggleSimulationPlay() {
+      NEURO_STATE.isPlaying = !NEURO_STATE.isPlaying;
+      document.getElementById('play-icon').textContent = NEURO_STATE.isPlaying ? '⏸' : '▶';
+      document.getElementById('play-text').textContent = NEURO_STATE.isPlaying ? 'Tạm Dừng' : 'Chạy Mô Phỏng';
+    }
+
+    function resetNeuroSimulation() {
+      NEURO_STATE.explodePct = 0;
+      NEURO_STATE.disorder = 'normal';
+      NEURO_STATE.aqp4Density = 100;
+      NEURO_STATE.caffeineMg = 0;
+      document.getElementById('main-context-slider').value = 0;
+      document.getElementById('slider-brain-explode').value = 0;
+      setBrainExplode(0);
+      setSleepStage('W');
+      setCameraView('iso');
+    }
+
+    function onMainSliderChange(val) {
+      setBrainExplode(val);
+      const sb = document.getElementById('slider-brain-explode');
+      if (sb) sb.value = val;
+    }
+
+    function setBrainExplode(val) {
+      NEURO_STATE.explodePct = Number(val);
+      const t = NEURO_STATE.explodePct / 100;
+      document.getElementById('main-slider-val').textContent = `${NEURO_STATE.explodePct}%`;
+      const bBadge = document.getElementById('brain-explode-badge');
+      if (bBadge) bBadge.textContent = `${NEURO_STATE.explodePct}%`;
+
+      brainRefs.parts.forEach(mesh => {
+        const bp = mesh.userData.basePos;
+        const ev = mesh.userData.explodeVec;
+        mesh.position.set(
+          bp.x + ev.x * t,
+          bp.y + ev.y * t,
+          bp.z + ev.z * t
+        );
+      });
+    }
+
+    function inspectBrainRegion(rKey) {
+      NEURO_STATE.selectedRegion = rKey;
+      const rData = BRAIN_REGIONS_DATA[rKey];
+      if (!rData) return;
+      showTooltip(rData.title, rData.badge, rData.desc, rData.meta);
+
+      // Highlight selected region in 3D
+      brainRefs.parts.forEach(m => {
+        if (m.userData.regionKey === rKey) {
+          m.material.emissive.setHex(0x4f46e5);
+          m.material.emissiveIntensity = 0.45;
+        } else {
+          m.material.emissive.setHex(0x000000);
+          m.material.emissiveIntensity = 0;
+        }
+      });
+    }
+
+    function focusPsgSensor(sensType) {
+      const map = {
+        eeg: psgRefs.electrodes.C3,
+        eog: psgRefs.electrodes.EOG,
+        emg: psgRefs.electrodes.EMG,
+        eda: psgRefs.electrodes.EDA,
+        ecg: psgRefs.electrodes.ECG,
+        resp: psgRefs.electrodes.RESP
+      };
+      const targetMesh = map[sensType];
+      if (targetMesh && targetMesh.userData) {
+        const ud = targetMesh.userData;
+        showTooltip(ud.title, ud.badge, ud.desc, ud.meta);
+        camCtrl.targetLookAt.copy(targetMesh.position);
+        camCtrl.targetRadius = 8.5;
+      }
+    }
+
+    function applyClinicalDisorder(val) {
+      NEURO_STATE.disorder = val;
+      const expEl = document.getElementById('psg-disorder-explain');
+      const tagEl = document.getElementById('psg-pathology-tag');
+
+      if (val === 'osa') {
+        setSleepStage('N2');
+        tagEl.textContent = 'Bệnh lý: OSA Nặng';
+        expEl.innerHTML = '<strong>🫁 Ngưng thở khi ngủ tắc nghẽn (OSA):</strong> Đường hô hấp trên (hầu họng) bị xẹp lặp đi lặp lại khi ngủ làm ngừng luồng khí mũi-miệng, trong khi cơ ngực và cơ bụng vẫn co kéo ngược chiều nhau. SpO₂ tụt xuống 81%, kích hoạt cơn bùng phát giao cảm (tăng nhịp tim, tăng huyết áp và vi thức tỉnh).';
+      } else if (val === 'rbd') {
+        setSleepStage('REM');
+        tagEl.textContent = 'Bệnh lý: REM RBD';
+        expEl.innerHTML = '<strong>🥊 Rối loạn hành vi giấc ngủ REM (RBD):</strong> Suy thoái nhân Sublaterodorsal (SLD) ở cầu não làm mất tín hiệu ức chế Glycine/GABA xuống sừng trước tủy sống. Trên PSG: trương lực cơ cằm (Chin EMG) tăng cao bất thường ngay trong pha REM khiến bệnh nhân la hét, đấm đá theo giấc mơ.';
+      } else if (val === 'narcolepsy') {
+        setSleepStage('REM');
+        tagEl.textContent = 'Bệnh lý: Ngủ rũ Type 1';
+        expEl.innerHTML = '<strong>⚡ Chứng ngủ rũ Type 1 (Narcolepsy):</strong> Mất >90% neuron tiết Orexin/Hypocretin tại vùng dưới đồi bên làm công tắc Flip-Flop mất ổn định. Bệnh nhân tiến thẳng từ trạng thái thức vào giấc ngủ REM chỉ sau <15 phút (SOREMP) và bị mất trương lực cơ đột ngột khi xúc động mạnh (Cataplexy).';
+      } else if (val === 'eda_storm') {
+        setSleepStage('N3');
+        tagEl.textContent = 'Sinh lý N3: Bão Điện Da';
+        expEl.innerHTML = '<strong>💧 Bão Điện Da Giao Cảm ở Ngủ Sâu N3 (EDA Storm):</strong> Trong giai đoạn N3, khi vỏ não trước trán đi vào dao động chậm, sự ức chế từ vỏ não lên vùng dưới đồi được giải phóng, tạo ra hàng loạt xung dẫn truyền da tự phát (Phasic SCRs) trên đầu ngón tay.';
+      } else {
+        tagEl.textContent = 'Sinh lý bình thường';
+        expEl.innerHTML = '<strong>Chuẩn AASM:</strong> Tổ hợp EEG, EOG, Chin EMG, ECG, EDA/GSR và Hô hấp giúp đánh giá toàn diện cấu trúc giấc ngủ và thần kinh tự chủ.';
+      }
+      syncAllTelemetryAndCharts();
+    }
+
+    function setGlymphSubmode(sub) {
+      NEURO_STATE.glymphSubmode = sub;
+      const bTis = document.getElementById('btn-glymph-sub-tissue');
+      const bRec = document.getElementById('btn-glymph-sub-receptor');
+      if (bTis && bRec) {
+        bTis.className = sub === 'tissue'
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border subtab-active'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300';
+        bRec.className = sub === 'receptor'
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border subtab-active'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300';
+      }
+      if (glymphRefs.tissueSub && glymphRefs.receptorSub) {
+        glymphRefs.tissueSub.visible = (sub === 'tissue');
+        glymphRefs.receptorSub.visible = (sub === 'receptor');
+      }
+    }
+
+    function updateGlymphaticParams() {
+      NEURO_STATE.aqp4Density = Number(document.getElementById('slider-aqp4').value);
+      NEURO_STATE.caffeineMg = Number(document.getElementById('slider-caffeine').value);
+
+      document.getElementById('aqp4-density-val').textContent = `${NEURO_STATE.aqp4Density}% ${NEURO_STATE.aqp4Density < 50 ? '(Suy giảm AQP4)' : '(Phân cực chuẩn)'}`;
+      document.getElementById('caffeine-dose-val').textContent = `${NEURO_STATE.caffeineMg} mg ${NEURO_STATE.caffeineMg >= 100 ? '(Khóa thụ thể A₂A)' : ''}`;
+      syncAllTelemetryAndCharts();
+    }
+
+    function setFmriState(stKey) {
+      NEURO_STATE.fmriState = stKey;
+      ['preW', 'N3', 'postW', 'REM'].forEach(k => {
+        const b = document.getElementById(`fmri-state-${k}`);
+        if (b) {
+          b.className = k === stKey
+            ? 'px-2.5 py-2 rounded-lg border border-amber-500 bg-amber-950/60 text-left'
+            : 'px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-900 text-left';
+        }
+      });
+      if (stKey === 'N3') setSleepStage('N3');
+      else if (stKey === 'REM') setSleepStage('REM');
+      else setSleepStage('W');
+
+      render3DFmriSliceTexture();
+      syncAllTelemetryAndCharts();
+    }
+
+    function updateFmriSlice(zVal) {
+      NEURO_STATE.axialSliceZ = Number(zVal);
+      document.getElementById('fmri-slice-label').textContent = `Z = ${zVal >= 0 ? '+' : ''}${zVal} mm`;
+      if (fmriRefs.axialSlicePlane) {
+        fmriRefs.axialSlicePlane.position.y = 0.4 + (NEURO_STATE.axialSliceZ / 60) * 1.4;
+      }
+      render3DFmriSliceTexture();
+    }
+
+    function updateWakeHours(hr) {
+      NEURO_STATE.wakeHours = Number(hr);
+      document.getElementById('wake-hours-label').textContent = `${hr}.0 giờ thức liên tục`;
+      const adenoPct = Math.min(99, Math.round(20 + (hr / 36) * 79));
+      const swaPct = Math.round(100 + (hr / 24) * 110);
+      const isNight = (hr >= 14 && hr <= 22) || hr >= 34;
+
+      document.getElementById('calc-adeno-val').textContent = `${adenoPct}% (${adenoPct > 70 ? 'Rất cao' : 'Vừa'})`;
+      document.getElementById('calc-mela-val').textContent = isNight ? 'Đỉnh (68 pg/mL)' : 'Thấp (<10 pg/mL)';
+      document.getElementById('calc-swa-val').textContent = `${swaPct}% Chuẩn`;
+      drawMiddleChart();
+    }
+
+    function toggleMiddleChartMode() {
+      NEURO_STATE.middleChartMode = NEURO_STATE.middleChartMode === 'cs' ? 'hypno' : 'cs';
+      drawMiddleChart();
+    }
+
+    function syncAllTelemetryAndCharts() {
+      const st = STAGE_SPECS[NEURO_STATE.sleepStage];
+      document.getElementById('top-eeg-band').textContent = st.eegBand.split('&')[0];
+      document.getElementById('top-hr-val').textContent = `${st.hr} bpm`;
+      document.getElementById('top-eda-val').textContent = st.edaDesc.split('(')[0];
+      document.getElementById('top-cbf-val').textContent = `${st.cbfPfc.toFixed(1)} mL/100g/min`;
+
+      const modeTitles = {
+        psg: 'CHẾ ĐỘ 1: ĐA KÝ GIẤC NGỦ LÂM SÀNG (PSG)',
+        brain: 'CHẾ ĐỘ 2: GIẢI PHẪU NÃO 3D & CÔNG TẮC NGỦ',
+        glymph: 'CHẾ ĐỘ 3: HỆ GLYMPHATIC (AQP4) & ADENOSINE',
+        fmri: 'CHẾ ĐỘ 4: CHẨN ĐOÁN HÌNH ẢNH ASL-fMRI / PET'
+      };
+      document.getElementById('hud-mode-title').textContent = modeTitles[NEURO_STATE.mode];
+      document.getElementById('hud-stage-pill').textContent = st.name;
+      document.getElementById('hud-main-metric').textContent = `EEG: ${st.eegBand}`;
+      document.getElementById('hud-sub-metric').textContent = `Khoảng kẽ ISF: ${st.isfVol} | Tưới máu PFC: ${st.cbfPfc} mL`;
+
+      // Update Mode 1 Metrics
+      document.getElementById('metric-eeg').textContent = st.eegBand.split('(')[0];
+      document.getElementById('metric-emg').textContent = NEURO_STATE.disorder === 'rbd' && NEURO_STATE.sleepStage === 'REM' ? 'Tăng cao (Mất Atonia!)' : st.emgTone.split('(')[0];
+      document.getElementById('metric-eda').textContent = st.edaDesc.split('(')[0];
+      document.getElementById('metric-hrv').textContent = `${st.hr} bpm | ${st.hrv.split('(')[0]}`;
+      document.getElementById('metric-ahi').textContent = NEURO_STATE.disorder === 'osa' ? '42.4 / giờ (OSA Nặng)' : '1.8 / giờ (Bình thường)';
+      document.getElementById('metric-spo2').textContent = NEURO_STATE.disorder === 'osa' ? '81.0% (Giảm oxy máu)' : '97.5% | SE: 91%';
+
+      // Update Mode 2 Neurotransmitter Bars
+      const ntBox = document.getElementById('nt-bars-container');
+      if (ntBox) {
+        const items = [
+          { name: 'GABA & Galanin (Nhân VLPO tạo ngủ)', val: st.nt.gaba_vlpo, col: 'bg-cyan-500' },
+          { name: 'Orexin / Hypocretin (Dưới đồi bên)', val: NEURO_STATE.disorder === 'narcolepsy' ? 4 : st.nt.orexin, col: 'bg-amber-500' },
+          { name: 'Norepinephrine (LC) & Serotonin (Raphe)', val: st.nt.ne_5ht, col: 'bg-rose-500' },
+          { name: 'Acetylcholine (Cầu não LDT/PPT & Basal)', val: st.nt.ach, col: 'bg-emerald-500' }
+        ];
+        ntBox.innerHTML = items.map(it => `
+          <div>
+            <div class="flex justify-between mb-0.5">
+              <span class="text-slate-300">${it.name}</span>
+              <span class="text-white font-bold">${it.val}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded overflow-hidden">
+              <div class="${it.col} h-full transition-all duration-300" style="width:${it.val}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Update Mode 3 Glymphatic metrics
+      document.getElementById('glymph-isf-vol').textContent = st.isfVol.split('(')[0];
+      const effFlow = ((NEURO_STATE.sleepStage === 'N3' ? 2.4 : 1.0) * (NEURO_STATE.aqp4Density / 100)).toFixed(2);
+      document.getElementById('glymph-flow-rate').textContent = `${effFlow}× Cơ sở`;
+      document.getElementById('glymph-abeta-clear').textContent = effFlow > 1.5 ? 'Tối đa (Sạch Aβ)' : 'Chậm (Tích tụ)';
+
+      // Update Mode 4 CBF values
+      document.getElementById('cbf-pfc-val').textContent = `${st.cbfPfc.toFixed(1)} mL`;
+      document.getElementById('cbf-thal-val').textContent = `${st.cbfThal.toFixed(1)} mL`;
+      document.getElementById('cbf-limbic-val').textContent = `${st.cbfLimbic.toFixed(1)} mL`;
+
+      drawMiddleChart();
+      drawFmriComparisonMonitor();
+    }
+
+    // =========================================================================
+    // 10. DRAW THE 5 REFERENCE DIAGRAMS IN THE ATLAS MODAL (Matching Turn 2 Images!)
+    // =========================================================================
+    function drawReferenceAtlasCanvases() {
+      // Ref 1: Glymphatic Whole Brain & 3 Micro Cubes A, B, C (2b202a6f.jpeg)
+      const c1 = document.getElementById('ref-canvas-1')?.getContext('2d');
+      if (c1) {
+        c1.fillStyle = '#090d16';
+        c1.fillRect(0, 0, 420, 260);
+        // Sagittal Brain with Blue CSF Subarachnoid Halo & Red/Blue Vessels
+        c1.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        c1.beginPath();
+        c1.ellipse(210, 78, 125, 68, 0, 0, Math.PI * 2);
+        c1.fill();
+        c1.fillStyle = '#f1f5f9';
+        c1.beginPath();
+        c1.ellipse(210, 80, 105, 54, 0, 0, Math.PI * 2);
+        c1.fill();
+        // 3 Bottom Micro Cubes: A1-A3, B1-B3, C1-C2
+        const cubes = [
+          { x: 18, title: 'Peri-Arterial CSF Influx', sub: 'A1/A2 Arterial Pulsation' },
+          { x: 152, title: 'Interstitial Movement', sub: 'B1–B3 Neuropil & White' },
+          { x: 286, title: 'Solute Drainage', sub: 'C1/C2 Dural Sinus' }
+        ];
+        cubes.forEach(cb => {
+          c1.fillStyle = '#1e293b';
+          c1.strokeStyle = '#475569';
+          c1.fillRect(cb.x, 152, 116, 96);
+          c1.strokeRect(cb.x, 152, 116, 96);
+          c1.fillStyle = '#38bdf8';
+          c1.font = 'bold 10px "Inter", sans-serif';
+          c1.fillText(cb.title, cb.x + 6, 168);
+          c1.fillStyle = '#fb7185';
+          c1.fillRect(cb.x + 25, 178, 14, 58);
+          c1.fillStyle = '#34d399';
+          c1.font = '10px "JetBrains Mono", monospace';
+          c1.fillText(cb.sub, cb.x + 6, 242);
+        });
+      }
+
+      // Ref 2: Aquaporin-4 (AQP4) Convective Bulk Flow Diagram (7ce15e1b.jpeg)
+      const c2 = document.getElementById('ref-canvas-2')?.getContext('2d');
+      if (c2) {
+        c2.fillStyle = '#0f172a';
+        c2.fillRect(0, 0, 420, 260);
+        // Left Red Artery, Right Blue Vein, Middle Parenchyma + AQP4 Green Channels
+        c2.fillStyle = '#be123c';
+        c2.fillRect(45, 45, 28, 195);
+        c2.fillStyle = '#1d4ed8';
+        c2.fillRect(345, 45, 28, 195);
+        c2.fillStyle = 'rgba(251, 207, 232, 0.15)';
+        c2.fillRect(95, 65, 225, 175);
+        // Green AQP4 channels
+        c2.fillStyle = '#10b981';
+        for (let y = 78; y < 230; y += 18) {
+          c2.fillRect(90, y, 10, 8);
+          c2.fillRect(315, y, 10, 8);
+        }
+        // Convective blue arrow & gold solutes
+        c2.strokeStyle = '#38bdf8';
+        c2.lineWidth = 6;
+        c2.beginPath();
+        c2.moveTo(82, 150);
+        c2.lineTo(332, 150);
+        c2.stroke();
+        c2.fillStyle = '#f59e0b';
+        for (let i = 0; i < 14; i++) {
+          c2.beginPath();
+          c2.arc(135 + i * 13, 130 + (i % 3) * 18, 4, 0, Math.PI * 2);
+          c2.fill();
+        }
+        c2.fillStyle = '#e2e8f0';
+        c2.font = 'bold 12px "Inter", sans-serif';
+        c2.fillText('Para-arterial CSF Influx → AQP4 → Paravenous Clearance', 45, 28);
+      }
+
+      // Ref 3: The Cerebrum 4 Lobes & Gyri/Sulci (b5022802.jpeg)
+      const c3 = document.getElementById('ref-canvas-3')?.getContext('2d');
+      if (c3) {
+        c3.fillStyle = '#062c30';
+        c3.fillRect(0, 0, 420, 260);
+        // Lateral 4-lobe view on left, Superior Left/Right Hemisphere view on right
+        const lobes = [
+          { col: '#ec4899', x: 75, y: 105, rx: 48, ry: 42, name: 'FRONTAL' },
+          { col: '#4ade80', x: 145, y: 95, rx: 42, ry: 38, name: 'PARIETAL' },
+          { col: '#38bdf8', x: 118, y: 148, rx: 46, ry: 26, name: 'TEMPORAL' },
+          { col: '#8b5cf6', x: 182, y: 132, rx: 28, ry: 32, name: 'OCCIPITAL' }
+        ];
+        lobes.forEach(lb => {
+          c3.fillStyle = lb.col;
+          c3.beginPath();
+          c3.ellipse(lb.x, lb.y, lb.rx, lb.ry, 0, 0, Math.PI * 2);
+          c3.fill();
+        });
+        // Superior view (Left & Right Hemispheres)
+        c3.fillStyle = '#f87171';
+        c3.beginPath();
+        c3.ellipse(295, 115, 34, 72, 0, 0, Math.PI * 2);
+        c3.fill();
+        c3.fillStyle = '#fb923c';
+        c3.beginPath();
+        c3.ellipse(355, 115, 34, 72, 0, 0, Math.PI * 2);
+        c3.fill();
+        c3.fillStyle = '#ffffff';
+        c3.font = 'bold 13px "Inter", sans-serif';
+        c3.fillText('THE CEREBRUM: 4 Lobes, Gyrus & Sulcus', 75, 238);
+      }
+
+      // Ref 4: 3D Exploded Subcortical Brain Atlas (fd4180fb.jpeg)
+      const c4 = document.getElementById('ref-canvas-4')?.getContext('2d');
+      if (c4) {
+        c4.fillStyle = '#18181b';
+        c4.fillRect(0, 0, 420, 260);
+        const layers = [
+          { x: 65, y: 130, r: 48, col: '#f472b6', lbl: 'R. Cerebrum' },
+          { x: 145, y: 125, r: 28, col: '#fb7185', lbl: 'Cingulate' },
+          { x: 205, y: 125, r: 22, col: '#60a5fa', lbl: 'Ventricle' },
+          { x: 265, y: 125, r: 24, col: '#fbbf24', lbl: 'Thalamus' },
+          { x: 355, y: 120, r: 42, col: '#f472b6', lbl: 'L. Cerebrum' }
+        ];
+        layers.forEach(ly => {
+          c4.fillStyle = ly.col;
+          c4.beginPath();
+          c4.arc(ly.x, ly.y, ly.r, 0, Math.PI * 2);
+          c4.fill();
+          c4.fillStyle = '#e2e8f0';
+          c4.font = '10px "Inter", sans-serif';
+          c4.fillText(ly.lbl, ly.x - 26, ly.y + ly.r + 16);
+        });
+      }
+
+      // Ref 5: Tri-Planar Quantitative CBF Maps (54bdb286.jpeg)
+      const c5 = document.getElementById('ref-canvas-5')?.getContext('2d');
+      if (c5) {
+        c5.fillStyle = '#090d16';
+        c5.fillRect(0, 0, 520, 260);
+        drawBrainSliceHeatmap(c5, 90, 115, 62, 75, 'preW', 'axial');
+        drawBrainSliceHeatmap(c5, 250, 115, 62, 75, 'N3', 'axial');
+        drawBrainSliceHeatmap(c5, 410, 115, 62, 75, 'postW', 'axial');
+        c5.fillStyle = '#ffffff';
+        c5.font = 'bold 14px "Inter", sans-serif';
+        c5.fillText('pre-sleep W', 52, 225);
+        c5.fillText('N3 sleep (Reduced CBF)', 185, 225);
+        c5.fillText('post-sleep W', 370, 225);
+      }
+    }
+
+    // =========================================================================
+    // 11. CLINICAL CASES QUIZ & VIEWPORT RAYCASTING
+    // =========================================================================
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (show) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function renderClinicalCasesQuiz() {
+      const box = document.getElementById('quiz-cases-list');
+      if (!box) return;
+      box.innerHTML = CLINICAL_CASES.map((item, qIdx) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-white mb-2 leading-relaxed">${item.q}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="checkCaseAnswer(${qIdx}, ${oIdx})" id="casebtn-${qIdx}-${oIdx}" class="text-left px-3 py-2 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-[11px] text-slate-200 transition">
+                <span class="font-mono-code font-bold text-indigo-400 mr-1">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="caseexp-${qIdx}" class="hidden mt-2 p-2.5 rounded-lg text-[11px] leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkCaseAnswer(qIdx, oIdx) {
+      const item = CLINICAL_CASES[qIdx];
+      const exp = document.getElementById(`caseexp-${qIdx}`);
+      if (!exp) return;
+      const ok = oIdx === item.correct;
+      exp.classList.remove('hidden');
+      exp.className = `mt-2 p-2.5 rounded-lg text-[11px] leading-relaxed border ${ok ? 'bg-emerald-950/70 border-emerald-600/60 text-emerald-200' : 'bg-rose-950/70 border-rose-600/60 text-rose-200'}`;
+      exp.innerHTML = `<strong>${ok ? '✓ Chẩn đoán chính xác!' : '✗ Chưa chính xác.'}</strong> ${item.explain}`;
+    }
+
+    function showTooltip(title, badge, desc, meta) {
+      const tt = document.getElementById('node-tooltip');
+      if (!tt) return;
+      document.getElementById('nt-title').textContent = title;
+      document.getElementById('nt-badge').textContent = badge;
+      document.getElementById('nt-desc').textContent = desc;
+      document.getElementById('nt-meta').textContent = meta || '';
+      tt.style.opacity = '1';
+    }
+
+    function getVisibleInteractables() {
+      return interactableMeshes.filter(m => {
+        let p = m;
+        while (p) {
+          if (p.visible === false) return false;
+          p = p.parent;
+        }
+        return true;
+      });
+    }
+
+    function setupPointerControls(canvas, container) {
+      let downX = 0, downY = 0;
+
+      canvas.addEventListener('pointerdown', e => {
+        camCtrl.isDragging = true;
+        camCtrl.prevX = e.clientX;
+        camCtrl.prevY = e.clientY;
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+
+      window.addEventListener('pointerup', e => {
+        if (!camCtrl.isDragging) return;
+        camCtrl.isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+          const rect = canvas.getBoundingClientRect();
+          mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(getVisibleInteractables(), false);
+          if (hits.length > 0) {
+            const ud = hits[0].object.userData;
+            showTooltip(ud.title, ud.badge, ud.desc, ud.meta);
+            if (typeof ud.onClickFn === 'function') ud.onClickFn();
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (camCtrl.isDragging) {
+          const dx = e.clientX - camCtrl.prevX;
+          const dy = e.clientY - camCtrl.prevY;
+          camCtrl.prevX = e.clientX;
+          camCtrl.prevY = e.clientY;
+          camCtrl.targetTheta -= dx * 0.0075;
+          camCtrl.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.22, camCtrl.targetPhi - dy * 0.0075));
+        } else {
+          const rect = canvas.getBoundingClientRect();
+          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+          mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(getVisibleInteractables(), false);
+          if (hits.length > 0) {
+            const m = hits[0].object;
+            if (hoveredMesh !== m) {
+              hoveredMesh = m;
+              const ud = m.userData;
+              showTooltip(ud.title, ud.badge, ud.desc, ud.meta);
+            }
+            canvas.style.cursor = 'pointer';
+          } else {
+            canvas.style.cursor = 'grab';
+          }
+        }
+      });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        camCtrl.targetRadius = Math.max(5.5, Math.min(28.0, camCtrl.targetRadius + e.deltaY * 0.012));
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        syncAllTelemetryAndCharts();
+      });
+    }
+
+    window.addEventListener('load', () => {
+      initThreeWorkspace();
+      syncAllTelemetryAndCharts();
+      showTooltip(
+        'Harvard NeuroSleep 3D Studio Sẵn Sàng',
+        'AASM • Borbély C/S • Glymphatic • fMRI',
+        'Sử dụng thanh Giai đoạn Thức–Ngủ (Wake, N1, N2, N3, REM) ở phía trên để quan sát đồng bộ sự biến đổi của 6 kênh Đa ký giấc ngủ (EEG/EOG/EMG/ECG/EDA), Giải phẫu não 3D tách lớp, Dòng chảy dọn rác Glymphatic qua kênh AQP4 và Bản đồ tưới máu não ASL-fMRI/PET.',
+        'Kéo thanh trượt Tách lớp 3D ở đáy màn hình để mổ xẻ các nhân dưới vỏ'
+      );
+    });
+  </script>
+
+<!-- biwave-neurosleep-compact-v34: Split into focused 3D modules with optional ? info popover -->
+<style id="biwave-neurosleep-compact-v34">
+  body.bw-compact header,
+  body.bw-compact aside,
+  body.bw-compact main > section > div:last-child,
+  body.bw-compact #hud-topo-stats,
+  body.bw-compact #node-tooltip:not(.bw-info-open) {
+    display: none !important;
+  }
+  body.bw-compact main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  body.bw-compact #viewport-container {
+    height: calc(100vh - 44px) !important;
+    min-height: 420px !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+  }
+  body.bw-compact .absolute.top-14.left-3,
+  body.bw-compact .absolute.top-14.right-3 {
+    display: none !important;
+  }
+  body.bw-compact #node-tooltip.bw-info-open {
+    display: block !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    bottom: 66px !important;
+    right: 14px !important;
+    left: auto !important;
+    max-width: 340px !important;
+  }
+  #bw-neuro-q-btn {
+    display: none;
+    position: fixed;
+    top: 56px;
+    right: 14px;
+    z-index: 45;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  body.bw-compact #bw-neuro-q-btn { display: grid; place-items: center; }
+</style>
+<button id="bw-neuro-q-btn" type="button" title="Xem nhanh ghi chú giải phẫu / sinh lý">?</button>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var mode = params.get('mode');
+    var compact = params.get('compact') === '1';
+    var stage = params.get('stage');
+    if (compact) {
+      document.body.classList.add('bw-compact');
+    }
+    var qBtn = document.getElementById('bw-neuro-q-btn');
+    if (qBtn) {
+      qBtn.addEventListener('click', function () {
+        var tt = document.getElementById('node-tooltip');
+        if (tt) tt.classList.toggle('bw-info-open');
+      });
+    }
+    window.addEventListener('load', function () {
+      if (mode && typeof switchNeuroMode === 'function') {
+        switchNeuroMode(mode);
+      }
+      if (stage && typeof setSleepStage === 'function') {
+        setSleepStage(stage);
+      }
+      if (compact) {
+        // Trigger resize so Three.js canvas fills full compact viewport cleanly
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
